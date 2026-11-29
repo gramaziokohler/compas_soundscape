@@ -199,3 +199,15 @@ export function groupSimulationSources<
   }
   return grouped;
 }
+
+/**
+ * A simulated source as people read it: its position, never the sounds it was run with (a simulation card is
+ * tied to positions in space, not to sound scenes). `Source (x, y, z)`, `directional` for a `~d` row; the raw
+ * key when it is not a position key.
+ */
+export function sourcePositionLabel(posKey: string): string {
+  const pos = parsePositionKey(posKey);
+  if (!pos) return posKey;
+  const label = `Source (${pos.map((v) => v.toFixed(2)).join(', ')})`;
+  return isDirectionalSourceKey(posKey) ? `${label} directional` : label;
+}

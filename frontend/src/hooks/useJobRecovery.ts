@@ -46,6 +46,7 @@ import type { FinishedSimulation, JobType, JobRecord } from '@/types';
 import type { ActiveJob } from '@/services/api';
 import type { PffdtdSimulationConfig, PyroomAcousticsSimulationConfig } from '@/types/acoustics';
 import type { PffdtdJobPartial } from '@/types/pffdtd';
+import { EMPTY_IR_IMPORT, gridHeatmapsOf } from '@/lib/acoustics/grid-heatmap';
 
 const POLL_INTERVAL_MS = 1500;
 
@@ -715,7 +716,9 @@ async function applyAcousticsResult(
   }
 
   const irFiles: string[] = Array.isArray(result?.ir_files) ? result.ir_files : [];
-  if (irFiles.length === 0) {
+  // grid listeners only: no IRs with the run, a heatmap per grid (IRs on demand)
+  const gridOnly = jobType === 'pyroom' && gridHeatmapsOf(result).length > 0;
+  if (irFiles.length === 0 && !gridOnly) {
     store.handleUpdateConfig(index, {
       isRunning: false,
       status: 'Error',
@@ -725,11 +728,13 @@ async function applyAcousticsResult(
     return true;
   }
 
-  const irImportResult = jobType === 'pyroom'
-    ? await importPyroomIRFiles(simulationId, irFiles)
-    : await importPffdtdIRFiles(simulationId, irFiles);
+  const irImportResult = irFiles.length === 0
+    ? EMPTY_IR_IMPORT
+    : jobType === 'pyroom'
+      ? await importPyroomIRFiles(simulationId, irFiles)
+      : await importPffdtdIRFiles(simulationId, irFiles);
 
-  if (irImportResult.importedCount === 0) {
+  if (irImportResult.importedCount === 0 && !gridOnly) {
     store.handleUpdateConfig(index, {
       isRunning: false,
       status: 'Error',

@@ -22,6 +22,8 @@ import type { SoundDirectivity } from '@/types/directivity';
 import type { CustomMaterialCoefficients } from '@/types/materials';
 import type { SimulationEngine, SimulationMeshSettings } from '@/types/simulationPreflight';
 import { isGeometricSimulation, type SimulationConfig } from '@/types/acoustics';
+import { GRID_HEATMAP } from '@/utils/constants';
+import { gridPointOf } from '@/utils/gridListenerPoints';
 
 export interface SourceReceiverPair {
   source_position: number[];
@@ -30,6 +32,10 @@ export interface SourceReceiverPair {
   receiver_id: string;
   /** Radiation pattern + orientation of the source (absent = omnidirectional). */
   source_directivity?: SoundDirectivity;
+  /** A grid listener's point: a ray-tracing run maps it and renders its IRs on demand (GRID_HEATMAP). */
+  receiver_kind?: typeof GRID_HEATMAP.RECEIVER_KIND;
+  grid_id?: string;
+  point_index?: number;
 }
 
 export interface SimulationGeometryRequest {
@@ -134,12 +140,14 @@ export function buildSimulationGeometryRequest(args: BuildArgs): BuildResult {
       if (!receiver.position || receiver.position.length !== 3) {
         return { ok: false, error: `Receiver "${receiver.id}" has an invalid position.` };
       }
+      const gridPoint = gridPointOf(receiver.id);
       pairs.push({
         source_position: pos,
         receiver_position: receiver.position,
         source_id: posKey,
         receiver_id: receiver.id,
         ...(uniqueSourceDirectivities[posKey] ? { source_directivity: uniqueSourceDirectivities[posKey] } : {}),
+        ...(gridPoint ? { receiver_kind: GRID_HEATMAP.RECEIVER_KIND, grid_id: gridPoint.gridId, point_index: gridPoint.index } : {}),
       });
     }
   }

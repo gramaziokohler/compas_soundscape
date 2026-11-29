@@ -114,6 +114,7 @@ def _ambisonic_order(simulation_mode: str, ambisonic_order: Optional[int]) -> in
 
 def _export_pair(
     ctx: dict, pair_dict: dict, rir: np.ndarray, num_channels: int, extra: dict, metrics: Optional[dict] = None,
+    measure: bool = True,
 ) -> tuple[str, dict]:
     """Measure, trim and write one pair's IR (float32 WAV, the app's 1/r level); returns
     ``(IR file name, result entry)``. ``rir`` is (samples,) or (samples, channels).
@@ -138,7 +139,7 @@ def _export_pair(
             "exporting a silent IR"
         )
         metrics = {}
-    elif not metrics:
+    elif not metrics and measure:  # measure=False: a grid point's on-demand IR, whose metrics are the heatmap's
         metrics = try_measure_ir(rir, PYROOMACOUSTICS_SAMPLE_RATE, f"{source_id}->{receiver_id}")
     metrics = {key: dict(value) for key, value in (metrics or {}).items()}
     if metrics.get("acoustic_parameters") and not ctx["ray_tracing"]:
@@ -362,6 +363,7 @@ def _run_pyroomacoustics_compute_loop(
     scattering_split: bool = False,
     excluded_edges: Optional[list] = None,
     paths_diffraction: bool = False,
+    paths_max_order: Optional[int] = None,
     started: Optional[float] = None,
 ) -> None:
     """
@@ -429,7 +431,8 @@ def _run_pyroomacoustics_compute_loop(
             geometry_diagnostics=geometry_diagnostics,
             tail=tail, n_slopes=n_slopes, ray_energy_threshold_db=ray_energy_threshold_db, seed=seed,
             scattering_split=scattering_split,
-            excluded_edges=excluded_edges, paths_diffraction=paths_diffraction, started=started,
+            excluded_edges=excluded_edges, paths_diffraction=paths_diffraction, paths_max_order=paths_max_order,
+            started=started,
         )
         return
     if engine != ACOUSTICS_ENGINE_PYROOMACOUSTICS:
@@ -570,6 +573,7 @@ def _run_compas_acoustics(
     tail: str = CA_TAIL_DEFAULT, n_slopes: int = 1, seed: int = CA_SEED_DEFAULT,
     ray_energy_threshold_db: float = CA_RAY_ENERGY_THRESHOLD_DB_DEFAULT,
     scattering_split: bool = False, excluded_edges: Optional[list] = None, paths_diffraction: bool = False,
+    paths_max_order: Optional[int] = None,
     started: Optional[float] = None,
 ) -> None:
     """The compute half of the job on compas_acoustics (services/compas_acoustics_engine.py):
@@ -600,6 +604,7 @@ def _run_compas_acoustics(
         scattering_split=bool(scattering_split),
         excluded_edges=list(excluded_edges or []),
         paths_diffraction=bool(paths_diffraction),
+        paths_max_order=None if paths_max_order is None else int(paths_max_order),
     )
     output = "mono" if order == 0 else f"ambisonic order {order}"
     rays = f"on ({n_rays} rays)" if ray_tracing else "off"
@@ -608,11 +613,35 @@ def _run_compas_acoustics(
         f"ray tracing {rays}, diffraction {settings.diffraction}, {settings.n_jobs} process(es)"
     )
 
-    def _progress(fraction: float, text: str, partial: Optional[dict] = None) -> None:
-        _write_progress(progress_file, min(int(20 + 65.0 * fraction), 85), text, partial)
+    from services.grid_heatmap_service import run_grid_heatmap, split_grid_pairs
 
-    run = simulate_pairs(mesh, offset, pairs_data, settings, _progress)
-    for note in run.notes:
+    # without rays there is nothing to map: grid points stay pairs, as before
+    normal, grid = split_grid_pairs(pairs_data) if ray_tracing else (list(range(len(pairs_data))), [])
+    # the pairs' IRs first, then the grid listeners' map (one trace for every grid point)
+    split = 0.6 if normal and grid else (1.0 if normal else 0.0)
+
+    def _progress(fraction: float, text: str, partial: Optional[dict] = None) -> None:
+        _write_progress(progress_file, min(int(20 + 65.0 * split * fraction), 85), text, partial)
+
+    def _grid_progress(fraction: float, text: str) -> None:
+        _write_progress(progress_file, min(int(20 + 65.0 * (split + (1.0 - split) * fraction)), 85), text)
+
+    normal_pairs = [pairs_data[i] for i in normal]
+    run = simulate_pairs(mesh, offset, normal_pairs, settings, _progress) if normal_pairs else None
+    grid_entries: list[dict] = []
+    grid_notes: list[str] = []
+    if grid:
+        grid_entries, grid_notes = run_grid_heatmap(
+            mesh, offset, pairs_data, grid, settings, simulation_id,
+            {
+                "simulation_mode": simulation_mode, "max_order": max_order, "ray_tracing": ray_tracing,
+                "air_absorption": air_absorption, "num_channels": num_channels, "n_rays": n_rays,
+                "entry_meta": entry_meta, "ray_tracing_entry_meta": ray_tracing_entry_meta,
+            },
+            _grid_progress,
+        )
+    run_notes = (run.notes if run else []) + [n for n in grid_notes if not run or n not in run.notes]
+    for note in run_notes:
         print(f"  [note] {note}")
 
     ctx = {
@@ -628,11 +657,11 @@ def _run_compas_acoustics(
     }
     ir_files: list[str] = []
     results_data: list[dict] = []
-    for k, response in enumerate(run.responses):
-        pair_dict = pairs_data[response.pair_index]
+    for k, response in enumerate(run.responses if run else []):
+        pair_dict = normal_pairs[response.pair_index]
         _write_progress(
             progress_file, min(85 + int(10 * k / max(len(run.responses), 1)), 95),
-            f"Pair {response.pair_index + 1}/{len(pairs_data)}: Exporting IR...",
+            f"Pair {response.pair_index + 1}/{len(normal_pairs)}: Exporting IR...",
         )
         rir = response.rir
         if rir.ndim == 2 and rir.shape[1] != num_channels:
@@ -658,10 +687,14 @@ def _run_compas_acoustics(
         results_json.update(header_meta)
     results_json["geometry_diagnostics"] = geometry_diagnostics
     results_json["engine"] = ACOUSTICS_ENGINE_COMPAS_ACOUSTICS
-    results_json["compas_acoustics"] = {**run.generation, "notes": run.notes}
-    results_json["paths"] = run.paths  # sound paths of the IRs (services/acoustic_paths_service.py)
+    generation = run.generation if run else {}
+    results_json["compas_acoustics"] = {**generation, "notes": run_notes}
+    results_json["paths"] = run.paths if run else None  # sound paths of the IRs (services/acoustic_paths_service.py)
+    if grid_entries:
+        # grid listeners: heatmaps now, IRs on demand (services/grid_heatmap_service.py)
+        results_json["grid_heatmaps"] = grid_entries
     results_json["reciprocity"] = {
-        "flipped": bool(run.generation.get("reciprocal", False)),
+        "flipped": bool(generation.get("reciprocal", False)),
         "reason": "compas_acoustics Mono(reciprocity=...)",
     }
     results_json["solve_time_s"] = solve_time_s(started)
@@ -680,6 +713,8 @@ def _run_compas_acoustics(
             "message": "Simulation completed successfully",
             "ir_files": ir_files,
             "results_file": results_filename,
+            # grid listeners: no IRs yet, a heatmap each (services/grid_heatmap_service.py)
+            "grid_heatmaps": grid_entries,
         },
     })
 
@@ -718,6 +753,7 @@ def run_pyroomacoustics_simulation(
     scattering_split: bool = False,
     excluded_edges: Optional[list] = None,
     paths_diffraction: bool = False,
+    paths_max_order: Optional[int] = None,
 ) -> None:
     """
     Full pyroomacoustics simulation pipeline, runs in a subprocess.
@@ -794,6 +830,7 @@ def run_pyroomacoustics_simulation(
             scattering_split=scattering_split,
             excluded_edges=excluded_edges,
             paths_diffraction=paths_diffraction,
+            paths_max_order=paths_max_order,
             started=started,
         )
 
@@ -831,6 +868,7 @@ def run_pyroomacoustics_simulation_from_geometry(
     scattering_split: bool = False,
     excluded_edges: Optional[list] = None,
     paths_diffraction: bool = False,
+    paths_max_order: Optional[int] = None,
 ) -> None:
     """
     Direct-geometry pyroomacoustics pipeline, runs in a subprocess.
@@ -962,6 +1000,7 @@ def run_pyroomacoustics_simulation_from_geometry(
             scattering_split=scattering_split,
             excluded_edges=excluded_edges,
             paths_diffraction=paths_diffraction,
+            paths_max_order=paths_max_order,
         )
 
     except Exception as exc:

@@ -157,8 +157,8 @@ Step 5 above is the **legacy** engine. Since the compas_acoustics migration
   and `diffraction_paths` keeps its paths, in this process, in CA's per-source processes
   (`emitter_rirs` hands them back) and on the hybrid's render threads; a reciprocal run's paths come
   back source first. `paths_from_recorder` builds each group's document and `merge_paths_docs` joins
-  the groups and CS processes. Order: `paths_order_of` = `ACOUSTIC_PATHS_MAX_ORDER` (1) capped at the
-  run's image-source order (order 0 = direct sound); diffracted paths when `paths_diffracted`
+  the groups and CS processes. Order: `paths_order_of` = the card's `paths_max_order` ("Stored path order"),
+  else `ACOUSTIC_PATHS_MAX_ORDER` (1), capped at the run's image-source order (order 0 = direct sound); diffracted paths when `paths_diffracted`
   (`paths_diffraction` on and the run diffracts, over the edges left on, with the run's air and source
   pattern). At most `ACOUSTIC_PATHS_MAX_PATHS_PER_PAIR` per pair (earliest kept). A CA without
   `record_paths` (an older pin) falls back to `run_paths` → `compute_paths`, a second search. A
@@ -178,6 +178,14 @@ Step 5 above is the **legacy** engine. Since the compas_acoustics migration
   Frontend: `heatmapListenersStore`, `HeatmapListenerContent.tsx` (surface UI = `SurfaceGridEditor`),
   `useHeatmapRun` (active card's request), `useHeatmapLevels` / `useHeatmapGradient` + pure
   `lib/acoustics/heatmap-combine.ts` (volume / mute / solo applied live, never a rerun).
+- **Grid listeners in a ray-tracing run:** the grid points are not pairs of the run. `split_grid_pairs`
+  (pair field `receiver_kind == "grid"`) sends them to one `EnergyMap.from_scene(responses_sh_order=...)`
+  (`services/grid_heatmap_service.py`), which writes a heatmap and a store per grid; a point's IRs render on
+  demand from the store (`POST /api/pyroomacoustics/grid-point-ir`, CPU-light variant `grid_point_ir`,
+  CA `hybrid.stored.render_stored`, no room). MONO / FOA, SH-moment tail, no diffraction only
+  (`grid_settings_error`; the card enforces it). Ray tracing off: grid points stay pairs. Stored paths
+  follow the card's `paths_max_order` (`paths_order_of`). Contract: ARCHITECTURE.md § Grid listeners in a
+  ray-tracing run.
 - **Edge selection:** switched-off edges are the card setting `excluded_edges`
   (`[[x1,y1,z1,x2,y2,z2], ...]`, model coordinates), saved and undoable. Edges are matched **by
   position** (`edge_excluded`, 2 cm, either direction, pieces of a split edge), never by index, so

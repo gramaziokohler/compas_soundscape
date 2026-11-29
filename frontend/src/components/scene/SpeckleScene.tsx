@@ -1130,7 +1130,10 @@ export function SpeckleScene({
     const scene = viewerRef.current?.getRenderer().scene as THREE.Scene | undefined;
     if (!scene || !isViewerReady) return;
 
-    if (!gradientMapManagerRef.current) {
+    // The viewer can be recreated while this component stays mounted: a manager kept from the old viewer
+    // would draw into its detached scene, and the map would only show after a page refresh.
+    if (gradientMapManagerRef.current?.scene !== scene) {
+      gradientMapManagerRef.current?.dispose();
       gradientMapManagerRef.current = new GradientMapManager(scene);
     }
 

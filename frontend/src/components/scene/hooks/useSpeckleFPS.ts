@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
+import { savedListenerView } from '@/utils/listenerViews';
 import type { ReceiverData } from '@/types';
 
 interface FPSProps {
@@ -423,13 +424,25 @@ export function useSpeckleFPS({
     if (!coordinator) return;
 
     const receiverPosition = new THREE.Vector3(...goToPosition);
-    const initialTarget = new THREE.Vector3(
-      receiverPosition.x + listenerOrientation.x,
-      receiverPosition.y + listenerOrientation.y,
-      receiverPosition.z + listenerOrientation.z
-    );
+    // the grid point's own saved view (utils/listenerViews.ts), as a single listener's
+    const saved = goToPositionReceiverId ? savedListenerView(goToPositionReceiverId) : null;
+    const savedYaw = saved?.yaw ?? 0;
+    const savedPitch = saved?.pitch ?? 0;
+    const initialTarget = savedYaw !== 0 || savedPitch !== 0
+      ? new THREE.Vector3(
+        receiverPosition.x - Math.sin(savedYaw) * Math.cos(savedPitch),
+        receiverPosition.y - Math.cos(savedYaw) * Math.cos(savedPitch),
+        receiverPosition.z + Math.sin(savedPitch),
+      )
+      : new THREE.Vector3(
+        receiverPosition.x + listenerOrientation.x,
+        receiverPosition.y + listenerOrientation.y,
+        receiverPosition.z + listenerOrientation.z
+      );
 
     coordinator.enableFirstPersonMode(receiverPosition, initialTarget, goToPositionReceiverId);
+    if (saved?.roll) coordinator.rotateFirstPersonView(0, 0, saved.roll);
+    if (saved?.focalLength !== undefined) coordinator.setFirstPersonFocalLength(saved.focalLength);
     setIsFirstPersonMode(true);
 
     if (goToPositionReceiverId) {

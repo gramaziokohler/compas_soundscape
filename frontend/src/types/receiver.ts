@@ -65,6 +65,19 @@ export interface GridListenerData {
   placementMode?: GridPlacementMode;
   /** Drawn polygon boundary (placementMode 'area'); boundingBox is its 3D extent. */
   drawnArea?: DrawnArea | null;
+  /**
+   * First-person view saved per point (key: point index), as a single listener saves its own. Dropped when
+   * the points are laid out again (spacing, offset or boundary change), since the indices move then.
+   */
+  pointOrientations?: Record<string, ListenerViewOrientation>;
+}
+
+/** A first-person view saved at a listener: yaw / pitch / roll in radians, zoom as a focal length. */
+export interface ListenerViewOrientation {
+  yaw: number;
+  pitch: number;
+  roll: number;
+  focalLength?: number;
 }
 
 /**

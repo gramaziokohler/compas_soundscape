@@ -52,12 +52,15 @@ from config.constants import PYROOMACOUSTICS_SIMULATION_MODE_HOA
 from config.constants import PYROOMACOUSTICS_SIMULATION_MODE_MONO
 from config.constants import TEMP_SIMULATIONS_DIR
 from config.constants import JOB_TYPE_PYROOMACOUSTICS
+from config.constants import GRID_HEATMAP_VARIANT
 from fastapi import APIRouter
 from fastapi import Form
 from fastapi import HTTPException
 from fastapi import Request
 from fastapi.responses import FileResponse
 from models.schemas import PyroomacousticsGeometryRequest
+from models.schemas import GridPointIRRequest
+from models.schemas import GridPointIRResponse
 from models.schemas import JobEnqueueResponse
 from models.schemas import MeshPrepSettings
 from models.schemas import SourceReceiverPair
@@ -208,6 +211,63 @@ async def get_result_file(simulation_id: str, file_type: str, ir_filename: Optio
     return FileResponse(path=str(file_path), media_type=media_type, filename=filename)
 
 
+# ─── Grid listeners: heatmap and on-demand IRs (services/grid_heatmap_service.py) ─
+
+@router.get("/pyroomacoustics/grid-heatmap/{simulation_id}/{grid_id}")
+async def get_grid_heatmap(simulation_id: str, grid_id: str):
+    """The heatmap a ray-tracing run wrote for one of its grid listeners."""
+    from services.grid_heatmap_store import heatmap_path
+
+    _check_uuid(simulation_id)
+    path = heatmap_path(simulation_id, grid_id)
+    if not path.exists():
+        raise HTTPException(status_code=404, detail="Grid heatmap not found (expired, or the run had no such grid)")
+    return FileResponse(path=str(path), media_type="application/json")
+
+
+@router.post("/pyroomacoustics/grid-point-ir", response_model=GridPointIRResponse)
+async def grid_point_ir(body: GridPointIRRequest, req: Request):
+    """The IRs of one grid point: at once when already rendered, else a CPU-light job renders them
+    (poll GET /api/jobs/{job_id}; its result holds ``ir_files``)."""
+    from services.grid_heatmap_store import store_path
+    from services.grid_point_ir_service import point_paths, rendered_files
+
+    _check_uuid(body.simulation_id)
+    if not store_path(body.simulation_id, body.grid_id).exists():
+        raise HTTPException(status_code=404, detail="This run kept no data for that grid (expired, or not a grid run)")
+    files = rendered_files(body.simulation_id, body.grid_id, body.point_index)
+    if files is not None:
+        return GridPointIRResponse(cached=True, ir_files=files, paths=point_paths(body.simulation_id, body.grid_id, body.point_index))
+    session_id = getattr(getattr(req, "state", None), "session_id", None)
+    payload = {
+        "variant": GRID_HEATMAP_VARIANT,
+        "kwargs": dict(simulation_id=body.simulation_id, grid_id=body.grid_id, point_index=body.point_index),
+    }
+    job_id = await job_store.enqueue(JOB_TYPE_PYROOMACOUSTICS, session_id, payload)
+    view = await job_store.get(job_id)
+    return GridPointIRResponse(cached=False, job_id=job_id, position=view.position or 1, total=view.total or 1)
+
+
+@router.get("/pyroomacoustics/grid-point-paths/{simulation_id}/{grid_id}/{point_index}")
+async def grid_point_paths(simulation_id: str, grid_id: str, point_index: int):
+    """The sound paths a ray-tracing run recorded at one grid point (the image sources up to its paths order),
+    without rendering anything: what the card draws on IR hover once the point's IRs are already held."""
+    from services.grid_point_ir_service import point_paths
+
+    _check_uuid(simulation_id)
+    paths = point_paths(simulation_id, grid_id, point_index)
+    if paths is None:
+        raise HTTPException(status_code=404, detail="This run recorded no paths for that grid (expired, or not a grid run)")
+    return paths
+
+
+def _check_uuid(simulation_id: str) -> None:
+    try:
+        uuid.UUID(simulation_id)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid simulation id")
+
+
 # ─── Run simulation ────────────────────────────────────────────────────────────
 
 @router.post(
@@ -246,6 +306,7 @@ async def run_simulation_speckle(
     scattering_split: bool = Form(False),
     excluded_edges: Optional[str] = Form(None),      # JSON [[x1,y1,z1,x2,y2,z2], ...]
     paths_diffraction: bool = Form(False),           # store the diffracted paths with the run's paths
+    paths_max_order: Optional[int] = Form(None),     # last order of the stored paths (None: ACOUSTIC_PATHS_MAX_ORDER)
 ):
     """
     Validate basic params and enqueue the simulation.  Returns {job_id,
@@ -325,6 +386,7 @@ async def run_simulation_speckle(
                 scattering_split=scattering_split,
                 excluded_edges=excluded_edge_rows,
                 paths_diffraction=paths_diffraction,
+                paths_max_order=paths_max_order,
             ),
         }
 
@@ -499,6 +561,7 @@ async def run_simulation_geometry(body: PyroomacousticsGeometryRequest, http_req
                 scattering_split=settings.scattering_split,
                 excluded_edges=settings.excluded_edges,
                 paths_diffraction=settings.paths_diffraction,
+                paths_max_order=settings.paths_max_order,
             ),
         }
 

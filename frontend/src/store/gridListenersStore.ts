@@ -19,7 +19,7 @@ import {
   withSurfaceBounds,
   withSurfaceUpdates,
 } from '@/utils/surfaceGrid';
-import type { GridListenerData } from '@/types/receiver';
+import type { GridListenerData, ListenerViewOrientation } from '@/types/receiver';
 import type { DrawnArea } from '@/types/area-drawing';
 import { UNDO_HISTORY_LIMIT, undoEquality, type RegisterTemporalStoreOptions } from './undoRedoRegistry';
 
@@ -27,7 +27,12 @@ import { UNDO_HISTORY_LIMIT, undoEquality, type RegisterTemporalStoreOptions } f
 
 export { computeGridPoints };
 
-const GRID_ID_PREFIX = 'grid-listener-';
+const GRID_ID_PREFIX = GRID_LISTENER_CONFIG.ID_PREFIX;
+
+/** A laid-out-again grid (new points) loses its saved views: they were keyed by the old point indices. */
+function keepingViews(prev: GridListenerData, next: GridListenerData): GridListenerData {
+  return next.points === prev.points || !next.pointOrientations ? next : { ...next, pointOrientations: undefined };
+}
 
 // ─── Partialize ───────────────────────────────────────────────────────────────
 
@@ -64,6 +69,10 @@ export interface GridListenersStoreState {
   /** Use a drawn polygon as the grid boundary (points are clipped to it). */
   setGridListenerArea: (id: string, area: DrawnArea) => void;
   toggleGridListenerHiddenForSimulation: (id: string) => void;
+  /** Save (or with null, forget) the first-person view at one point of a grid. */
+  setGridPointOrientation: (id: string, index: number, orientation: ListenerViewOrientation | null) => void;
+  /** Forget every point's saved view of a grid. */
+  resetGridPointOrientations: (id: string) => void;
   /** Show the `shownIds` grids for simulation and hide every other one (ids of other kinds are ignored). */
   showOnlyGridListenersForSimulation: (shownIds: ReadonlySet<string>) => void;
 
@@ -134,7 +143,7 @@ export const useGridListenersStore = create<GridListenersStoreState>()(
         updateGridListener: (id, updates) =>
           set(
             (s) => ({
-              gridListeners: s.gridListeners.map((g) => (g.id === id ? withSurfaceUpdates(g, updates) : g)),
+              gridListeners: s.gridListeners.map((g) => (g.id === id ? keepingViews(g, withSurfaceUpdates(g, updates)) : g)),
             }),
             false,
             'gridListeners/update',
@@ -143,7 +152,7 @@ export const useGridListenersStore = create<GridListenersStoreState>()(
         setGridListenerBounds: (id, objectIds, bbox) =>
           set(
             (s) => ({
-              gridListeners: s.gridListeners.map((g) => (g.id === id ? withSurfaceBounds(g, objectIds, bbox) : g)),
+              gridListeners: s.gridListeners.map((g) => (g.id === id ? keepingViews(g, withSurfaceBounds(g, objectIds, bbox)) : g)),
             }),
             false,
             'gridListeners/setBounds',
@@ -152,7 +161,7 @@ export const useGridListenersStore = create<GridListenersStoreState>()(
         setGridListenerArea: (id, area) =>
           set(
             (s) => ({
-              gridListeners: s.gridListeners.map((g) => (g.id === id ? withSurfaceArea(g, area) : g)),
+              gridListeners: s.gridListeners.map((g) => (g.id === id ? keepingViews(g, withSurfaceArea(g, area)) : g)),
             }),
             false,
             'gridListeners/setArea',
@@ -182,6 +191,30 @@ export const useGridListenersStore = create<GridListenersStoreState>()(
             }),
             false,
             'gridListeners/toggleHidden',
+          ),
+
+        setGridPointOrientation: (id, index, orientation) =>
+          set(
+            (s) => ({
+              gridListeners: s.gridListeners.map((g) => {
+                if (g.id !== id) return g;
+                const views = { ...(g.pointOrientations ?? {}) };
+                if (orientation) views[String(index)] = orientation;
+                else delete views[String(index)];
+                return { ...g, pointOrientations: Object.keys(views).length > 0 ? views : undefined };
+              }),
+            }),
+            false,
+            'gridListeners/setPointOrientation',
+          ),
+
+        resetGridPointOrientations: (id) =>
+          set(
+            (s) => ({
+              gridListeners: s.gridListeners.map((g) => (g.id === id ? { ...g, pointOrientations: undefined } : g)),
+            }),
+            false,
+            'gridListeners/resetPointOrientations',
           ),
 
         restoreGridListeners: (savedGridListeners) =>

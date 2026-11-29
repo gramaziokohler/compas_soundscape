@@ -487,3 +487,11 @@ export type {
   AudioMemoryStats, SoundLightStats, RendererStats, AudioContextHealth,
   PerformanceSupport, PerformanceSample, PerformanceMetricId, MeterLevel, ClientDiagnosticEvent,
 };
+export type {
+  GridHeatmapDocument,
+  GridHeatmapEntry,
+  GridHeatmapParameter,
+  GridPointIRResponse,
+  GridPointIRState,
+  GridPointParameters,
+} from './gridHeatmap';

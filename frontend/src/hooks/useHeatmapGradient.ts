@@ -41,6 +41,27 @@ function volumeResolver(
 }
 
 /**
+ * Live level (dB re 1 m) of every simulated source of a run, from the sounds it stands for
+ * (`sourceSounds`: source id → sound ids): each sound's volume, with muted / not-soloed sounds and
+ * unselected variants silent; null for a source with no audible sound. Null without a mapping.
+ */
+export function useSourceLevels(sourceSounds: Readonly<Record<string, readonly string[]>> | null): Record<string, number | null> | null {
+  const soundVolumes = useAudioControlsStore((s) => s.soundVolumes);
+  const mutedSounds = useAudioControlsStore((s) => s.mutedSounds);
+  const soloedSounds = useAudioControlsStore((s) => s.soloedSounds);
+  const selectedVariants = useAudioControlsStore((s) => s.selectedVariants);
+  const sounds = useHeatmapSceneSounds();
+  return useMemo(() => {
+    if (!sourceSounds) return null;
+    const { silencedIds } = computeMuteSolo(sounds, mutedSounds, soloedSounds);
+    const playing = new Set(collapseVariantsToOne(sounds, selectedVariants).map((s) => s.id));
+    const silent = new Set<string>(silencedIds);
+    for (const s of sounds) if (!playing.has(s.id)) silent.add(s.id);
+    return heatmapSourceLevels(sourceSounds, volumeResolver(sounds, soundVolumes), silent);
+  }, [sourceSounds, sounds, soundVolumes, mutedSounds, soloedSounds, selectedVariants]);
+}
+
+/**
  * Live levels of a heatmap's result: its per-source map weighted by each sound's
  * volume, with muted / not-soloed sounds and unselected variants left out. Null
  * while there is no result or its payload is not loaded.

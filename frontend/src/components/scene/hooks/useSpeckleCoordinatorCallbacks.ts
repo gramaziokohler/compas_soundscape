@@ -1,6 +1,8 @@
 import { useEffect } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useUIStore } from '@/store/uiStore';
+import { useAcousticPathsStore } from '@/store';
+import { isPendingActiveGridPoint } from '@/utils/gridPointAudio';
 import type { SoundEvent, ReceiverData } from '@/types';
 
 interface CoordinatorCallbacksProps {
@@ -89,6 +91,8 @@ export function useSpeckleCoordinatorCallbacks({
         // selection (store + explorer) so only one object type is highlighted.
         skipDeselectionRef.current = true;
         setSelectedSpeckleObjectIds([]);
+        coordinator.setSelectedGridPoint(null);
+        useAcousticPathsStore.getState().selectListener(null);
         focusSoundFromScene(promptIndex);
       }
     });
@@ -105,19 +109,32 @@ export function useSpeckleCoordinatorCallbacks({
           objectType: 'Receiver',
           receiverData: { position: receiver.position },
         });
+        coordinator.setSelectedGridPoint(null);
+        useAcousticPathsStore.getState().selectListener(receiverId);
         useUIStore.getState().focusListener(receiverId);
         onListenerClicked?.(receiverId);
       }
     });
 
     // ── Grid listener point single-click ──────────────────────────────────────
+    // Selects it (blue outline) and, from the orbit view, makes it the heard listener: its IRs take over
+    // the convolution as in first-person mode (single listeners only switch by entering first-person mode)
     coordinator.setOnGridListenerClicked((pointId: string) => {
+      coordinator.setSelectedGridPoint(pointId);
+      useAcousticPathsStore.getState().selectListener(pointId);
+      if (!coordinator.isFirstPersonMode()) {
+        coordinator.hearGridPoint(pointId, isPendingActiveGridPoint(pointId)).catch(console.error);
+      }
       useUIStore.getState().focusListener(pointId);
       onListenerClicked?.(pointId);
     });
 
     // ── Custom object deselection ─────────────────────────────────────────────
-    coordinator.setOnCustomObjectDeselected(() => setSelectedEntity(null));
+    coordinator.setOnCustomObjectDeselected(() => {
+      coordinator.setSelectedGridPoint(null);
+      useAcousticPathsStore.getState().selectListener(null);
+      setSelectedEntity(null);
+    });
 
     // ── Position update callbacks ─────────────────────────────────────────────
     if (onUpdateReceiverPosition) {

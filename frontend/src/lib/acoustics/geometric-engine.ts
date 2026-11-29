@@ -9,6 +9,7 @@
 import {
   AMBISONIC,
   GA_ENGINE,
+  GRID_HEATMAP,
   PYROOMACOUSTICS_SIMULATION_MODE_FOA,
   PYROOMACOUSTICS_SIMULATION_MODE_HOA,
   PYROOMACOUSTICS_SIMULATION_MODE_MONO,
@@ -19,7 +20,7 @@ import type { GeometricEngineSettings } from '@/types/acoustics';
 
 const KEYS = [
   'engine', 'diffraction', 'ambisonic_order', 'tail', 'n_slopes', 'ray_energy_threshold_db', 'seed', 'scattering_split',
-  'air_temperature', 'air_humidity', 'excluded_edges', 'paths_diffraction',
+  'air_temperature', 'air_humidity', 'excluded_edges', 'paths_diffraction', 'paths_max_order',
 ] as const satisfies readonly (keyof GeometricEngineSettings)[];
 
 /** The engine fields that are set on `settings` (undefined ones are left out). */
@@ -104,14 +105,44 @@ export function settingsForOutputChoice(choice: string): { simulation_mode: stri
   return { simulation_mode: choice, ambisonic_order: undefined };
 }
 
+/** Whether the run's pairs hold a grid listener's points (GRID_HEATMAP.RECEIVER_KIND). */
+export function hasGridPairs(pairs: ReadonlyArray<{ receiver_kind?: string }>): boolean {
+  return pairs.some((p) => p.receiver_kind === GRID_HEATMAP.RECEIVER_KIND);
+}
+
+/**
+ * A compas_acoustics ray-tracing run with grid listeners maps them and renders their IRs later from
+ * what the map kept: MONO or FOA, the SH-moments tail, no diffraction. The settings brought there,
+ * and what changed.
+ */
+export function gridRunSettings<T extends GeometricEngineSettings & { simulation_mode: string }>(settings: T): { settings: T; changes: string[] } {
+  const changes: string[] = [];
+  const out: T = { ...settings };
+  if (out.simulation_mode === PYROOMACOUSTICS_SIMULATION_MODE_HOA) {
+    out.simulation_mode = PYROOMACOUSTICS_SIMULATION_MODE_FOA;
+    out.ambisonic_order = undefined;
+    changes.push('Grid listeners render MONO or FOA: running first order.');
+  }
+  // silent: the card already shows the tail as the SH-moments one while a grid listener runs
+  if (out.simulation_mode === PYROOMACOUSTICS_SIMULATION_MODE_FOA && normalizeTail(out.tail) !== GA_ENGINE.TAIL_MOMENTS) {
+    out.tail = GA_ENGINE.TAIL_MOMENTS;
+  }
+  if (out.diffraction && out.diffraction !== GA_ENGINE.DIFFRACTION_OFF) {
+    out.diffraction = GA_ENGINE.DIFFRACTION_OFF;
+    changes.push('Grid listeners run without edge diffraction.');
+  }
+  return { settings: out, changes };
+}
+
 /**
  * The settings as the engine can run them: what the legacy engine cannot do is dropped, BTMS falls
- * back to UDFA for mono, HOA falls back to FOA on the legacy engine. `changes` says what was
- * adjusted, for the card to show.
+ * back to UDFA for mono, HOA falls back to FOA on the legacy engine, and a ray-traced run with grid
+ * listeners (`gridRun`) takes `gridRunSettings`. `changes` says what was adjusted, for the card to show.
  */
 export function effectiveEngineSettings<T extends GeometricEngineSettings & { simulation_mode: string }>(
   settings: T,
   capabilities: EngineCapabilities | null,
+  gridRun = false,
 ): { settings: T; changes: string[] } {
   const changes: string[] = [];
   const out: T = { ...settings };
@@ -133,6 +164,10 @@ export function effectiveEngineSettings<T extends GeometricEngineSettings & { si
   if (out.diffraction === 'btms' && !isAmbisonicMode(out.simulation_mode)) {
     out.diffraction = 'udfa';
     changes.push('BTMS diffraction needs an ambisonic output: running UDFA.');
+  }
+  if (gridRun) {
+    const grid = gridRunSettings(out);
+    return { settings: grid.settings, changes: [...changes, ...grid.changes] };
   }
   if (out.tail === GA_ENGINE.TAIL_MOMENTS && !supportsMomentsTail(out.simulation_mode)) {
     out.tail = GA_ENGINE.TAIL_MOMENTS_FALLBACK;
@@ -160,6 +195,7 @@ export function engineFormFields(settings: GeometricEngineSettings & { simulatio
   if (settings.air_humidity !== undefined) fields.air_humidity = String(settings.air_humidity);
   if (settings.excluded_edges?.length) fields.excluded_edges = JSON.stringify(settings.excluded_edges);
   if (settings.paths_diffraction) fields.paths_diffraction = 'true';
+  if (settings.paths_max_order !== undefined) fields.paths_max_order = String(settings.paths_max_order);
   return fields;
 }
 
@@ -195,5 +231,8 @@ export function engineSummaryRows(settings: GeometricEngineSettings & { simulati
     rows.push({ label: 'Ray Energy Cut', value: `${settings.ray_energy_threshold_db} dB` });
   }
   if (settings.seed !== undefined && settings.seed !== GA_ENGINE.SEED_DEFAULT) rows.push({ label: 'Seed', value: String(settings.seed) });
+  if (settings.paths_max_order !== undefined && settings.paths_max_order !== GA_ENGINE.PATHS_MAX_ORDER_DEFAULT) {
+    rows.push({ label: 'Stored Path Order', value: String(settings.paths_max_order) });
+  }
   return rows;
 }

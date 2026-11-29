@@ -26,6 +26,7 @@ const VIEWER_SHORTCUTS: ShortcutRow[] = [
   { label: 'Pan', keys: 'Middle-click' },
   { label: 'Rotate', keys: 'Right-click' },
   { label: 'Add to selection', keys: 'Shift + click' },
+  { label: 'Hear a grid listener point', keys: 'Click point', hint: 'Its IRs take over the convolution' },
   { label: 'Deselect', keys: 'Ctrl + click' },
   { label: 'Box select', keys: 'Left-drag', hint: 'Left→right: fully inside · right→left: touching' },
   { label: 'Box select sounds & listeners only', keys: 'Ctrl + drag' },

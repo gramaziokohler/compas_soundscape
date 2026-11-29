@@ -89,6 +89,17 @@ type ReceiverGroup = {
 };
 
 
+/** The `[sourceId, receiverId]` key (JSON) of the pair whose IR is `irId` in the mapping, '' when none. */
+function pairKeyOf(mapping: SourceReceiverIRMapping | null | undefined, irId: string | null): string {
+  if (!irId) return '';
+  for (const [sourceId, receivers] of Object.entries(mapping ?? {})) {
+    for (const [receiverId, meta] of Object.entries(receivers)) {
+      if (meta.id === irId) return JSON.stringify([sourceId, receiverId]);
+    }
+  }
+  return '';
+}
+
 export function ImpulseResponseUpload({
   refreshTrigger = 0,
   simulationIRIds = undefined,
@@ -605,11 +616,16 @@ export function ImpulseResponseUpload({
 
   const findIR = useCallback((id: string | null): ImpulseResponseMetadata | undefined => {
     if (!id) return undefined;
-    // Free-positioning IRs live only in the mapping (never in the library list).
-    return impulseResponses.find(ir => ir.id === id)
+    // The card's own mapping entry first: it keeps the name as imported ("Source (x, y, z) – Listener"), the
+    // library listing rebuilds it from the sanitized file name. Free-positioning IRs live only in the mapping.
+    const mapped = Object.values(sourceReceiverIRMapping ?? {})
+      .flatMap((receivers) => Object.values(receivers))
+      .find((ir) => ir.id === id);
+    return mapped
+      ?? impulseResponses.find(ir => ir.id === id)
       ?? groupedByReceiver?.groups.flatMap(g => g.sources).find(s => s.ir?.id === id)?.ir
       ?? undefined;
-  }, [impulseResponses, groupedByReceiver]);
+  }, [impulseResponses, groupedByReceiver, sourceReceiverIRMapping]);
 
   /**
    * Metrics of an IR (single numbers read off its bands, and the bands). Read from the card's own
@@ -638,6 +654,14 @@ export function ImpulseResponseUpload({
     return { params: withBandHeadline(acousticParametersOfIR(blocks.acoustic_parameters), bands), bands };
   }, [sourceReceiverIRMapping, runPairMetrics, findIR]);
 
+  // The pinned IR as it was when opened: clicking a listener or grid point can change the list (a grid run
+  // lists the selected point's pairs only) without closing the panel, which only its × or another pin does.
+  const [pinnedSnapshot, setPinnedSnapshot] = useState<{
+    ir: ImpulseResponseMetadata;
+    pairKey: string;
+    metrics: ReturnType<typeof findIRMetrics> | null;
+  } | null>(null);
+
   const closePinnedPanel = useCallback(() => {
     setPinnedIRId(null);
     if (useUIStore.getState().irPreviewOwnerId === panelOwnerId) {
@@ -662,13 +686,8 @@ export function ImpulseResponseUpload({
   onIRSelectRef.current = onIRSelect;
   const pinnedPairKey = useMemo(() => {
     if (!isPanelOwner || !pinnedIRId) return '';
-    for (const [sourceId, receivers] of Object.entries(sourceReceiverIRMapping ?? {})) {
-      for (const [receiverId, meta] of Object.entries(receivers)) {
-        if (meta.id === pinnedIRId) return JSON.stringify([sourceId, receiverId]);
-      }
-    }
-    return '';
-  }, [isPanelOwner, pinnedIRId, sourceReceiverIRMapping]);
+    return pairKeyOf(sourceReceiverIRMapping, pinnedIRId) || (pinnedSnapshot?.ir.id === pinnedIRId ? pinnedSnapshot.pairKey : '');
+  }, [isPanelOwner, pinnedIRId, sourceReceiverIRMapping, pinnedSnapshot]);
   useEffect(() => {
     const pair = pinnedPairKey ? (JSON.parse(pinnedPairKey) as [string, string]) : null;
     onIRSelectRef.current?.(pair?.[0] ?? null, pair?.[1] ?? null);
@@ -697,9 +716,10 @@ export function ImpulseResponseUpload({
     }
 
     setPinnedIRId(ir.id);
+    setPinnedSnapshot({ ir, pairKey: pairKeyOf(sourceReceiverIRMapping, ir.id), metrics: findIRMetrics(ir.id) });
     useUIStore.getState().setIrPreviewOwnerId(panelOwnerId);
     loadIRBuffer(ir);
-  }, [onIRHover, panelOwnerId]);
+  }, [onIRHover, panelOwnerId, sourceReceiverIRMapping, findIRMetrics]);
 
   const getSourceRowInfo = useCallback((
     sourceId: string,
@@ -957,10 +977,29 @@ export function ImpulseResponseUpload({
   };
 
   const hoveredIR = findIR(hoveredIRId);
-  const pinnedIR = isPanelOwner ? findIR(pinnedIRId) : undefined;
+  const listedPinnedIR = isPanelOwner ? findIR(pinnedIRId) : undefined;
+  const snapshotIR = isPanelOwner && pinnedSnapshot?.ir.id === pinnedIRId ? pinnedSnapshot.ir : undefined;
+  const pinnedIR = listedPinnedIR ?? snapshotIR;
   const pinnedBuffer = pinnedIR ? bufferCache.get(pinnedIR.id) ?? null : null;
   const hoveredMetrics = hoveredIR ? findIRMetrics(hoveredIR.id) : null;
-  const pinnedMetrics = pinnedIR ? findIRMetrics(pinnedIR.id) : null;
+  const pinnedMetrics = listedPinnedIR ? findIRMetrics(listedPinnedIR.id) : snapshotIR ? pinnedSnapshot?.metrics ?? null : null;
+
+  // The panel shows what the card lists: when its pair leaves the mapping (a grid run lists the selected
+  // point's pairs only), it moves to the same source's IR at the newly listed listener, else the first one.
+  // Until the new listener's IRs arrive (rendered on demand) it keeps the old IR.
+  useEffect(() => {
+    if (!isPanelOwner || !pinnedSnapshot?.pairKey || !pinnedIRId) return;
+    if (pairKeyOf(sourceReceiverIRMapping, pinnedIRId)) return;
+    const [sourceId] = JSON.parse(pinnedSnapshot.pairKey) as [string, string];
+    const next = Object.values(sourceReceiverIRMapping?.[sourceId] ?? {})[0]
+      ?? Object.values(sourceReceiverIRMapping ?? {}).flatMap((receivers) => Object.values(receivers))[0];
+    if (!next) return;
+    setPinnedIRId(next.id);
+    setPinnedSnapshot({ ir: next, pairKey: pairKeyOf(sourceReceiverIRMapping, next.id), metrics: findIRMetrics(next.id) });
+    loadIRBuffer(next);
+    // loadIRBuffer is a plain function of this render; the mapping drives the follow
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isPanelOwner, pinnedIRId, pinnedSnapshot, sourceReceiverIRMapping, findIRMetrics]);
   const irCount = groupedByReceiver && !allowPairUploads
     ? groupedByReceiver.groups.reduce((n, g) => n + g.sources.filter(s => s.ir).length, 0) + groupedByReceiver.unmapped.length
     : impulseResponses.length;

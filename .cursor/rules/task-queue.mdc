@@ -163,6 +163,12 @@ progress/heartbeat to Redis, and reads `result_file` on exit:
 { "type": "error", "message": "..." }
 ```
 
+**Warm variants** (`WARM_CPU_VARIANTS`, today `grid_point_ir`) skip the fresh child: the CPU runner keeps
+`CPU_LIGHT_SLOTS` resident processes (`workers/_warm_pool.py`) that import `WARM_CPU_PRELOAD` and run
+`WARM_CPU_WARM_UP` once at worker start, and the slot submits the job there (same progress/result files,
+polled every `WARM_POLL_S`). A grid point's IRs then take ~0.6 s instead of ~4.5 s of imports and first-use
+setup. Cancel kills the pool; the next job starts a fresh, warmed one. Use it only for jobs of about a second.
+
 Add new CPU-bound job families by (1) giving the job type a `queue:cpu` mapping in
 `config/constants.py` `JOB_TYPE_QUEUE`, (2) registering a top-level worker function in
 `workers/cpu_runner.py::_TARGET_FNS` under the payload `variant`, and (3) routing the job

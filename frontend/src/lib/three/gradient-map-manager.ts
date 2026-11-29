@@ -12,13 +12,15 @@
 import * as THREE from 'three';
 import type { GradientMapState } from '@/store/uiStore';
 import { SEQUENTIAL_CSS_GRADIENT, valueToRGB } from './colormaps';
+import { GRID_POINT_DISPLAY } from '@/utils/constants';
 
 const GRADIENT_SEGMENTS = 80; // vertices per side — good balance of smoothness vs. cost
 const Z_OFFSET = 0.03;        // push plane slightly above surface to avoid z-fighting
 const OPACITY = 0.82;
 
 export class GradientMapManager {
-  private scene: THREE.Scene;
+  /** The scene drawn into: a new viewer instance has a new scene, so the owner rebuilds the manager then. */
+  readonly scene: THREE.Scene;
   private mesh: THREE.Mesh | null = null;
 
   constructor(scene: THREE.Scene) {
@@ -116,15 +118,18 @@ export class GradientMapManager {
       opacity: OPACITY,
       side: THREE.DoubleSide,
       depthWrite: false,
+      // the model never hides it (as on Speckle's overlay layer it was drawn on before)
+      depthTest: false,
     });
 
     this.mesh = new THREE.Mesh(geometry, material);
-    this.mesh.renderOrder = 100;
+    this.mesh.renderOrder = GRID_POINT_DISPLAY.GRADIENT_MAP_RENDER_ORDER;
     this.mesh.userData.isGradientMap = true;
-    // Disable all layers then enable 0 + speckle overlay layer (4)
+    // Layer 0 + the UNDERLAY pass's layer (lib/three/speckle-occlusion-pass.ts): drawn right before the
+    // occludable pass, so sounds, listeners and grid points draw on top of it
     this.mesh.layers.disableAll();
     this.mesh.layers.enable(0);
-    this.mesh.layers.enable(4);
+    this.mesh.layers.enable(GRID_POINT_DISPLAY.UNDERLAY_LAYER);
 
     this.scene.add(this.mesh);
   }

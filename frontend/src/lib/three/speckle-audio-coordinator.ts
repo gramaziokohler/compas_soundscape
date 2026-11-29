@@ -13,6 +13,7 @@ import type { AudioOrchestrator } from '@/lib/audio/AudioOrchestrator';
 import type { SoundEvent, ReceiverData } from '@/types';
 import type { AuralizationConfig, SourceReceiverIRMapping, AcousticSimulationMode } from '@/types/audio';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
+import { gridPointOf } from '@/utils/gridListenerPoints';
 // import type { BoundingBoxBounds } from './BoundingBoxManager'; // Bounding-box placement removed
 
 /**
@@ -437,6 +438,22 @@ export class SpeckleAudioCoordinator {
    * Loads corresponding IRs for all sources based on the new receiver
    * @param receiverId - ID of the receiver to activate
    */
+  /**
+   * Hear a grid point from the orbit view (a single click; first-person entry does the same): switch the
+   * convolution IRs to it. `pending`: its IRs are still being rendered on demand, so the ones heard now
+   * keep playing until they arrive (AudioOrchestrator.markListenerPending).
+   */
+  public async hearGridPoint(pointId: string, pending: boolean): Promise<void> {
+    if (pending) this.audioOrchestrator?.markListenerPending(pointId);
+    await this.updateActiveReceiver(pointId);
+  }
+
+  /** Outline the selected grid point in blue (null clears it). */
+  public setSelectedGridPoint(pointId: string | null): void {
+    this.gridReceiverManager?.setSelectedPointId(pointId);
+    this.viewer.requestRender();
+  }
+
   public async updateActiveReceiver(receiverId: string): Promise<void> {
     this.activeReceiverId = receiverId;
 
@@ -609,9 +626,14 @@ export class SpeckleAudioCoordinator {
     // Restore any previously hidden mesh (e.g. FPS re-entered on another listener).
     this.restoreListenerMeshForFPS();
 
-    if (receiverId && this.receiverManager) {
+    // a grid point enters FPS with its point id as receiver id: hide its instance, not a receiver
+    const gridPoint = receiverId ? gridPointOf(receiverId) : null;
+    if (receiverId && !gridPoint && this.receiverManager) {
       this.receiverManager.setReceiverVisible(receiverId, false);
       this.fpsHiddenReceiverId = receiverId;
+    } else if (gridPoint && receiverId && this.gridReceiverManager) {
+      // by id: also hidden when the grid's points are drawn after the FPS entry
+      this.gridReceiverManager.setHiddenPointId(receiverId);
     } else if (this.gridReceiverManager) {
       const instance = this.gridReceiverManager.findInstanceAtPosition(position);
       if (instance !== null) {
@@ -627,6 +649,7 @@ export class SpeckleAudioCoordinator {
       this.receiverManager.setReceiverVisible(this.fpsHiddenReceiverId, true);
       this.fpsHiddenReceiverId = null;
     }
+    this.gridReceiverManager?.setHiddenPointId(null);
     if (this.fpsHiddenGridInstance !== null && this.gridReceiverManager) {
       this.gridReceiverManager.setInstanceVisible(this.fpsHiddenGridInstance, true);
       this.fpsHiddenGridInstance = null;

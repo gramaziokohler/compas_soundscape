@@ -103,22 +103,28 @@ export function ListenersSection({
   // sound + listener cards). Null when nothing has been copied yet.
   const copiedPosition = usePositionClipboardStore((s) => s.position);
 
+  // The card type just added from the add menu: only that one auto-expands (a model load or a
+  // refresh restoring the grids / heatmaps also grows their count, and must leave the cards reduced)
+  const addedTypeRef = useRef<CardType | null>(null);
+
   // Auto-expand newly added grid listener (expanded only — power stays off)
   useEffect(() => {
-    if (gridListeners.length > prevGridCountRef.current) {
+    if (gridListeners.length > prevGridCountRef.current && addedTypeRef.current === 'grid-listener') {
       const newest = gridListeners[gridListeners.length - 1];
       if (newest) setExpandedItemId(newest.id);
     }
+    if (addedTypeRef.current === 'grid-listener') addedTypeRef.current = null;
     prevGridCountRef.current = gridListeners.length;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [gridListeners.length]);
 
   // Auto-expand a newly added heatmap (power stays off until its surface is set)
   useEffect(() => {
-    if (heatmapListeners.length > prevHeatmapCountRef.current) {
+    if (heatmapListeners.length > prevHeatmapCountRef.current && addedTypeRef.current === 'heatmap-listener') {
       const newest = heatmapListeners[heatmapListeners.length - 1];
       if (newest) setExpandedItemId(newest.id);
     }
+    if (addedTypeRef.current === 'heatmap-listener') addedTypeRef.current = null;
     prevHeatmapCountRef.current = heatmapListeners.length;
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [heatmapListeners.length]);
@@ -210,6 +216,7 @@ export function ListenersSection({
   }, [items, poweredIndex, isItemPowered, toggleItemPower]);
 
   const handleAddItem = useCallback((type: CardType) => {
+    addedTypeRef.current = type;
     if (type === 'listener') onAddReceiver('single');
     else if (type === 'grid-listener') onAddGridListener();
     else if (type === 'heatmap-listener') useHeatmapListenersStore.getState().addHeatmapListener();

@@ -12,6 +12,18 @@ export interface PairPaths {
 
 const NO_PATHS: PairPaths = { reflections: [], diffracted: [] };
 
+/** The paths of every source to one listener (a selected listener's view). */
+export function listenerPaths(payload: AcousticPathsPayload | null, receiverId: string): PairPaths {
+  if (!payload) return NO_PATHS;
+  const r = payload.receivers.findIndex((x) => x.id === receiverId);
+  if (r < 0) return NO_PATHS;
+  const ofListener = (p: { r: number }) => p.r === r;
+  return {
+    reflections: (payload.reflections?.paths ?? []).filter(ofListener),
+    diffracted: (payload.diffraction?.paths ?? []).filter(ofListener),
+  };
+}
+
 /** The reflection and diffracted paths of one pair (ids as in the card's IR mapping), arrival order. */
 export function pairPaths(payload: AcousticPathsPayload | null, sourceId: string, receiverId: string): PairPaths {
   if (!payload) return NO_PATHS;

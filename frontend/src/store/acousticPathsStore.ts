@@ -20,6 +20,11 @@ export interface AcousticPathsStoreState {
   hovered: AcousticPathsFocus | null;
   /** IR whose preview panel is open (shown when nothing is hovered). */
   selected: AcousticPathsFocus | null;
+  /** Listener (or grid point) id selected in the 3D view: with `showListenerPaths`, the active card draws the
+   *  image-source paths of every source to it, when no IR is hovered or selected. */
+  selectedListenerId: string | null;
+  /** Draw a selected listener's paths (the engine settings' "Show image-source paths"). */
+  showListenerPaths: boolean;
   /** null until loaded (or when the backend predates the endpoint). */
   capabilities: EngineCapabilities | null;
   capabilitiesLoaded: boolean;
@@ -31,6 +36,8 @@ export interface AcousticPathsStoreState {
   hoverPair: (configId: string, sourceId: string | null, receiverId: string | null) => void;
   /** Select an IR of a card; null ids clear that card's selection. */
   selectPair: (configId: string, sourceId: string | null, receiverId: string | null) => void;
+  selectListener: (listenerId: string | null) => void;
+  setShowListenerPaths: (show: boolean) => void;
 }
 
 function sameFocus(a: AcousticPathsFocus | null, b: AcousticPathsFocus | null): boolean {
@@ -59,6 +66,8 @@ export const useAcousticPathsStore = create<AcousticPathsStoreState>()(
       payloads: {},
       hovered: null,
       selected: null,
+      selectedListenerId: null,
+      showListenerPaths: true,
       capabilities: null,
       capabilitiesLoaded: false,
 
@@ -92,6 +101,11 @@ export const useAcousticPathsStore = create<AcousticPathsStoreState>()(
           const hovered = nextFocus(s.hovered, configId, sourceId, receiverId);
           return sameFocus(hovered, s.hovered) ? {} : { hovered };
         }, false, 'paths/hover'),
+
+      selectListener: (listenerId) =>
+        set((s) => (s.selectedListenerId === listenerId ? {} : { selectedListenerId: listenerId }), false, 'paths/selectListener'),
+
+      setShowListenerPaths: (show) => set({ showListenerPaths: show }, false, 'paths/showListenerPaths'),
 
       selectPair: (configId, sourceId, receiverId) =>
         set((s) => {

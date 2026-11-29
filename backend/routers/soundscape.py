@@ -21,6 +21,7 @@ from services.paths import (
     user_sounds_dir,
 )
 from services.directivity_service import copy_library_files_to_model
+from services.grid_heatmap_store import restore_grids, save_grids, saved_bytes
 from services.metadata_store import metadata_store, ROLE_OWNER, ROLE_VIEWER
 from services.scene_transfer_service import (
     SceneTransferConflict,
@@ -587,6 +588,11 @@ async def save_soundscape(request: SoundscapeSaveRequest, req: Request):
     for sim_config in data.simulation_configs:
         if sim_config.current_simulation_id:
             _copy_results_json(session_id, model_id, sim_config.current_simulation_id)
+    # ... and the grid listeners' heatmaps and stores (their IRs render again on demand)
+    try:
+        save_grids(model_dir, [c.current_simulation_id for c in data.simulation_configs])
+    except Exception as e:
+        logger.warning(f"Failed to save the grid heatmaps: {e}")
 
     # Copy analysis JSON files if provided
     analysis_copied = 0
@@ -674,6 +680,11 @@ async def load_soundscape(model_id: str, req: Request, workspace_id: str | None 
 
     # Restore analysis files from persistent storage back to temp/analysis/
     _restore_analysis_files(session_id, model_id)
+    # ... and the grid listeners' heatmaps and stores (services/grid_heatmap_store.py)
+    try:
+        restore_grids(user_model_dir(session_id, model_id))
+    except Exception as e:
+        logger.warning(f"Failed to restore the grid heatmaps: {e}")
 
     # Restore IR files from persistent storage back to the workspace IR library
     ir_files_dir = user_model_dir(session_id, model_id) / "ir_files"
@@ -1109,6 +1120,7 @@ async def get_soundscape_stats(model_id: str, req: Request):
         for f in analysis_dir.rglob("*.json"):
             if f.is_file():
                 total_bytes += f.stat().st_size
+    total_bytes += saved_bytes(model_dir)
     # Add simulation result sizes
     if model_dir.exists():
         for f in model_dir.glob("simulation_*_results.json"):

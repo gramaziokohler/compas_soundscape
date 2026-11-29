@@ -127,6 +127,8 @@ export interface GeometricEngineSettings {
   excluded_edges?: number[][];
   /** Also store the diffracted paths with the run's image-source paths (drawn on IR hover / select). */
   paths_diffraction?: boolean;
+  /** Last reflection order of the stored sound paths (absent = GA_ENGINE.PATHS_MAX_ORDER_DEFAULT; capped at the run's order). */
+  paths_max_order?: number;
 }
 
 /**

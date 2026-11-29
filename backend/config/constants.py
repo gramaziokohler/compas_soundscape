@@ -753,6 +753,47 @@ ACOUSTIC_PATHS_MAX_EXCLUDED_EDGES = 5000
 HEATMAP_DIR = str(BACKEND_DIR / "temp" / "simulations" / "heatmaps")  # + /<workspace id>/heatmap_<id>.json
 HEATMAP_MAX_POINTS = 5000
 HEATMAP_DECIMALS = 2
+# Grid listeners of a compas_acoustics ray-tracing run (services/grid_heatmap_service.py): the grid
+# points go to one EnergyMap that keeps, per point and source, what renders its IR later
+# (compas_acoustics hybrid.stored). Each point's IRs render only when the point is selected or
+# activated (POST /api/pyroomacoustics/grid-point-ir, CPU-light job variant "grid_point_ir").
+GRID_HEATMAP_DIR = str(BACKEND_DIR / "temp" / "simulations" / "grid_heatmaps")  # + /<simulation id>/
+# Saved with the soundscape (routers/soundscape.py): <model dir>/GRID_HEATMAP_SAVED_DIRNAME/<simulation id>/, and
+# restored to GRID_HEATMAP_DIR on load, so the heatmap and the on-demand IRs outlive the temp janitor.
+GRID_HEATMAP_SAVED_DIRNAME = "grid_heatmaps"
+GRID_HEATMAP_RECEIVER_KIND = "grid"  # the pair field `receiver_kind` of a grid point's pairs
+GRID_HEATMAP_VARIANT = "grid_point_ir"
+GRID_HEATMAP_STORE_DTYPE = "float32"
+# Ambisonic orders a grid run renders (MONO, FOA): the stored late field is the SH-moment one
+GRID_HEATMAP_AMBISONIC_ORDERS = (0, 1)
+# Octave bands of the heatmap's parameters (Hz), as the metrics table's band rows
+GRID_HEATMAP_BANDS = (125.0, 250.0, 500.0, 1000.0, 2000.0, 4000.0, 8000.0)
+# Single numbers are the mean of these bands (ISO 3382-1), as `acoustic_parameters`
+GRID_HEATMAP_SINGLE_BANDS = (500.0, 1000.0)
+# Parameters per point: level (dB re a 0 dB source at 1 m), strength G, decay times, clarity, definition
+GRID_HEATMAP_PARAMETERS = ("spl", "g", "t30", "t20", "edt", "c50", "c80", "d50")
+GRID_HEATMAP_DECAY_RANGES_DB = {"edt": (0.0, 10.0), "t20": (5.0, 25.0), "t30": (5.0, 35.0)}
+GRID_HEATMAP_G_REFERENCE_DB = 20.0  # G = L + 20 dB: a 0 dB source's free field at 10 m is -20 dB
+# The grid phase's bar per compas_acoustics stage (services/ca_progress.Lane), as a run's pairs: the rays dominate
+GRID_HEATMAP_PROGRESS_SPANS = {
+    "energy map: rays": (0.0, 0.02),
+    "directional histograms": (0.0, 0.02),
+    "ray tracing": (0.02, 0.85),
+    "energy map: image sources": (0.85, 0.87),
+    "image sources": (0.87, 0.95),
+}
+GRID_HEATMAP_PROGRESS_PREFIX = "Grid listeners · "
+GRID_HEATMAP_LOCK_TIMEOUT_S = 30.0  # waiting for the results JSON while another point's IRs append
+# CPU job variants run in resident, pre-warmed processes (workers/_warm_pool.py) instead of a fresh child
+# each: a grid point's IRs take ~0.7 s of work against seconds of imports and first-use setup.
+WARM_CPU_VARIANTS = (GRID_HEATMAP_VARIANT,)
+WARM_CPU_PRELOAD = (
+    "services.grid_point_ir_service", "services.pyroomacoustics_worker", "services.compas_acoustics_engine",
+    "compas_acoustics.hybrid.stored", "utils.acoustic_measurement",
+)
+WARM_CPU_WARM_UP = "services.grid_point_ir_service:warm_up"  # one tiny render + analysis per process
+CHILD_POLL_S = 0.3  # how often a slot reads its job's progress (a fresh child process)
+WARM_POLL_S = 0.05  # the same for a warm job, which lasts about a second
 # An ambisonic response is rendered only as long as it will be kept: the exported IR is cut where its
 # energy decay reaches IR_TRIM_DECAY_DB, so the render stops where the mono reference's decay is this
 # many dB further still (the two differ a little), plus a short pad. compas_acoustics' own default

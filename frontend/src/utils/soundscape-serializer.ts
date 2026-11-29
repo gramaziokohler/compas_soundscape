@@ -439,6 +439,7 @@ export function buildSoundscapeSavePayload(
     points: g.points.map((p) => [...p]),
     placementMode: g.placementMode ?? 'objects',
     drawnArea: g.drawnArea ?? null,
+    pointOrientations: g.pointOrientations && Object.keys(g.pointOrientations).length > 0 ? { ...g.pointOrientations } : undefined,
   }));
 
   // Heatmap cards (read from their store, like the custom-material / directivity snapshots)
@@ -1010,6 +1011,7 @@ export function restoreSoundscapeState(
       points: g.points.map((p) => p as [number, number, number]),
       placementMode: g.placementMode ?? 'objects',
       drawnArea: g.drawnArea ?? null,
+      pointOrientations: g.pointOrientations ?? undefined,
     }),
   );
 

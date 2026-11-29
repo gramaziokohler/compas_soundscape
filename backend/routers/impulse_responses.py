@@ -31,6 +31,7 @@ async def upload_impulse_response(
     file: UploadFile = File(...),
     name: str = Form(...),
     acoustic_metrics: Optional[str] = Form(None),
+    measure: bool = Form(True),  # False: no acoustic analysis (a grid point's on-demand IR: the heatmap has them)
 ):
     """
     Upload an impulse response file
@@ -79,7 +80,7 @@ async def upload_impulse_response(
         # Process IR file (workspace-scoped library dir); measuring it is CPU work, off the event loop
         workspace_id = getattr(getattr(req, "state", None), "session_id", None)
         metadata, output_path = await run_blocking(
-            ir_service.process_ir_file, tmp_path, name, workspace_id, known_metrics,
+            ir_service.process_ir_file, tmp_path, name, workspace_id, known_metrics, measure,
         )
         
         # Clean up temp file

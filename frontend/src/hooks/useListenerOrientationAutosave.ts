@@ -1,10 +1,10 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useReceiversStore } from '@/store/receiversStore';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { isShareViewActive } from '@/store/shareViewStore';
 import { LISTENER_ORIENTATION } from '@/utils/constants';
+import { saveListenerView, savedListenerView } from '@/utils/listenerViews';
 
 export interface ListenerOrientation {
   yaw: number;
@@ -23,7 +23,7 @@ function isFirstPersonActive(): boolean {
 
 /**
  * Autosaves the FPS camera orientation and zoom (focal length) — debounced — to
- * the powered single listener.
+ * the powered single listener, or the grid point the viewer stands on (utils/listenerViews.ts).
  *
  * Mounted at page level so saving keeps working while the listener card is
  * reduced or the sidebar is hidden (the orientation widget is unmounted then).
@@ -49,14 +49,14 @@ export function useListenerOrientationAutosave(poweredListenerId: string | null)
       const next = pending;
       pending = null;
       if (!next) return;
-      const current = useReceiversStore.getState().receivers.find((r) => r.id === receiverId);
-      if (!current) return;
-      const currentOri = { yaw: current.yaw ?? 0, pitch: current.pitch ?? 0, roll: current.roll ?? 0 };
-      const sameZoom = next.focalLength === null || next.focalLength === current.focalLength;
+      const current = savedListenerView(receiverId);
+      if (current === undefined) return;
+      const currentOri = current ?? { yaw: 0, pitch: 0, roll: 0 };
+      const sameZoom = next.focalLength === null || next.focalLength === current?.focalLength;
       if (sameOrientation(currentOri, next) && sameZoom) return;
-      useReceiversStore.getState().updateReceiverOrientation(
-        receiverId, next.yaw, next.pitch, next.roll, next.focalLength ?? undefined,
-      );
+      saveListenerView(receiverId, {
+        yaw: next.yaw, pitch: next.pitch, roll: next.roll, focalLength: next.focalLength ?? current?.focalLength,
+      });
     };
 
     const schedule = () => {

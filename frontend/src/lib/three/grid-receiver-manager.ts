@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { SpeckleStandardMaterial } from '@speckle/viewer';
 import { RECEIVER_CONFIG, OCCLUSION_GHOST } from '@/utils/constants';
 import { attachOcclusionGhost } from '@/lib/three/occlusion-ghost';
+import { GridPointSelection } from '@/lib/three/grid-point-selection';
+import { GridMismatchOverlay } from '@/lib/three/grid-mismatch-overlay';
+import type { ListenerViewOrientation } from '@/types/receiver';
 import { getCssColorHex } from '@/utils/utils';
 import {
   loadHeadphonesGeometry,
@@ -25,7 +28,6 @@ export class GridReceiverManager {
   private positions: [number, number, number][] = [];
   private pointIds: string[] = [];
   private readonly dummy = new THREE.Object3D();
-  private readonly mat4 = new THREE.Matrix4();
   private gridListenerId: string | null = null;
   private headphonesGeomResult: HeadphonesGeometryResult | null = null;
   private headphonesLoadInitiated = false;
@@ -37,13 +39,45 @@ export class GridReceiverManager {
   // shared base material) so it renders reliably through the Speckle pipeline.
   private pointIdToIndex: Map<string, number> = new Map();
   private mismatchedPointIds: Set<string> = new Set();
-  private mismatchOverlay: THREE.InstancedMesh | null = null;
+  private readonly mismatchOverlay: GridMismatchOverlay;
+  // The selected point drawn in blue (lib/three/grid-point-selection.ts)
+  private readonly overlays: GridPointSelection;
+  private selectedPointId: string | null = null;
 
   constructor(scene: THREE.Scene, scaleForSounds: number, parentGroup?: THREE.Group) {
     this.scene = scene;
     this.scaleForSounds = scaleForSounds;
     this.parentGroup = parentGroup || null;
+    this.overlays = new GridPointSelection(this.parentGroup || this.scene);
+    this.mismatchOverlay = new GridMismatchOverlay(this.parentGroup || this.scene);
     this.ensureHeadphonesGeometry();
+  }
+
+  /** Last screen-space scale per instance (updateScreenSpaceScale), reused by matrix rewrites. */
+  private instanceScales: number[] = [];
+
+  /** Saved first-person view per point id (`${gridListenerId}-${index}`): turns the point's mesh. */
+  private pointViews: ReadonlyMap<string, ListenerViewOrientation> = new Map();
+
+  public setPointViews(views: ReadonlyMap<string, ListenerViewOrientation>): void {
+    this.pointViews = views;
+    if (!this.instancedMesh) return;
+    for (let i = 0; i < this.instancedMesh.count; i++) this.applyInstanceMatrix(i);
+    this.instancedMesh.instanceMatrix.needsUpdate = true;
+    this.updateMismatchOverlay();
+    this.syncOverlays();
+  }
+
+  /** Draw a shown point (`${gridListenerId}-${index}`) in blue; null clears it. */
+  public setSelectedPointId(pointId: string | null): void {
+    this.selectedPointId = pointId;
+    this.syncOverlays();
+  }
+
+  private syncOverlays(): void {
+    const index = this.selectedPointId === null ? undefined : this.pointIdToIndex.get(this.selectedPointId);
+    this.overlays.setSelectedIndex(index ?? null);
+    this.overlays.sync(this.instancedMesh, this.pointsVisible);
   }
 
   private ensureHeadphonesGeometry(): void {
@@ -60,14 +94,6 @@ export class GridReceiverManager {
           this.instancedMesh.geometry.dispose();
           (this.instancedMesh.material as THREE.Material).dispose();
           this.instancedMesh = null;
-        }
-        // Same for the mismatch overlay — next updateMismatchOverlay rebuilds with OBJ.
-        if (this.mismatchOverlay) {
-          const target = this.parentGroup || this.scene;
-          target.remove(this.mismatchOverlay);
-          this.mismatchOverlay.geometry.dispose();
-          (this.mismatchOverlay.material as THREE.Material).dispose();
-          this.mismatchOverlay = null;
         }
       })
       .catch((err) => {
@@ -142,12 +168,14 @@ export class GridReceiverManager {
   public setFaint(faint: boolean): void {
     this.faint = faint;
     if (this.instancedMesh) this.applyFaint(this.instancedMesh.material as THREE.Material);
+    this.syncOverlays();
   }
   public setGridListenerId(id: string | null): void { this.gridListenerId = id; }
   public getGridListenerId(): string | null { return this.gridListenerId; }
   public setVisible(visible: boolean): void {
     this.pointsVisible = visible;
     if (this.instancedMesh) this.instancedMesh.visible = visible;
+    this.syncOverlays();
   }
   public getPositions(): [number, number, number][] { return this.positions; }
   /** Returns the point ID for a given instance index, or null if out of range. */
@@ -170,6 +198,22 @@ export class GridReceiverManager {
       this.applyInstanceMatrix(instanceIndex);
       this.instancedMesh.instanceMatrix.needsUpdate = true;
     }
+    this.syncOverlays();
+  }
+
+  /** The point id viewed through in FPS mode (hidden), kept across point updates. */
+  private hiddenPointId: string | null = null;
+
+  /**
+   * Hide the point viewed through in FPS mode by its id (`${gridListenerId}-${index}`), or with null show
+   * it again. Unlike `setInstanceVisible`, it holds when the points are drawn after the FPS entry.
+   */
+  public setHiddenPointId(pointId: string | null): void {
+    const previous = this.hiddenPointId === null ? undefined : this.pointIdToIndex.get(this.hiddenPointId);
+    this.hiddenPointId = pointId;
+    if (previous !== undefined) this.setInstanceVisible(previous, true);
+    const index = pointId === null ? undefined : this.pointIdToIndex.get(pointId);
+    if (index !== undefined) this.setInstanceVisible(index, false);
   }
 
   /** Find the instance index whose position matches the given position (within epsilon). */
@@ -193,9 +237,16 @@ export class GridReceiverManager {
     const pos = this.positions[index];
     if (!pos) return;
     this.dummy.position.fromArray(pos);
-    const s = this.hiddenIndices.has(index) ? 0 : (scale ?? 1);
+    // Without a new scale keep the last screen-space one: rewriting a matrix at 1 (a saved view, a hidden
+    // point) made every point pop to full size for a frame before the next updateScreenSpaceScale
+    const sc = scale ?? this.instanceScales[index] ?? 1;
+    this.instanceScales[index] = sc;
+    const s = this.hiddenIndices.has(index) ? 0 : sc;
     this.dummy.scale.setScalar(s);
-    this.dummy.rotation.set(0, 0, Math.PI); // yaw=0 → OBJ Y-axis faces -Y (forward)
+    // a point's saved first-person view turns it like a single listener's (receiver-manager.ts);
+    // yaw=0 → OBJ Y-axis faces -Y (forward)
+    const view = this.pointViews.get(this.pointIds[index] ?? '');
+    this.dummy.rotation.set(view?.pitch ?? 0, view?.roll ?? 0, Math.PI - (view?.yaw ?? 0));
     this.dummy.updateMatrix();
     this.instancedMesh!.setMatrixAt(index, this.dummy.matrix);
   }
@@ -205,10 +256,13 @@ export class GridReceiverManager {
     this.pointIds = pointIds ?? [];
     this.pointIdToIndex = new Map();
     this.pointIds.forEach((id, i) => { if (id) this.pointIdToIndex.set(id, i); });
+    const hidden = this.hiddenPointId === null ? undefined : this.pointIdToIndex.get(this.hiddenPointId);
+    if (hidden !== undefined) this.hiddenIndices.add(hidden);
 
     if (points.length === 0) {
       if (this.instancedMesh) this.instancedMesh.count = 0;
       this.updateMismatchOverlay();
+      this.syncOverlays();
       return;
     }
 
@@ -216,11 +270,12 @@ export class GridReceiverManager {
     const count = Math.min(points.length, MAX_GRID_INSTANCES);
 
     for (let i = 0; i < count; i++) {
-      this.applyInstanceMatrix(i, 1);
+      this.applyInstanceMatrix(i); // keeps the last screen-space scale (no one-frame pop on a re-push)
     }
     mesh.count = count;
     mesh.instanceMatrix.needsUpdate = true;
     this.updateMismatchOverlay();
+    this.syncOverlays();
   }
 
   public updateScreenSpaceScale(camera: THREE.PerspectiveCamera): void {
@@ -245,72 +300,17 @@ export class GridReceiverManager {
     }
     this.instancedMesh.instanceMatrix.needsUpdate = true;
     this.updateMismatchOverlay();
+    this.syncOverlays();
   }
 
-  // ── Mismatch overlay ────────────────────────────────────────────────────
-  private ensureMismatchOverlay(): THREE.InstancedMesh {
-    if (this.mismatchOverlay) return this.mismatchOverlay;
-
-    const baseHalfSize = RECEIVER_CONFIG.CUBE_SIZE_MULTIPLIER * this.scaleForSounds;
-    const geom = this.headphonesGeomResult
-      ? this.headphonesGeomResult.geometry
-      : new THREE.BoxGeometry(baseHalfSize * 2, baseHalfSize * 2, baseHalfSize * 2);
-
-    const mat = new SpeckleStandardMaterial({
-      color: getCssColorHex('--color-error'),
-      emissive: getCssColorHex('--color-error'),
-      emissiveIntensity: RECEIVER_CONFIG.EMISSIVE_INTENSITY,
-      roughness: RECEIVER_CONFIG.ROUGHNESS,
-      metalness: RECEIVER_CONFIG.METALNESS,
-      transparent: true,
-      opacity: 0.85,
-      depthWrite: false,
-      depthTest: true,
-      side: THREE.FrontSide,
-    });
-
-    const origOnBeforeRender = mat.onBeforeRender.bind(mat);
-    mat.onBeforeRender = (renderer: any, _scene: any, camera: any, geometry: any, object: any) => {
-      const rt = renderer.getRenderTarget();
-      if (rt?.texture && Array.isArray(rt.texture)) return;
-      if (origOnBeforeRender) origOnBeforeRender(renderer, _scene, camera, geometry, object);
-    };
-
-    const overlay = new THREE.InstancedMesh(geom, mat, MAX_GRID_INSTANCES);
-    overlay.count = 0;
-    overlay.renderOrder = 990;
-    overlay.userData.isGridMismatchOverlay = true;
-    overlay.layers.disableAll();
-    overlay.layers.enable(0);
-    overlay.layers.enable(4);
-    // Mismatched points stay red (faint) behind obstacles too.
-    attachOcclusionGhost(overlay, OCCLUSION_GHOST.LISTENER_OPACITY_RATIO);
-
-    const target = this.parentGroup || this.scene;
-    target.add(overlay);
-    this.mismatchOverlay = overlay;
-    return overlay;
-  }
-
+  // ── Mismatch overlay (lib/three/grid-mismatch-overlay.ts) ───────────────
   private updateMismatchOverlay(): void {
-    if (!this.instancedMesh) return;
-    if (this.mismatchedPointIds.size === 0) {
-      if (this.mismatchOverlay) this.mismatchOverlay.count = 0;
-      return;
-    }
-    const overlay = this.ensureMismatchOverlay();
-    let n = 0;
+    const indices: number[] = [];
     for (const id of this.mismatchedPointIds) {
-      const idx = this.pointIdToIndex.get(id);
-      if (idx === undefined || idx >= this.instancedMesh.count) continue;
-      // Mirror the base instance's matrix (position + screen-space scale) so the
-      // red overlay sits exactly on top of the corresponding grid point.
-      this.instancedMesh.getMatrixAt(idx, this.mat4);
-      overlay.setMatrixAt(n, this.mat4);
-      n++;
+      const index = this.pointIdToIndex.get(id);
+      if (index !== undefined) indices.push(index);
     }
-    overlay.count = n;
-    overlay.instanceMatrix.needsUpdate = true;
+    this.mismatchOverlay.update(this.instancedMesh, indices);
   }
 
   /** Mark specific grid point ids (e.g. `${gridListenerId}-${index}`) as out of position. */
@@ -337,6 +337,7 @@ export class GridReceiverManager {
       (this.instancedMesh.material as THREE.Material).dispose();
       this.instancedMesh = null;
       this.hiddenIndices.clear();
+      this.instanceScales = [];
       const pts = this.positions;
       const ids = this.pointIds;
       this.positions = [];
@@ -347,13 +348,7 @@ export class GridReceiverManager {
   }
 
   private disposeMismatchOverlay(): void {
-    if (this.mismatchOverlay) {
-      const target = this.parentGroup || this.scene;
-      target.remove(this.mismatchOverlay);
-      this.mismatchOverlay.geometry.dispose();
-      (this.mismatchOverlay.material as THREE.Material).dispose();
-      this.mismatchOverlay = null;
-    }
+    this.mismatchOverlay.dispose();
   }
 
   public dispose(): void {
@@ -365,10 +360,12 @@ export class GridReceiverManager {
       this.instancedMesh = null;
     }
     this.disposeMismatchOverlay();
+    this.overlays.dispose();
     this.positions = [];
     this.pointIds = [];
     this.pointIdToIndex = new Map();
     this.mismatchedPointIds = new Set();
     this.hiddenIndices.clear();
+    this.instanceScales = [];
   }
 }

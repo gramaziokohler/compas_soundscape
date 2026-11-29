@@ -138,6 +138,7 @@ import { audibleSoundsInScene } from '@/lib/audio/utils/mute-solo';
 import { useServiceVersions } from '@/hooks/useServiceVersions';
 import { logSimulationLaunch, logSimulationResult } from '@/lib/study/simulationEvents';
 import { recordInflightJob, removeInflightJob, claimSimulationResult, releaseSimulationResult } from '@/lib/job-tracker';
+import { EMPTY_IR_IMPORT, gridHeatmapsOf } from '@/lib/acoustics/grid-heatmap';
 import { captureGenerationSignature, getGenerationRevertPatch, getGenerationSignature, getModifiedGenerationFields, isGenerationDirty } from '@/utils/generationSignature';
 
 interface AcousticsSectionProps {
@@ -847,7 +848,9 @@ export function AcousticsSection(props: AcousticsSectionProps) {
           }
 
           const result = statusData.result;
-          if (!result?.ir_files?.length) {
+          // grid listeners only: no IRs with the run, a heatmap per grid (IRs on demand)
+          const gridOnly = gridHeatmapsOf(result).length > 0;
+          if (!result || (!result.ir_files?.length && !gridOnly)) {
             handleUpdateConfig(index, { isRunning: false, error: 'Simulation completed but generated no impulse responses.', currentSimulationRunId: null } as any);
             return;
           }
@@ -857,10 +860,12 @@ export function AcousticsSection(props: AcousticsSectionProps) {
           if (!claimSimulationResult(result.simulation_id)) return;
 
           // ── Import IRs + build results text ──────────────────────────────
-          const irImportResult = await importPyroomIRFiles(result.simulation_id, result.ir_files);
+          const irImportResult = result.ir_files?.length
+            ? await importPyroomIRFiles(result.simulation_id, result.ir_files)
+            : EMPTY_IR_IMPORT;
           logSimulationResult(index, 'pyroomacoustics', result.simulation_id, irImportResult);
 
-          if (irImportResult.importedCount > 0) {
+          if (irImportResult.importedCount > 0 || gridOnly) {
             const resultsText = await buildSimulationResultsText(result.simulation_id, irImportResult.sourceReceiverMapping);
 
             handleUpdateConfig(index, {
@@ -2039,26 +2044,6 @@ export function AcousticsSection(props: AcousticsSectionProps) {
       }
     };
 
-    // Detect sound section mismatch: this simulation was generated with sounds from a
-    // different parent usage than the one currently active in the Sounds step.
-    const activeSourceIds = new Set(activeSoundscapeData.map((s) => s.id));
-    const simPosKeys = Object.keys(((config as any).simulationPositions?.sources ?? {}));
-    // Find all sounds at the simulated position keys
-    const allSoundscapeIds = new Set((soundscapeData ?? []).map((s) => s.id));
-    const simulatedSoundIds = new Set<string>();
-    for (const pk of simPosKeys) {
-      for (const s of (soundscapeData ?? [])) {
-        if (sourceSoundToPosKey.get(s.id) === pk) simulatedSoundIds.add(s.id);
-      }
-    }
-    const mismatchedSourceCount = activeSoundParentIndex !== null && activeSoundParentIndex !== undefined
-      ? Array.from(simulatedSoundIds).filter((id) => !activeSourceIds.has(id) && allSoundscapeIds.has(id)).length
-      : 0;
-    const hasSoundSectionMismatch = mismatchedSourceCount > 0;
-
-    const soundSectionMismatchWarning = hasSoundSectionMismatch ? (
-      <Notice type="warning" message="This simulation was generated with sound sources from a different sound section. The impulse responses remain accessible for the available source-receiver pairs." />
-    ) : null;
 
     // ── IR gain: peaks of the IRs assigned to THIS card, and the resulting safe offset range ──
     // The slider value is a flat offset added to each IR's peak; the range is trimmed to the
@@ -2328,7 +2313,7 @@ export function AcousticsSection(props: AcousticsSectionProps) {
     const beforeContent = config.type === 'resonance'
       ? resonanceContent
       : config.type === 'import-irs'
-        ? (!isCompleted ? <>{soundSectionMismatchWarning}{importIrsContent}</> : undefined)
+        ? (!isCompleted ? importIrsContent : undefined)
         : (!isCompleted ? <>{hybrid2StepBar}{simulationSetup}{runProblems}</> : undefined);
 
     // Collapsed header summary for the import-irs card: awaiting vs x/N assigned.
@@ -2356,7 +2341,6 @@ export function AcousticsSection(props: AcousticsSectionProps) {
               onCancel={() => setConfirmRemoveIndex(null)}
             />
           )}
-          {soundSectionMismatchWarning}
           {/* Simulated on another model version: outdated above tolerance (still playable) */}
           {isEngineSimulation(config) && (
             <SimulationOutdatedNotice config={config} onRerun={() => void runSimulation(index)} />

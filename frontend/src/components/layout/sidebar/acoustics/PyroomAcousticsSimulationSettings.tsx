@@ -23,7 +23,9 @@ import {
   PYROOMACOUSTICS_SIMULATION_MODE_NAMES,
   SIMULATION_OUTPUT_SOA,
   SIMULATION_OUTPUT_TOA,
+  GRID_HEATMAP,
 } from '@/utils/constants';
+import { useGridRunActive } from '@/hooks/useGridRunActive';
 import { useAcousticPathsStore } from '@/store';
 import { outputChoice, settingsForOutputChoice, usesCompasAcoustics } from '@/lib/acoustics/geometric-engine';
 import { GeometricEngineSettings } from './GeometricEngineSettings';
@@ -51,6 +53,8 @@ export function PyroomAcousticsSimulationSettings({
 }: PyroomAcousticsSimulationSettingsProps) {
   
   const { bounds: modelBounds, isAcousticLayer } = useAcousticRegionBounds();
+  // a ray-traced run with grid listeners maps them: MONO / FOA only (GRID_HEATMAP)
+  const gridRun = useGridRunActive(config.settings.ray_tracing);
 
   // Recommended ray count (Vorländer receiver-sphere criterion — theory and sources in
   // lib/acoustics/ray-count-estimate.ts). Shown as a "rec" tick + the slider's tooltip.
@@ -126,10 +130,12 @@ export function PyroomAcousticsSimulationSettings({
             ...([SIMULATION_OUTPUT_SOA, SIMULATION_OUTPUT_TOA] as const).map((value) => ({
               value,
               label: PYROOMACOUSTICS_SIMULATION_MODE_NAMES[value],
-              disabled: !hoaAvailable,
-              title: hoaAvailable
-                ? `${value === SIMULATION_OUTPUT_SOA ? 'Second' : 'Third'}-order ambisonics`
-                : 'Needs the compas_acoustics engine',
+              disabled: !hoaAvailable || gridRun,
+              title: gridRun
+                ? GRID_HEATMAP.LOCK_REASON
+                : hoaAvailable
+                  ? `${value === SIMULATION_OUTPUT_SOA ? 'Second' : 'Third'}-order ambisonics`
+                  : 'Needs the compas_acoustics engine',
             })),
           ]}
         />
@@ -196,6 +202,7 @@ export function PyroomAcousticsSimulationSettings({
         onChange={(field, value) => handleSettingChange(field as keyof PyroomAcousticsSimulationConfig['settings'], value)}
         isModified={(field: keyof EngineSettings) => isSettingModified(field)}
         disabled={config.isRunning}
+        gridRun={gridRun}
       />
 
       <AcousticMaterialsSummary modified={isModified('materials')} />

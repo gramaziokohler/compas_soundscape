@@ -95,7 +95,11 @@ import type { LoadTab, SoundGenerationConfig, SoundEvent } from "@/types";
 import type { SoundscapeData } from "@/types/soundscape";
 import { useShareLinkActivation } from "@/hooks/useShareLinkActivation";
 import type { ListenerExpandRequest } from "@/types/receiver";
-import { parseGridPointId } from "@/utils/gridListenerPoints";
+import { gridPointOf, parseGridPointId } from "@/utils/gridListenerPoints";
+import { arrowDirection, listenerInDirection, type ListenerArrow, type PlacedListener } from "@/utils/listenerNavigation";
+
+const LISTENER_ARROWS: ReadonlySet<string> = new Set<ListenerArrow>(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+import { isPendingActiveGridPoint } from "@/utils/gridPointAudio";
 import { deselectActiveScene } from "@/utils/sceneSelection";
 import { captureHomeElements, mergeHomeElements, type HomeElementsSnapshot } from "@/utils/home-elements-import";
 import type { AcousticSimulationMode, ActiveIRSimulation, ResonanceRoomSpec, SourceReceiverIRMapping } from "@/types/audio";
@@ -1350,9 +1354,9 @@ function HomeContent() {
     // is chosen — otherwise activation would silently switch listeners.
     const receiverList = useReceiversStore.getState().receivers;
     const heardReceiverId = orchestrator.getActiveReceiverId();
-    const listenerReceiverId = heardReceiverId && receiverList.some((r) => r.id === heardReceiverId)
-      ? heardReceiverId
-      : receiverList[0]?.id;
+    // a grid point is a listener too (its IRs may have just been rendered on demand and imported)
+    const heardExists = !!heardReceiverId && (receiverList.some((r) => r.id === heardReceiverId) || !!gridPointOf(heardReceiverId));
+    const listenerReceiverId = heardExists ? heardReceiverId : receiverList[0]?.id;
     // Actual simulation-time source coordinates — lets the orchestrator resolve a new
     // sound's IR by distance to the recorded position, not grid-cell equality.
     const positions = sim.simulationPositions;
@@ -1428,9 +1432,10 @@ function HomeContent() {
     return receivers.receivers.some((r) => r.id === activeIRGroupId) ? activeIRGroupId : null;
   }, [activeIRGroupId, receivers.receivers]);
 
-  // Persist the FPS camera orientation to the powered listener (independent of
-  // whether its card is expanded or reduced)
-  useListenerOrientationAutosave(poweredListenerId);
+  // Persist the FPS camera orientation to the powered listener, or the grid point
+  // stood on (independent of whether its card is expanded or reduced)
+  const activeGridPointId = activeIRGroupId && gridPointOf(activeIRGroupId) ? activeIRGroupId : null;
+  useListenerOrientationAutosave(poweredListenerId ?? activeGridPointId);
 
   // Incremented on every FPS exit (clears the highlighted IR group in acoustics)
   const [fpsExitCount, setFpsExitCount] = useState(0);
@@ -3593,11 +3598,11 @@ function HomeContent() {
     setActiveGridListenerId(gridId);
   }, [activeGridListenerId, isFPSModeActive, activeIRGroupId, exitGoToListenerMode]);
 
-  // Expand the card of a listener, or of the grid owning a grid point id
+  // Expand the card of a listener; a grid point leaves its grid's card as it is
   const requestListenerCardExpand = useCallback((listenerOrPointId: string) => {
     const isReceiver = receivers.receivers.some((r) => r.id === listenerOrPointId);
-    const id = isReceiver ? listenerOrPointId : parseGridPointId(listenerOrPointId)?.gridId ?? listenerOrPointId;
-    setListenerExpandRequest((prev) => ({ id, seq: (prev?.seq ?? 0) + 1 }));
+    if (!isReceiver && gridPointOf(listenerOrPointId)) return;
+    setListenerExpandRequest((prev) => ({ id: listenerOrPointId, seq: (prev?.seq ?? 0) + 1 }));
   }, [receivers.receivers]);
 
   // Handler: Go To Receiver (activates first-person view at receiver position)
@@ -3651,6 +3656,10 @@ function HomeContent() {
       const gridListener = gridListeners.gridListeners.find(g => g.id === gridPoint.gridId);
       const point = gridListener?.points[gridPoint.index];
       if (point) {
+        // a grid run's point renders its IRs on demand: keep hearing the current ones until they arrive
+        if (isPendingActiveGridPoint(receiverId)) {
+          audioOrchestrator.orchestrator?.markListenerPending(receiverId);
+        }
         setGoToPosition(point);
         setGoToPositionReceiverId(receiverId);
         setIsFPSModeActive(true);
@@ -3702,32 +3711,27 @@ function HomeContent() {
     setActiveGridListenerId(null);
   }, [isFPSModeActive, activeIRGroupId, exitGoToListenerMode]);
 
-  // Keyboard navigation between IR groups while in FPS mode (Shift+ArrowRight / Shift+ArrowLeft)
+  // Keyboard navigation between listeners while in FPS mode (Shift+arrows): to the nearest listener
+  // in the arrow's direction, relative to the view (utils/listenerNavigation.ts), not by list order
   useEffect(() => {
     if (!isFPSModeActive) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!e.shiftKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      if (!e.shiftKey || !LISTENER_ARROWS.has(e.key)) return;
       e.preventDefault();
+      e.stopPropagation();
 
-      // Combined eligible list: single receivers + grid listener points (both non-hidden)
-      const eligibleIds: string[] = [
+      // Eligible: single receivers + the shown grids' points (both non-hidden)
+      const placed: PlacedListener[] = [
         ...receivers.receivers
           .filter(r => !r.hiddenForSimulation)
-          .map(r => r.id),
+          .map(r => ({ id: r.id, position: r.position })),
         ...gridListeners.gridListeners
           .filter(g => !g.hiddenForSimulation && g.showListeners && g.points.length > 0)
-          .flatMap(g => g.points.map((_, i) => `${g.id}-${i}`)),
+          .flatMap(g => g.points.map((position, i) => ({ id: `${g.id}-${i}`, position }))),
       ];
-      if (eligibleIds.length < 2) return;
-
-      const currentIndex = eligibleIds.indexOf(activeIRGroupId ?? '');
-      const nextIndex =
-        e.key === 'ArrowLeft'
-          ? currentIndex >= eligibleIds.length - 1 ? 0 : currentIndex + 1
-          : currentIndex <= 0 ? eligibleIds.length - 1 : currentIndex - 1;
-
-      const nextId = eligibleIds[nextIndex];
+      const { yaw } = useSpeckleEngineStore.getState().currentCameraOrientation;
+      const nextId = listenerInDirection(placed, activeIRGroupId ?? '', arrowDirection(e.key as ListenerArrow, yaw));
       if (!nextId) return;
 
       handleGoToReceiver(nextId);

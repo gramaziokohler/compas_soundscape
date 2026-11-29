@@ -11,7 +11,9 @@
  * (lib/three/occlusion-ghost.ts).
  *
  * Every stage of the pipeline is reordered in place to
- *   … geometry / AO / edge blend passes, OCCLUDABLE, STENCIL-MASK, OVERLAY
+ *   … geometry / AO / edge blend passes, UNDERLAY, OCCLUDABLE, STENCIL-MASK, OVERLAY
+ * The UNDERLAY pass draws GRID_POINT_DISPLAY.UNDERLAY_LAYER (the heatmap plane, which ignores depth so the
+ * model never hides it): right before the occludable objects, so sounds and listeners draw on top of it.
  * i.e. the stencil mask (which clears depth) moves after the AO / edge blend
  * passes, so AO and edges never darken the occludable objects. The blend passes
  * neither test nor write depth, so the model depth survives until our pass.
@@ -23,7 +25,7 @@
  */
 
 import { GeometryPass, ObjectLayers, type GPass, type Pipeline } from '@speckle/viewer';
-import { OCCLUSION_GHOST } from '@/utils/constants';
+import { GRID_POINT_DISPLAY, OCCLUSION_GHOST } from '@/utils/constants';
 
 const STENCIL_MASK_PASS = 'STENCIL-MASK';
 
@@ -40,14 +42,14 @@ function isOverlayPass(pass: GPass): boolean {
   return pass instanceof GeometryPass && pass.enabledLayers.includes(ObjectLayers.OVERLAY);
 }
 
-/** Put `occludable` (and the depth-clearing stencil mask) right before the OVERLAY pass. */
-function patchStage(stage: GPass[], occludable: GPass): void {
+/** Put `underlay`, `occludable` (and the depth-clearing stencil mask) right before the OVERLAY pass. */
+function patchStage(stage: GPass[], underlay: GPass, occludable: GPass): void {
   if (stage.includes(occludable)) return;
   const maskIndex = stage.findIndex((p) => p.displayName === STENCIL_MASK_PASS);
   const mask = maskIndex >= 0 ? stage.splice(maskIndex, 1)[0] : null;
   const overlayIndex = stage.findIndex(isOverlayPass);
   const insertAt = overlayIndex >= 0 ? overlayIndex : stage.length;
-  stage.splice(insertAt, 0, ...(mask ? [occludable, mask] : [occludable]));
+  stage.splice(insertAt, 0, ...(mask ? [underlay, occludable, mask] : [underlay, occludable]));
 }
 
 /** Add the occludable pass to `pipeline` (idempotent; arrays are mutated in place). */
@@ -58,10 +60,12 @@ export function installOccludablePass(pipeline: Pipeline): void {
   const occludable = new GeometryPass();
   // A plain three.js layer index outside Speckle's ObjectLayers enum (verified unused).
   occludable.setLayers([OCCLUSION_GHOST.LAYER as ObjectLayers]);
+  const underlay = new GeometryPass();
+  underlay.setLayers([GRID_POINT_DISPLAY.UNDERLAY_LAYER as ObjectLayers]);
 
   // System boundary: reaching the protected stage arrays (same as useSpeckleDarkMode).
   const staged = pipeline as unknown as StagedPipeline;
   [staged.dynamicStage, staged.progressiveStage, staged.passthroughStage].forEach((stage) => {
-    if (stage) patchStage(stage, occludable);
+    if (stage) patchStage(stage, underlay, occludable);
   });
 }

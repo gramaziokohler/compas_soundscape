@@ -1,8 +1,10 @@
-import { effectiveEngineSettings, engineFormFields, type EngineCapabilities } from '@/lib/acoustics/geometric-engine';
+import { effectiveEngineSettings, engineFormFields, hasGridPairs, type EngineCapabilities } from '@/lib/acoustics/geometric-engine';
 import type { HybridSettings } from '@/types/acoustics';
 import { hybridFormFields, type HybridRoom } from '@/lib/acoustics/hybrid';
 import type { GeometricEngineSettings } from '@/types/acoustics';
 import type { HeatmapJobResult, HeatmapPayload } from '@/types/heatmap';
+import type { GridHeatmapDocument, GridPointIRResponse } from '@/types/gridHeatmap';
+import type { AcousticPathsPayload } from '@/types/acousticPaths';
 import { API_BASE_URL, JOB_NOT_FOUND_ERROR, SCENE_EDIT, SHARE_VIEW, SPECKLE_DIRECT_UPLOAD, SPECKLE_INGESTION } from '@/utils/constants';
 import { isShareViewActive, useShareViewStore } from '@/store/shareViewStore';
 import type { CompasGeometry, SoundEvent, SoundGenerationConfig, FileUploadResponse, JobType, JobRecord, FinishedSimulation, UserPreferences, BugReportPayload, BugReportCreated, ClientDiagnosticEvent, SceneEditRequestBody } from '@/types';
@@ -1384,7 +1386,8 @@ export const apiService = {
    * Upload an impulse response file. `acousticMetrics`: the metrics a simulation run already
    * measured for this IR (on its untrimmed response), stored instead of measuring the file again.
    */
-  async uploadImpulseResponse(file: File, name: string, acousticMetrics?: IRMetricBlocks): Promise<ImpulseResponseMetadata> {
+  /** `measure: false` skips the acoustic analysis when the IR has no metrics (a grid point's: the heatmap has them). */
+  async uploadImpulseResponse(file: File, name: string, acousticMetrics?: IRMetricBlocks, measure = true): Promise<ImpulseResponseMetadata> {
     try {
       const formData = new FormData();
       formData.append('file', file);
@@ -1392,6 +1395,7 @@ export const apiService = {
       if (acousticMetrics?.acoustic_parameters) {
         formData.append('acoustic_metrics', JSON.stringify(acousticMetrics));
       }
+      if (!measure) formData.append('measure', 'false');
 
       const response = await fetchWithErrorHandling(
         `${API_BASE_URL}/api/impulse-responses/upload`,
@@ -1778,6 +1782,9 @@ export const apiService = {
       source_id: string;
       receiver_id: string;
       source_directivity?: SoundDirectivity;
+      receiver_kind?: string;
+      grid_id?: string;
+      point_index?: number;
     }>,
     geometryObjectIds?: string[],
     objectScattering?: Record<string, number>,
@@ -1805,7 +1812,9 @@ export const apiService = {
       formData.append('object_scattering', JSON.stringify(objectScattering || {}));
 
       // Apply what the chosen engine can actually run (e.g. drop HOA/diffraction on pra).
-      const { settings: effective } = effectiveEngineSettings(settings, null);
+      // grid listeners in a ray-traced run: MONO / FOA, SH-moments tail, no diffraction (GRID_HEATMAP)
+      const gridRun = settings.ray_tracing && hasGridPairs(sourceReceiverPairs);
+      const { settings: effective } = effectiveEngineSettings(settings, null, gridRun);
       formData.append('simulation_mode', effective.simulation_mode);
       formData.append('enable_grid', (settings.enable_grid ?? false).toString());
       if (settings.sound_speed !== undefined) {
@@ -2036,6 +2045,61 @@ export const apiService = {
     cancelled: boolean;
     error: string | null;
     result: HeatmapJobResult | null;
+  }> {
+    const job = await getUnifiedJobStatus(jobId);
+    return toLegacyJobStatus(job);
+  },
+
+  /** A grid listener's heatmap written by its ray-tracing run (services/grid_heatmap_service.py). */
+  async getGridHeatmap(simulationId: string, gridId: string): Promise<GridHeatmapDocument> {
+    const response = await fetchWithErrorHandling(
+      `${API_BASE_URL}/api/pyroomacoustics/grid-heatmap/${encodeURIComponent(simulationId)}/${encodeURIComponent(gridId)}`,
+      undefined,
+      'Load grid heatmap'
+    );
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ detail: 'Grid heatmap not found' }));
+      throw new Error(err.detail || 'Grid heatmap not found');
+    }
+    return response.json();
+  },
+
+  /** The sound paths a run recorded at one grid point (no render); null when the run kept none. */
+  async getGridPointPaths(simulationId: string, gridId: string, pointIndex: number): Promise<AcousticPathsPayload | null> {
+    const response = await fetchWithErrorHandling(
+      `${API_BASE_URL}/api/pyroomacoustics/grid-point-paths/${encodeURIComponent(simulationId)}/${encodeURIComponent(gridId)}/${pointIndex}`,
+      undefined,
+      'Load grid point paths'
+    );
+    if (!response.ok) return null;
+    return response.json();
+  },
+
+  /** A grid point's IRs: the files when already rendered, else the job rendering them (poll getGridPointIRStatus). */
+  async requestGridPointIR(simulationId: string, gridId: string, pointIndex: number): Promise<GridPointIRResponse> {
+    const response = await fetchWithErrorHandling(
+      `${API_BASE_URL}/api/pyroomacoustics/grid-point-ir`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ simulation_id: simulationId, grid_id: gridId, point_index: pointIndex }),
+      },
+      'Render grid point IRs'
+    );
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ detail: "Could not render the point's IRs" }));
+      throw new Error(err.detail || "Could not render the point's IRs");
+    }
+    return response.json();
+  },
+
+  async getGridPointIRStatus(jobId: string): Promise<{
+    progress: number;
+    status: string;
+    completed: boolean;
+    cancelled: boolean;
+    error: string | null;
+    result: { ir_files?: string[]; paths?: AcousticPathsPayload | null } | null;
   }> {
     const job = await getUnifiedJobStatus(jobId);
     return toLegacyJobStatus(job);

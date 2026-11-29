@@ -67,4 +67,18 @@ export function useSpeckleSceneObjects({
     if (!coordinator || !isViewerReady) return;
     coordinator.updateGridListeners(gridListenerPoints, expandedGridListenerId, gridListenerPointIds, isShownGridHidden);
   }, [isViewerReady, gridListenerPoints, expandedGridListenerId, gridListenerPointIds, isShownGridHidden]);
+
+  // The shown grid's saved first-person views turn its points' meshes (as a single listener's)
+  const shownGridViews = useGridListenersStore((s) =>
+    s.gridListeners.find((g) => g.id === expandedGridListenerId)?.pointOrientations,
+  );
+  useEffect(() => {
+    const { coordinator, viewer } = useSpeckleEngineStore.getState();
+    if (!coordinator || !isViewerReady) return;
+    const views = new Map(
+      Object.entries(shownGridViews ?? {}).map(([index, view]) => [`${expandedGridListenerId}-${index}`, view]),
+    );
+    coordinator.getGridReceiverManager()?.setPointViews(views);
+    viewer?.requestRender();
+  }, [isViewerReady, expandedGridListenerId, shownGridViews, gridListenerPoints]);
 }

@@ -1436,6 +1436,55 @@ ImpulseResponseUpload row hover ──▶ hoverPair    preview panel open ──
 useSpeckleAcousticPaths: hovered ?? selected pair → AcousticPathsOverlay (direct, order 1, dashed diffracted)
 ```
 
+### Grid listeners in a ray-tracing run (EnergyMap, IRs on demand)
+
+A compas_acoustics ray-tracing run (the ray-tracing card, engine compas_acoustics, ray tracing on) does
+not render an IR per grid point any more. The grid points' pairs carry `receiver_kind: "grid"`,
+`grid_id`, `point_index` (`utils/simulationRequest.ts`); the job maps them and renders a point's IRs
+only when the point is selected (3D click) or activated (first-person).
+
+```
+POST /api/pyroomacoustics/run-simulation-speckle   (pairs as usual; grid pairs tagged)
+  └─ _run_compas_acoustics: split_grid_pairs → normal pairs: simulate_pairs (unchanged)
+                            grid pairs: services/grid_heatmap_service.run_grid_heatmap
+       one EnergyMap.from_scene for every grid point (n_jobs, per_pair_seeds, the run's rays / seed / air /
+       energy cut, ray_spacing=None, responses_sh_order = 0 MONO | 1 FOA), inside record_paths(paths order)
+       → GRID_HEATMAP_DIR/<sim>/grid_<id>.npz         per point x source: image sources, the rays' omni bins,
+                                                     decay target, late shape (services/grid_heatmap_store.py)
+       → GRID_HEATMAP_DIR/<sim>/grid_<id>_heatmap.json per point x source (+ "all"): spl, g, t30, t20, edt,
+                                                     c50, c80, d50 per band + single numbers (utils/energy_parameters.py)
+       → GRID_HEATMAP_DIR/<sim>/grid_<id>_paths.json   the points' own image-source paths up to paths_max_order
+       results JSON + job result: grid_heatmaps = [{grid_id, n_points, n_inside, source_ids, ambisonic_order}]
+GET  /api/pyroomacoustics/grid-heatmap/{sim}/{grid}
+POST /api/pyroomacoustics/grid-point-ir {simulation_id, grid_id, point_index}
+  └─ already rendered → {cached: true, ir_files, paths}
+     else CPU-light job variant "grid_point_ir", in a resident pre-warmed process (workers/_warm_pool.py,
+     WARM_CPU_VARIANTS; ~0.6 s a point) → services/grid_point_ir_service.render_point:
+       compas_acoustics hybrid.stored.render_stored per source (no room, no trace, no image search)
+       → _export_pair (same file names / entries as a run pair, measure=False: no acoustic analysis; the
+         card shows the run's metrics averaged over the grid, gridAverageMetrics), appended to the results JSON
+       → job result {ir_files, paths}
+```
+
+A grid run is MONO or FOA with the SH-moment late field (`late_field="moments"`, energy from the rays,
+shape from the boundary as `late_envelope="omni"`) and no diffraction: the card disables SOA / TOA, the
+other tails and diffraction while a grid listener is active (`useGridRunActive`, `gridRunSettings`), the
+API sends `effectiveEngineSettings(..., gridRun)`, and the worker refuses anything else
+(`grid_settings_error`). With ray tracing off, grid points stay ordinary pairs. A stored point renders the
+response `Ambisonics` renders at that point within 1e-4 of its peak (CA `tests/hybrid/test_stored.py`;
+only the decay target past the rays differs: fitted to the bins, not to a reference IR).
+
+Frontend: `SimulationResultContent` → `GridHeatmapResults` (parameter / band / source, legend with
+editable bounds, show toggle; with a point selected also its metrics table and "Rendering IRs…"), state in
+`useGridRunState` (selected point = `uiStore.listenerFocus` or the activated `forcedActiveGroupId`; the IR
+list shows that point's pairs, else the run's other listeners), `useGridPointIR` (request / poll / import
+into `sourceReceiverIRMapping`; a pending job id in sessionStorage `compas-grid-point-ir-jobs`), pure
+helpers in `lib/acoustics/grid-heatmap.ts`. Level and G follow the sound cards live (`useSourceLevels`).
+The card's "Stored path order" (`paths_max_order`) sets the stored paths' order for every pair. The grid
+heatmap is drawn under the owner `grid-run:<card id>` (`GRID_HEATMAP.MAP_OWNER_PREFIX`): every result card's
+listener gradient clears the owner-less map whenever the grid listeners change. The grid phase's progress is
+compas_acoustics' own stage reports (`GRID_HEATMAP_PROGRESS_SPANS`, "Grid listeners · Ray tracing · …").
+
 ### Heatmap (EnergyMap) job
 
 The Heatmap listener card maps the sound level over the points the Grid listener surface UI generates,

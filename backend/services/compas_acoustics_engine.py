@@ -99,6 +99,8 @@ class EngineSettings:
     excluded_edges: list = field(default_factory=list)
     # Also store the first-order diffracted paths with the run's image-source paths (needs diffraction on)
     paths_diffraction: bool = False
+    # Last reflection order of the stored paths (the card's); None = ACOUSTIC_PATHS_MAX_ORDER
+    paths_max_order: Optional[int] = None
     # Length (s) of the rendered ambisonic responses; None = from the mono reference when there is
     # one (render_duration), else compas_acoustics' default.
     duration: Optional[float] = None
@@ -125,14 +127,36 @@ class EngineRun:
     paths: Optional[dict] = None
 
 
+def _source_version() -> Optional[str]:
+    """``__version__`` as written in the installed ``compas_acoustics/__init__.py`` (read, never imported).
+
+    An editable install (the dev clone) freezes its dist-info version at install time, so after a
+    version bump the metadata lags the code; the source is what actually runs.
+    """
+    import importlib.util
+    import re
+
+    spec = importlib.util.find_spec("compas_acoustics")
+    if spec is None or not spec.origin:
+        return None
+    try:
+        with open(spec.origin, encoding="utf-8") as f:
+            match = re.search(r"""^__version__\s*=\s*["']([^"']+)["']""", f.read(), re.MULTILINE)
+    except OSError:
+        return None
+    return match.group(1) if match else None
+
+
 def get_service_version_info() -> dict:
-    """Name and installed version for /api/versions (package metadata only: never imports it)."""
+    """Name and installed version for /api/versions (never imports the package)."""
     import importlib.metadata
 
-    try:
-        version = importlib.metadata.version("compas_acoustics")
-    except importlib.metadata.PackageNotFoundError:
-        version = "not installed"
+    version = _source_version()
+    if version is None:
+        try:
+            version = importlib.metadata.version("compas_acoustics")
+        except importlib.metadata.PackageNotFoundError:
+            version = "not installed"
     return {"name": "compas_acoustics", "version": version}
 
 
@@ -649,8 +673,10 @@ def paths_diffracted(settings: EngineSettings) -> bool:
 
 
 def paths_order_of(settings: EngineSettings) -> int:
-    """The last reflection order of the stored paths: ``ACOUSTIC_PATHS_MAX_ORDER``, never above the run's own."""
-    return min(ACOUSTIC_PATHS_MAX_ORDER, int(settings.max_order))
+    """The last reflection order of the stored paths: the card's ``paths_max_order``, else
+    ``ACOUSTIC_PATHS_MAX_ORDER``, never above the run's own."""
+    wanted = ACOUSTIC_PATHS_MAX_ORDER if settings.paths_max_order is None else int(settings.paths_max_order)
+    return min(wanted, int(settings.max_order))
 
 
 def _one_thread_per_process() -> None:

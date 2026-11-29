@@ -16,7 +16,10 @@ import { ImpulseResponseUpload } from '@/components/audio/ImpulseResponseUpload'
 import type { SimulationConfig } from '@/types/acoustics';
 import { ACOUSTIC_METRICS, AcousticMetricsTable, acousticMetricMeta } from './AcousticMetricsTable';
 import { aggregateMappedBandMetrics, metricBlocksByPair, withBandHeadline } from '@/lib/acoustics/band-metrics';
-import { runResultsEngine, useRunPaths, useRunResults } from '@/hooks/useRunResults';
+import { runResultsEngine, useRunGridHeatmaps, useRunPaths, useRunResults } from '@/hooks/useRunResults';
+import { useGridRunState } from '@/hooks/useGridRunState';
+import { withPointPaths } from '@/lib/acoustics/grid-heatmap';
+import { GridHeatmapResults } from './GridHeatmapResults';
 import { hybridRunSummary } from '@/lib/acoustics/hybrid';
 import type { ImpulseResponseMetadata, SourceReceiverIRMapping } from '@/types/audio';
 import { Notice } from '@/components/ui/Notice';
@@ -31,7 +34,7 @@ import { PffdtdFieldResults } from './PffdtdFieldResults';
 import { PffdtdFreePositioningResults } from './PffdtdFreePositioningResults';
 import { Badge } from '@/components/ui/Badge';
 import { GradientMapManager } from '@/lib/three/gradient-map-manager';
-import { SIMULATION_POSITION_THRESHOLD } from '@/utils/constants';
+import { GRID_HEATMAP, SIMULATION_POSITION_THRESHOLD } from '@/utils/constants';
 import { directivityKeySuffix, positionKeyBase } from '@/utils/positionKey';
 import { useSoundscapeStore } from '@/store/soundscapeStore';
 
@@ -286,9 +289,21 @@ export function SimulationResultContent({
   const setActiveGradientMap = useUIStore((s) => s.setActiveGradientMap);
   const clearGradientMap = useUIStore((s) => s.clearGradientMap);
 
+  // A ray-tracing run that mapped its grid listeners (IRs on demand): its own heatmap block, below.
+  const gridEntries = useRunGridHeatmaps(simulationId, simType);
+  const gridRun = gridEntries.length > 0 && config.type === 'pyroomacoustics';
   const hasGridReceivers = useMemo(() => detectGridReceivers(sourceReceiverIRMapping), [sourceReceiverIRMapping]);
   // Import-irs cards show the aggregate metrics table only (no per-listener gradient).
-  const canUseGrid = hasGridReceivers && !isImportIrs;
+  const canUseGrid = hasGridReceivers && !isImportIrs && !gridRun;
+
+  const {
+    selectedPointId, pointIR, gridDocs, sourceLevels, listedMapping, listedPairs, listedIRIds,
+  } = useGridRunState({
+    gridRun, gridEntries, configId: config.id, simulationId, canEdit, forcedActiveGroupId,
+    sourceReceiverIRMapping, pairDefinitions, soundToPosKey: simulationPositions?.soundToPosKey,
+    sourcePositions: simulationPositions?.sources,
+    sourceDisplayNames, receiverDisplayNames,
+  });
 
   // A metric key saved by an older version (e.g. 'rt60') reads as no selection
   const selectedMetric = acousticMetricMeta(controlledMetric) ? controlledMetric : null;
@@ -309,9 +324,10 @@ export function SimulationResultContent({
   // The sound paths the run stored: hovering or selecting an IR draws its pair's paths in 3D.
   const runPaths = useRunPaths(simulationId, simType);
   const configId = config.id;
+  const pointPaths = pointIR.paths;
   useEffect(() => {
-    useAcousticPathsStore.getState().setPayload(configId, runPaths);
-  }, [configId, runPaths]);
+    useAcousticPathsStore.getState().setPayload(configId, withPointPaths(runPaths, pointPaths));
+  }, [configId, runPaths, pointPaths]);
   useEffect(() => () => useAcousticPathsStore.getState().setPayload(configId, null), [configId]);
   const handleIRHover = useCallback((sourceId: string | null, receiverId: string | null) => {
     onIRHover?.(sourceId, receiverId);
@@ -330,13 +346,14 @@ export function SimulationResultContent({
   const bandMetrics = useMemo(
     () => (canUseGrid || runResults === undefined
       ? undefined
-      : aggregateMappedBandMetrics(sourceReceiverIRMapping, runResults ?? undefined)),
-    [canUseGrid, runResults, sourceReceiverIRMapping],
+      : aggregateMappedBandMetrics(listedMapping, runResults ?? undefined)),
+    [canUseGrid, runResults, listedMapping],
   );
   const shownParams = useMemo(
-    () => (canUseGrid ? null : withBandHeadline(aggregateMappedPairMetrics(sourceReceiverIRMapping, runPairMetrics), bandMetrics)),
-    [canUseGrid, sourceReceiverIRMapping, runPairMetrics, bandMetrics],
+    () => (canUseGrid ? null : withBandHeadline(aggregateMappedPairMetrics(listedMapping, runPairMetrics), bandMetrics)),
+    [canUseGrid, listedMapping, runPairMetrics, bandMetrics],
   );
+  const hasListedPairs = Object.keys(listedMapping ?? {}).length > 0;
 
   // ── Gradient map: compute point values and dispatch to uiStore ──────────
   useEffect(() => {
@@ -437,8 +454,26 @@ export function SimulationResultContent({
         } />
       )}
 
+      {/* Grid listeners mapped by the run: heatmap, the selected point's metrics (IRs on demand) */}
+      {gridRun && (
+        <GridHeatmapResults
+          docs={gridDocs}
+          ownerId={`${GRID_HEATMAP.MAP_OWNER_PREFIX}${config.id}`}
+          isExpanded={isExpanded}
+          sourceLevels={sourceLevels}
+          selectedPointId={selectedPointId}
+          irState={pointIR.state}
+          irError={pointIR.error}
+        />
+      )}
+
       {/* Gradient metric selector (replaces text metrics when grid receivers used) */}
-      {canUseGrid && perReceiverMetrics ? (
+      {gridRun ? (
+        // the other listeners' metrics while no point is selected (the point's are in the heatmap block)
+        !selectedPointId && hasListedPairs && (metricsLoading ? <MetricsLoading /> : (
+          <AcousticMetricsTable params={shownParams} bands={bandMetrics} showPairCount />
+        ))
+      ) : canUseGrid && perReceiverMetrics ? (
         <div className="card-stack--md">
           <h3 className="text-xs font-semibold" style={{ color: 'var(--color-on-blue)' }}>
             Acoustic Metrics
@@ -538,8 +573,8 @@ export function SimulationResultContent({
         onClearIR={onClearIR}
         refreshTrigger={irRefreshTrigger}
         onBlueBackground={onBlueBackground}
-        simulationIRIds={simulationConfig.importedIRIds}
-        sourceReceiverIRMapping={sourceReceiverIRMapping}
+        simulationIRIds={gridRun ? listedIRIds : simulationConfig.importedIRIds}
+        sourceReceiverIRMapping={listedMapping}
         runPairMetrics={runPairMetrics}
         onIRHover={handleIRHover}
         onIRSelect={handleIRSelect}
@@ -551,7 +586,7 @@ export function SimulationResultContent({
         onGoToReceiver={onGoToReceiver}
         fpsExitTrigger={fpsExitTrigger}
         forcedActiveGroupId={forcedActiveGroupId}
-        pairDefinitions={canEdit ? pairDefinitions : undefined}
+        pairDefinitions={canEdit ? listedPairs : undefined}
         availableSourceCount={availableSourceCount}
         availableReceiverCount={availableReceiverCount}
         allowPairUploads={canEdit && allowPairUploads}

@@ -2170,6 +2170,21 @@ export const RECEIVER_CONFIG = {
 } as const;
 
 /**
+ * The heatmap plane and the selected grid point. The plane is drawn by the UNDERLAY pass
+ * (lib/three/speckle-occlusion-pass.ts) without depth test, so the model never hides it, right before the
+ * occludable pass: sounds, listeners and grid points draw on top of it. The selected grid point is drawn
+ * again in blue (lib/three/grid-point-selection.ts), a hair larger so it covers the point.
+ */
+export const GRID_POINT_DISPLAY = {
+  /** three.js layer of the UNDERLAY pass, outside Speckle's ObjectLayers (0–14) and OCCLUSION_GHOST.LAYER. */
+  UNDERLAY_LAYER: 21,
+  GRADIENT_MAP_RENDER_ORDER: 100,
+  SELECTION_RENDER_ORDER: 105,
+  SELECTION_SCALE: 1.04,
+  SELECTION_COLOR_VAR: '--color-primary',
+} as const;
+
+/**
  * Occlusion ghosts (lib/three/occlusion-ghost.ts): the faint copy of a sound
  * sphere / listener drawn only where the model hides it. Its opacity is the
  * parent's current opacity times the ratio, so faded objects fade further.
@@ -2240,6 +2255,14 @@ export const LISTENER_ORIENTATION = {
   EPSILON_RAD: 1e-4,
 } as const;
 
+// Shift+arrow listener navigation in first-person mode (utils/listenerNavigation.ts)
+export const LISTENER_NAVIGATION = {
+  /** Half-angle (degrees) of the cone around an arrow's direction a listener must lie in to be reached. */
+  CONE_DEG: 60,
+  /** Listeners closer than this (m, horizontally) to the current one are not a step: stacked points. */
+  MIN_STEP_M: 0.05,
+} as const;
+
 // Sound / listener gizmo extras (lib/three/gumball-*.ts): Rhino-style rotation
 // arcs and click-to-type numeric entry (also used by the Resonance room gumball).
 export const GUMBALL = {
@@ -2291,6 +2314,44 @@ export const GRID_LISTENER_CONFIG = {
   MAX_SCALE: 8,
   /** Sentinel DrawnArea.cardIndex for grid-listener areas (not an analysis card). */
   AREA_CARD_INDEX: -1,
+  /** Id prefix of a grid listener; its points are `${id}-${index}`. */
+  ID_PREFIX: 'grid-listener-',
+} as const;
+
+/**
+ * Grid listeners in a compas_acoustics ray-tracing run: the points are mapped (one EnergyMap, the
+ * card's heatmap) and each point's IRs render on demand when it is selected or activated
+ * (backend services/grid_heatmap_service.py, POST /api/pyroomacoustics/grid-point-ir).
+ */
+export const GRID_HEATMAP = {
+  /** Pair field `receiver_kind` of a grid point's pairs. */
+  RECEIVER_KIND: 'grid',
+  /** Outputs a grid run renders (ambisonic orders): MONO and FOA. */
+  AMBISONIC_ORDERS: [0, 1] as readonly number[],
+  /** Why SOA / TOA, the FDN tails and diffraction are off while a grid listener runs. */
+  LOCK_REASON: 'Grid listeners render MONO or FOA with the SH-moments tail and no diffraction',
+  /** Parameters of the heatmap (keys of the backend's GRID_HEATMAP_PARAMETERS). */
+  PARAMETERS: [
+    { key: 'spl', label: 'Level', unit: 'dB' },
+    { key: 'g', label: 'Strength G', unit: 'dB' },
+    { key: 't30', label: 'T30', unit: 's' },
+    { key: 't20', label: 'T20', unit: 's' },
+    { key: 'edt', label: 'EDT', unit: 's' },
+    { key: 'c50', label: 'C50', unit: 'dB' },
+    { key: 'c80', label: 'C80', unit: 'dB' },
+    { key: 'd50', label: 'D50', unit: '%' },
+  ] as const,
+  DEFAULT_PARAMETER: 'spl',
+  /** Band choice value of the single numbers (level / G: broadband; the rest: mean of 500 Hz and 1 kHz). */
+  BROADBAND: 'all',
+  /** The single-number option's label: level and G add every band; the rest average 500 Hz and 1 kHz. */
+  SINGLE_NUMBER_LABELS: { level: 'Broadband', other: '500 Hz – 1 kHz' },
+  /** Option value of "every source together" in the source filter. */
+  ALL_SOURCES: 'all',
+  /** Poll interval of an on-demand IR job (ms): the job takes about a second in a warm process. */
+  IR_POLL_MS: 150,
+  /** Owner id prefix of a result card's grid heatmap (uiStore.activeGradientMap.ownerId), + the card id. */
+  MAP_OWNER_PREFIX: 'grid-run:',
 } as const;
 
 /** Heatmap listener (compas_acoustics EnergyMap over a surface). */
@@ -2863,6 +2924,9 @@ export const GA_ENGINE = {
   AMBISONIC_ORDER_MAX: 3,
   N_SLOPES_MAX: 3,
   SEED_DEFAULT: 42,
+  /** Last reflection order of the sound paths a run stores (backend ACOUSTIC_PATHS_MAX_ORDER; capped at the run's order). */
+  PATHS_MAX_ORDER_DEFAULT: 1,
+  PATHS_MAX_ORDER_MAX: 6,
   SEED_MAX: 9999,
   /** A ray ends this many dB below its start energy (backend CA_RAY_ENERGY_THRESHOLD_DB_*; pyroomacoustics' own is 70). */
   RAY_ENERGY_THRESHOLD_DB_DEFAULT: 120,
@@ -3545,6 +3609,8 @@ export const FPS_CONTROLS: readonly FpsControlDef[] = [
   { label: 'Roll', keys: 'Middle-drag', mouse: 'wheel' },
   { label: 'Focal length', keys: 'Scroll', mouse: 'wheel' },
   { label: 'Rotate view', keys: 'Arrow keys' },
+  // utils/listenerNavigation.ts: ↑ ahead, ↓ behind, ← / → sideways, relative to the view
+  { label: 'Go to the nearest listener that way', keys: 'Shift + Arrow keys' },
   { label: 'Exit first-person', keys: 'Esc' },
 ];
 

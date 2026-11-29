@@ -162,6 +162,8 @@ export interface SoundscapeGridListener {
   points: number[][];
   placementMode?: GridPlacementMode;
   drawnArea?: DrawnArea | null;
+  /** Saved first-person view per point index (GridListenerData.pointOrientations). */
+  pointOrientations?: Record<string, { yaw: number; pitch: number; roll: number; focalLength?: number }>;
 }
 
 /** Serializable impulse response metadata for persistence */
@@ -209,6 +211,7 @@ export interface SoundscapeSimulationSettings {
   air_humidity?: number;
   excluded_edges?: number[][];
   paths_diffraction?: boolean;
+  paths_max_order?: number;
   // Hybrid (wave + geometric) only; ppw / duration below are shared with PFFDTD
   crossover_mode?: 'schroeder' | 'manual';
   crossover_hz?: number;

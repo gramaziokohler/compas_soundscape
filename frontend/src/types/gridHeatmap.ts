@@ -1,0 +1,53 @@
+/**
+ * Grid listeners in a compas_acoustics ray-tracing run: the run maps the points (one EnergyMap) and
+ * writes a heatmap per grid; each point's IRs render on demand (backend services/grid_heatmap_service.py,
+ * GET /api/pyroomacoustics/grid-heatmap/{sim}/{grid}, POST /api/pyroomacoustics/grid-point-ir).
+ */
+
+import type { AcousticPathsPayload } from './acousticPaths';
+
+/** Keys of the heatmap's parameters (GRID_HEATMAP.PARAMETERS). */
+export type GridHeatmapParameter = 'spl' | 'g' | 't30' | 't20' | 'edt' | 'c50' | 'c80' | 'd50';
+
+/** One grid of a run, as its results JSON lists it under `grid_heatmaps`. */
+export interface GridHeatmapEntry {
+  grid_id: string;
+  n_points: number;
+  n_inside: number;
+  source_ids: string[];
+  /** 0 = MONO, 1 = FOA. */
+  ambisonic_order: number;
+}
+
+/** A point's parameters: per band (`bands` of the document; D50 in %) and as single numbers (D50 0-1). */
+export interface GridPointParameters {
+  bands: Record<GridHeatmapParameter, Array<number | null>>;
+  single: Record<GridHeatmapParameter, number | null>;
+}
+
+/** A grid's heatmap: every source at 0 dB at 1 m; null for a point outside the room. */
+export interface GridHeatmapDocument {
+  grid_id: string;
+  bands: number[];
+  parameters: GridHeatmapParameter[];
+  point_index: number[];
+  points: Array<[number, number, number]>;
+  inside: boolean[];
+  sources: Array<{ id: string; position: [number, number, number]; points: Array<GridPointParameters | null> }>;
+  /** Every source together at 0 dB. */
+  all: Array<GridPointParameters | null>;
+}
+
+/** POST /api/pyroomacoustics/grid-point-ir: the files at once (`cached`), or the job rendering them. */
+export interface GridPointIRResponse {
+  cached: boolean;
+  ir_files: string[];
+  /** The point's own sound paths when cached (the job's result carries them otherwise). */
+  paths?: AcousticPathsPayload | null;
+  job_id: string | null;
+  position: number | null;
+  total: number | null;
+}
+
+/** State of a point's on-demand IRs. */
+export type GridPointIRState = 'idle' | 'rendering' | 'ready' | 'error';

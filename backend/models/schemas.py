@@ -516,6 +516,28 @@ class SourceReceiverPair(BaseModel):
     receiver_id: str
     receiver_position: list[float] = Field(min_length=3, max_length=3)
     source_directivity: Optional[SourceDirectivityRef] = None
+    # A grid listener's point (GRID_HEATMAP_RECEIVER_KIND): a compas_acoustics ray-tracing run maps it
+    # (services/grid_heatmap_service.py) and renders its IRs on demand instead of with the run.
+    receiver_kind: Optional[Literal["grid"]] = None
+    grid_id: Optional[str] = None
+    point_index: Optional[int] = Field(default=None, ge=0)
+
+
+class GridPointIRRequest(BaseModel):
+    """POST /api/pyroomacoustics/grid-point-ir: render the IRs of one grid point of a finished run."""
+    simulation_id: str
+    grid_id: str
+    point_index: int = Field(ge=0)
+
+
+class GridPointIRResponse(BaseModel):
+    """The point's IRs already rendered (``cached``), or the job rendering them."""
+    cached: bool
+    ir_files: list[str] = Field(default_factory=list)
+    paths: Optional[dict] = None  # the point's own sound paths (when cached; the job's result has them otherwise)
+    job_id: Optional[str] = None
+    position: Optional[int] = None
+    total: Optional[int] = None
 
 
 class DirectivityRecord(BaseModel):
@@ -711,6 +733,8 @@ class SoundscapeGridListener(BaseModel):
     points: list[list[float]] = []
     placementMode: Optional[str] = None  # "objects" | "area"
     drawnArea: Optional[dict[str, Any]] = None  # frontend DrawnArea polygon (placementMode "area")
+    # saved first-person view per point index: {yaw, pitch, roll (rad), focalLength?}
+    pointOrientations: Optional[dict[str, dict[str, float]]] = None
 
 
 class SoundscapeHeatmapResult(BaseModel):
@@ -768,6 +792,7 @@ class SoundscapeSimulationSettings(BaseModel):
     air_humidity: Optional[float] = None
     excluded_edges: Optional[list[list[float]]] = None
     paths_diffraction: Optional[bool] = None
+    paths_max_order: Optional[int] = Field(default=None, ge=0)
     # hybrid (wave + geometric) only; ppw / duration below are shared with PFFDTD
     crossover_mode: Optional[str] = None
     crossover_hz: Optional[float] = None
@@ -1072,6 +1097,7 @@ class PyroomacousticsGeometrySettings(BaseModel):
     scattering_split: bool = False
     excluded_edges: list[list[float]] = Field(default_factory=list)  # [[x1,y1,z1,x2,y2,z2], ...]
     paths_diffraction: bool = False  # also store the diffracted paths with the run's image-source paths
+    paths_max_order: Optional[int] = Field(default=None, ge=0)  # stored paths' last order; None = ACOUSTIC_PATHS_MAX_ORDER
 
 
 class PyroomacousticsGeometrySource(BaseModel):

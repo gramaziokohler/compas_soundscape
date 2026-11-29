@@ -5,6 +5,7 @@ import { simulationResultsJsonUrl } from '@/services/api';
 import type { RunPairResult } from '@/lib/acoustics/band-metrics';
 import type { AcousticSimulationMode } from '@/types/acoustics';
 import type { AcousticPathsPayload } from '@/types/acousticPaths';
+import type { GridHeatmapEntry } from '@/types/gridHeatmap';
 
 /** Engine whose result routes serve a run's files (hybrid runs are served like PFFDTD ones). */
 export type RunResultsEngine = 'pyroomacoustics' | 'pffdtd';
@@ -16,6 +17,8 @@ interface RunResultsJson {
   solve_time_s?: number;
   /** Sound paths the run stored (compas_acoustics runs; absent on older runs and other engines). */
   paths?: AcousticPathsPayload | null;
+  /** Grid listeners the run mapped (IRs on demand); absent on runs without them. */
+  grid_heatmaps?: GridHeatmapEntry[];
 }
 
 /** The results route of a card type, or undefined for cards without a backend run. */
@@ -95,4 +98,14 @@ export function useRunPaths(
   engine: RunResultsEngine | undefined,
 ): AcousticPathsPayload | null {
   return useRunResultsJson(simulationId, engine)?.paths ?? null;
+}
+
+const NO_GRID_HEATMAPS: GridHeatmapEntry[] = [];
+
+/** The grid listeners a ray-tracing run mapped (their heatmaps; IRs on demand), or none. */
+export function useRunGridHeatmaps(
+  simulationId: string | null | undefined,
+  engine: RunResultsEngine | undefined,
+): GridHeatmapEntry[] {
+  return useRunResultsJson(simulationId, engine)?.grid_heatmaps ?? NO_GRID_HEATMAPS;
 }

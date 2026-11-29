@@ -19,7 +19,7 @@ import { ModifiedMark } from '@/components/ui/ModifiedMark';
 import { Notice } from '@/components/ui/Notice';
 import { RangeSlider } from '@/components/ui/RangeSlider';
 import { ToggleField } from '@/components/ui/ToggleField';
-import { GA_ENGINE } from '@/utils/constants';
+import { GA_ENGINE, GRID_HEATMAP } from '@/utils/constants';
 import {
   effectiveEngineSettings,
   isAmbisonicMode,
@@ -45,10 +45,12 @@ interface GeometricEngineSettingsProps {
   additionalExtra?: ReactNode;
   /** The extra controls changed since the card was generated (flags the header). */
   additionalExtraModified?: boolean;
+  /** A ray-traced run with grid listeners: SH-moments tail only, no diffraction (GRID_HEATMAP). */
+  gridRun?: boolean;
 }
 
 const ADDITIONAL_FIELDS: (keyof EngineSettings)[] = [
-  'engine', 'paths_diffraction', 'excluded_edges', 'n_slopes', 'scattering_split', 'air_temperature', 'air_humidity', 'ray_energy_threshold_db', 'seed',
+  'engine', 'paths_diffraction', 'paths_max_order', 'excluded_edges', 'n_slopes', 'scattering_split', 'air_temperature', 'air_humidity', 'ray_energy_threshold_db', 'seed',
 ];
 
 export function GeometricEngineSettings({
@@ -60,9 +62,11 @@ export function GeometricEngineSettings({
   additionalVariant = 'link',
   additionalExtra,
   additionalExtraModified = false,
+  gridRun = false,
 }: GeometricEngineSettingsProps) {
   const capabilities = useAcousticPathsStore((s) => s.capabilities);
   const loadCapabilities = useAcousticPathsStore((s) => s.loadCapabilities);
+  const showListenerPaths = useAcousticPathsStore((s) => s.showListenerPaths);
   const globalSoundSpeed = useUIStore((s) => s.globalSoundSpeed);
 
   useEffect(() => {
@@ -74,7 +78,7 @@ export function GeometricEngineSettings({
   const diffraction = settings.diffraction ?? GA_ENGINE.DIFFRACTION_OFF;
   const tail = normalizeTail(settings.tail) ?? GA_ENGINE.TAIL_DEFAULT;
   const showTail = ambisonic && ca;
-  const { changes } = effectiveEngineSettings(settings, lockEngine ? null : capabilities);
+  const { changes } = effectiveEngineSettings(settings, lockEngine ? null : capabilities, gridRun && ca);
   const needsCa = 'Needs the compas_acoustics engine';
   const customAir = settings.air_temperature !== undefined && settings.air_temperature !== null;
   const derivedTemperature = Math.round(temperatureForSoundSpeed(globalSoundSpeed) * 10) / 10;
@@ -90,11 +94,14 @@ export function GeometricEngineSettings({
   const momentsBlocked = !supportsMomentsTail(settings.simulation_mode);
   const tailOptions = Object.keys(GA_ENGINE.TAIL_NAMES).map((value) => {
     const blocked = value === GA_ENGINE.TAIL_MOMENTS && momentsBlocked;
+    const gridBlocked = gridRun && value !== GA_ENGINE.TAIL_MOMENTS;
     return {
       value,
       label: GA_ENGINE.TAIL_NAMES[value],
-      disabled: blocked,
-      title: blocked ? 'First order (FOA) only: not available for SOA / TOA' : GA_ENGINE.TAIL_HINTS[value],
+      disabled: blocked || gridBlocked,
+      title: gridBlocked
+        ? GRID_HEATMAP.LOCK_REASON
+        : blocked ? 'First order (FOA) only: not available for SOA / TOA' : GA_ENGINE.TAIL_HINTS[value],
     };
   });
 
@@ -102,13 +109,13 @@ export function GeometricEngineSettings({
     <div className="card-stack">
       {/* Edge diffraction */}
       <div>
-        <label className="text-xxs card-label text-secondary-hover" title={GA_ENGINE.DIFFRACTION_HINTS[diffraction]}>
+        <label className="text-xxs card-label text-secondary-hover" title={gridRun ? GRID_HEATMAP.LOCK_REASON : GA_ENGINE.DIFFRACTION_HINTS[diffraction]}>
           Edge diffraction{isModified('diffraction') && <ModifiedMark />}
         </label>
         <CardSelect
-          value={ca ? diffraction : GA_ENGINE.DIFFRACTION_OFF}
+          value={ca && !gridRun ? diffraction : GA_ENGINE.DIFFRACTION_OFF}
           onChange={(v) => onChange('diffraction', v)}
-          disabled={disabled || !ca}
+          disabled={disabled || !ca || gridRun}
           options={Object.keys(GA_ENGINE.DIFFRACTION_NAMES).map((value) => ({
             value,
             label: GA_ENGINE.DIFFRACTION_NAMES[value],
@@ -127,12 +134,11 @@ export function GeometricEngineSettings({
             Reverb tail{isModified('tail') && <ModifiedMark />}
           </label>
           <CardSelect
-            value={tail}
+            value={gridRun ? GA_ENGINE.TAIL_MOMENTS : tail}
             onChange={(v) => onChange('tail', v)}
             disabled={disabled}
             options={tailOptions}
           />
-          <p className="text-xxs text-secondary-hover">{GA_ENGINE.TAIL_HINTS[tail]}</p>
         </div>
       )}
 
@@ -168,6 +174,26 @@ export function GeometricEngineSettings({
             label="Show diffracted paths"
             modified={isModified('paths_diffraction')}
             disabled={disabled || !ca || diffraction === GA_ENGINE.DIFFRACTION_OFF}
+          />
+        </div>
+        <div title="Selecting a listener in the 3D view draws the image-source paths of every source to it (the active simulation's)">
+          <ToggleField
+            checked={showListenerPaths}
+            onChange={(v) => useAcousticPathsStore.getState().setShowListenerPaths(v)}
+            label="Show image-source paths"
+          />
+        </div>
+        <div title={!ca ? needsCa : "Hovering or selecting an IR draws its image-source paths up to this order (never above the run's image-source order)"}>
+          <RangeSlider
+            label="Stored path order"
+            modified={isModified('paths_max_order')}
+            value={settings.paths_max_order ?? GA_ENGINE.PATHS_MAX_ORDER_DEFAULT}
+            min={0}
+            max={GA_ENGINE.PATHS_MAX_ORDER_MAX}
+            step={1}
+            onChange={(v) => onChange('paths_max_order', v)}
+            disabled={disabled || !ca}
+            defaultValue={GA_ENGINE.PATHS_MAX_ORDER_DEFAULT}
           />
         </div>
         {settings.excluded_edges && settings.excluded_edges.length > 0 && (

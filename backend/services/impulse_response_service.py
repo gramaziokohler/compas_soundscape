@@ -11,7 +11,6 @@ from config.constants import (
     IMPULSE_RESPONSE_DIR,
     IMPULSE_RESPONSE_URL_PREFIX,
     SUPPORTED_IR_CHANNELS,
-    MAX_IR_CHANNELS,
     IR_FORMAT_MONO,
     IR_FORMAT_BINAURAL,
     IR_FORMAT_FOA,
@@ -132,6 +131,7 @@ class ImpulseResponseService:
         name: str,
         workspace_id: Optional[str] = None,
         known_metrics: Optional[dict] = None,
+        measure: bool = True,
     ) -> Tuple[ImpulseResponseMetadata, str]:
         """
         Process uploaded IR file and save in appropriate format
@@ -216,8 +216,8 @@ class ImpulseResponseService:
         # Acoustic metrics: the run's own for an imported simulation IR, else measured here on the
         # first channel (W of an ambisonic IR), with the analysis every simulation uses. A failure
         # must not break the upload. Lazy import: compas_acoustics is only needed here.
-        metrics = known_metrics
-        if not metrics:
+        metrics = known_metrics or {}
+        if not metrics and measure:  # measure=False: the caller has the metrics elsewhere (a grid heatmap)
             from utils.acoustic_measurement import try_measure_ir
             metrics = try_measure_ir(audio_data[0], sample_rate, f"IR '{name}'")
 

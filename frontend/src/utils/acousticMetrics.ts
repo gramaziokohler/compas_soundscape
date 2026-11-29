@@ -8,6 +8,7 @@
 import { apiService, simulationResultsJsonUrl } from '@/services/api';
 import type { ImpulseResponseMetadata, IRAcousticParameters, IRMetricBlocks, SourceReceiverIRMapping } from '@/types/audio';
 import { isLowEnergyIR } from '@/utils/irEnergy';
+import { sourcePositionLabel } from '@/utils/positionKey';
 
 /**
  * Acoustic parameters of a card: the mean over its source-listener pairs of each pair's ISO 3382-1
@@ -188,7 +189,8 @@ export function formatAcousticMetrics(
  * @param irFiles - Array of IR filenames to import
  * @param fetchIRFile - Optional override for fetching each WAV blob.
  *   Defaults to ``apiService.getPyroomacousticsIRFile`` (backward-compatible).
- * @param sourceDisplayNames - Optional map from sourceId to human-readable display name.
+ * @param _sourceDisplayNames - Unused: an IR names its source by position (`sourcePositionLabel`), never by
+ *   the sounds the run was made with. Kept for the callers' argument order.
  * @param receiverDisplayNames - Optional map from receiverId to human-readable name.
  * @param resultsType - Which results JSON holds the run's per-pair metrics.
  * @returns Import result with all metadata and mappings
@@ -197,9 +199,11 @@ export async function importPyroomIRFiles(
   simulationId: string,
   irFiles: string[],
   fetchIRFile?: (simId: string, filename: string) => Promise<Blob>,
-  sourceDisplayNames?: Record<string, string>,
+  _sourceDisplayNames?: Record<string, string>,
   receiverDisplayNames?: Record<string, string>,
   resultsType: 'pyroomacoustics' | 'pffdtd' = 'pyroomacoustics',
+  /** false: no acoustic analysis of IRs the run did not measure (a grid point's on-demand IRs). */
+  measure = true,
 ): Promise<IRImportResult> {
   const importedIRMetadataList: ImpulseResponseMetadata[] = [];
   const sourceReceiverMapping: SourceReceiverIRMapping = {};
@@ -221,14 +225,14 @@ export async function importPyroomIRFiles(
       const sourceId = match ? match[1] : 'unknown';
       const receiverId = match ? match[2] : 'unknown';
 
-      // Build IR name using display names when available, falling back to raw IDs
-      const sourceName = sourceDisplayNames?.[sourceId] ?? sourceId;
+      // IR name: the source by its position (not the sounds it ran with), the receiver by its name
+      const sourceName = sourcePositionLabel(sourceId);
       const receiverName = receiverDisplayNames?.[receiverId] ?? receiverId;
       const irName = `${sourceName} – ${receiverName}`;
       
       // Upload to IR library
       const irMetadata = await apiService.uploadImpulseResponse(
-        file, irName, runMetrics[pairMetricsKey(sourceId, receiverId)],
+        file, irName, runMetrics[pairMetricsKey(sourceId, receiverId)], measure,
       );
       importedIRMetadataList.push(irMetadata);
       

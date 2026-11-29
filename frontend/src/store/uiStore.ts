@@ -139,6 +139,9 @@ export interface UIStoreState {
   setActiveGradientMap: (state: GradientMapState | null) => void;
   /** Clear the gradient map only if `ownerId` drew it (undefined = a simulation result's map). */
   clearGradientMap: (ownerId?: string) => void;
+  /** Per result card, the grid listeners its run mapped (their points' IRs render on demand). Not persisted. */
+  onDemandGrids: Record<string, string[]>;
+  setOnDemandGrids: (configId: string, gridIds: string[]) => void;
 
   // ── Scene helpers ─────────────────────────────────────────────────────────
   showAxesHelper: boolean;
@@ -350,9 +353,9 @@ export interface UIStoreState {
 }
 
 /** A card single number the gradient map can show (keys of `AcousticParameters`), or a heatmap's SPL. */
-export type GradientMetric = 't30' | 'edt' | 'c50' | 'c80' | 'd50' | 'sti' | 'spl';
+export type GradientMetric = 't30' | 'edt' | 'c50' | 'c80' | 'd50' | 'sti' | 'spl' | 'g' | 't20';
 /** The gradient metrics a simulation result card offers (IR single numbers). */
-export type SimulationGradientMetric = Exclude<GradientMetric, 'spl'>;
+export type SimulationGradientMetric = Exclude<GradientMetric, 'spl' | 'g' | 't20'>;
 
 export interface GradientMapState {
   metric: GradientMetric;
@@ -469,8 +472,15 @@ export const useUIStore = create<UIStoreState>()(
 
       // ── Gradient map ─────────────────────────────────────────────────────
       activeGradientMap: null,
-      setActiveGradientMap: (state) =>
-        set({ activeGradientMap: state }, false, 'ui/setActiveGradientMap'),
+      onDemandGrids: {},
+      setOnDemandGrids: (configId, gridIds) =>
+        set((s) => {
+          const current = s.onDemandGrids[configId] ?? [];
+          if (current.length === gridIds.length && current.every((g, i) => g === gridIds[i])) return {};
+          const { [configId]: _dropped, ...rest } = s.onDemandGrids;
+          return { onDemandGrids: gridIds.length ? { ...rest, [configId]: gridIds } : rest };
+        }, false, 'ui/setOnDemandGrids'),
+      setActiveGradientMap: (state) => set({ activeGradientMap: state }, false, 'ui/setActiveGradientMap'),
       clearGradientMap: (ownerId) =>
         set((s) => (s.activeGradientMap && s.activeGradientMap.ownerId === ownerId ? { activeGradientMap: null } : {}),
           false, 'ui/clearGradientMap'),
@@ -735,7 +745,7 @@ export const useUIStore = create<UIStoreState>()(
     },
     partialize: (state: UIStoreState) => {
       const { globalModelFile, globalSpeckleData, speckleModelUrl, speckleBounds,
-        hoveredIRSourceReceiver, activeGradientMap, selectedIRId, selectedIRMetadata,
+        hoveredIRSourceReceiver, activeGradientMap, onDemandGrids, selectedIRId, selectedIRMetadata,
         irRefreshTrigger, refreshBoundingBoxTrigger, roomScale, isUploadingGlobalModel,
         globalModelUploadProgress,
         isSavingSoundscape, zoomToSoundCardTrigger, hoveredSoundCardIndex, soundFocus, listenerFocus,

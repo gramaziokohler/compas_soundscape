@@ -28,11 +28,16 @@ from services.pyroomacoustics_worker import (
 from services.sed_worker import run_sed_analysis
 from services.simulation_preflight_worker import run_simulation_preflight
 from services.heatmap_service import run_heatmap
+from services.grid_point_ir_service import run_grid_point_ir
 from services.hybrid_job import run_hybrid_simulation
 from workers._subprocess_common import MultiSlotSubprocessRunner
+from workers._warm_pool import WarmPool
 
 from config.constants import (
     CPU_LIGHT_SLOTS,
+    WARM_CPU_PRELOAD,
+    WARM_CPU_VARIANTS,
+    WARM_CPU_WARM_UP,
     QUEUE_CPU,
     QUEUE_CPU_LIGHT,
     SIM_MAX_CONCURRENT,
@@ -46,6 +51,7 @@ _TARGET_FNS = {
     "pyroomacoustics_preflight": run_simulation_preflight,
     "hybrid_rays": run_hybrid_simulation,  # hybrid card with the wave part off (parts="rays"): no GPU
     "heatmap": run_heatmap,  # per-source EnergyMap (SPL per band per point) for the Heatmap card
+    "grid_point_ir": run_grid_point_ir,  # one grid point's IRs from a run's stored map (GRID_HEATMAP_VARIANT)
     "pffdtd_voxel_preview": run_pffdtd_voxel_preview,  # voxelise only (compas-pffdtd subprocess)
     "sed": run_sed_analysis,
     "loop": run_loop_analysis,
@@ -72,6 +78,12 @@ class CpuRunner(MultiSlotSubprocessRunner):
         # PYROOMACOUSTICS_MAX_PROCESSES (cores // CPU_WORKER_SLOTS) on this worker's
         # real slot count, not the default, so the slots together fill the cores.
         os.environ["CPU_WORKER_SLOTS"] = str(max(1, slots))
+        # short jobs (a grid point's on-demand IRs) run in resident, pre-warmed processes, one per light slot
+        self._warm = WarmPool(CPU_LIGHT_SLOTS, WARM_CPU_PRELOAD, WARM_CPU_WARM_UP)
+        self._warm.start()
+
+    def _pool_for(self, job):
+        return self._warm if job.payload.get("variant") in WARM_CPU_VARIANTS else None
 
     def lanes(self):
         return [

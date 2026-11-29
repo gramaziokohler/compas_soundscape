@@ -179,6 +179,11 @@ export class AudioOrchestrator implements IAudioOrchestrator {
   private irSwapEpoch = 0;
   private irSwapAbort: AbortController | null = null;
   private pendingIRSwap: { key: string; promise: Promise<void> } | null = null;
+  /**
+   * Listeners whose IRs are still being rendered (a grid point's, rendered on demand): switching to one keeps
+   * the IRs being heard until the mapping holds its own, which then crossfade in like any listener switch.
+   */
+  private readonly pendingListeners = new Set<string>();
   private appliedIRSwapKey: string | null = null;
   /** Bumped whenever sourceReceiverIRMapping is replaced by a different object. */
   private irMappingToken = 0;
@@ -840,7 +845,28 @@ export class AudioOrchestrator implements IAudioOrchestrator {
    * its old IR (live switches); without it the IRs are set at once (fresh chains
    * after a mode switch). `force` skips the no-op check.
    */
+  /**
+   * Mark a listener whose IRs are being rendered (a grid point's, on demand): until the IR mapping holds an IR
+   * for it, switching to it keeps the current IRs playing instead of muting the sources. `pending = false`
+   * drops the mark (its render failed): a switch then mutes as for any listener without IRs.
+   */
+  markListenerPending(receiverId: string, pending = true): void {
+    if (pending) this.pendingListeners.add(receiverId);
+    else this.pendingListeners.delete(receiverId);
+  }
+
+  private mappingHolds(receiverId: string): boolean {
+    const mapping = this.sourceReceiverIRMapping;
+    return !!mapping && Object.values(mapping).some((receivers) => !!receivers?.[receiverId]);
+  }
+
   private async swapSourceIRs(receiverId: string, opts: { fade: boolean; force?: boolean }): Promise<void> {
+    if (this.pendingListeners.has(receiverId)) {
+      // still rendering: keep what plays; the mapping push with its IRs swaps them in (with a fade)
+      if (!this.mappingHolds(receiverId)) return;
+      this.pendingListeners.delete(receiverId);
+      opts = { ...opts, fade: true };
+    }
     const key = `${this.irMappingToken}|${receiverId}|${[...this.sourceRegistry.keys()].sort().join(',')}`;
     if (!opts.force) {
       if (this.pendingIRSwap?.key === key) return this.pendingIRSwap.promise;
@@ -1684,19 +1710,22 @@ export class AudioOrchestrator implements IAudioOrchestrator {
     }
     if (this.sourceReceiverIRMapping[gridKey]) return gridKey;
 
+    // Nearest omni row first; a directional row (`pos_…~d…`) belongs to its own sound, but when it is the
+    // only simulated source at that spot another sound inherits it (a simulation card is tied to positions
+    // in space, not to the sounds or sound scene it was run with), rather than playing muted.
     const sources = this.simulationSourcePositions;
-    let bestKey: string | undefined;
-    let bestDist = Infinity;
+    const nearest = { omni: { key: undefined as string | undefined, dist: Infinity }, directional: { key: undefined as string | undefined, dist: Infinity } };
     for (const [posKey, coord] of Object.entries(sources)) {
-      if (isDirectionalSourceKey(posKey)) continue;  // directional rows belong to their own sound
+      if (!this.sourceReceiverIRMapping[posKey]) continue;
       const d = Math.hypot(position[0] - coord[0], position[1] - coord[1], position[2] - coord[2]);
-      if (d < bestDist) {
-        bestDist = d;
-        bestKey = posKey;
+      const slot = isDirectionalSourceKey(posKey) ? nearest.directional : nearest.omni;
+      if (d < slot.dist) {
+        slot.dist = d;
+        slot.key = posKey;
       }
     }
-    if (bestKey !== undefined && bestDist <= SIMULATION_POSITION_MATCH_THRESHOLD && this.sourceReceiverIRMapping[bestKey]) {
-      return bestKey;
+    for (const slot of [nearest.omni, nearest.directional]) {
+      if (slot.key !== undefined && slot.dist <= SIMULATION_POSITION_MATCH_THRESHOLD) return slot.key;
     }
     return gridKey;
   }

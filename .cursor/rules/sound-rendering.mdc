@@ -55,6 +55,10 @@ for the full contract. The parts the audio engine owns:
   `computePositionKey()` match first, then the nearest recorded `simulationSourcePositions` coordinate
   within `SIMULATION_POSITION_MATCH_THRESHOLD` (0.5). Recorded sim coordinates are arbitrary (not
   grid-aligned) — a new sound placed naturally near a simulated source MUST inherit that IR, not mute.
+  A simulation card is tied to positions, not to the sounds or sound scene it ran with: a directional row
+  (`pos_…~d…`) stays its own sound's while that sound is there, but when it is the only simulated source near
+  another sound (e.g. one from another scene), that sound inherits it (nearest omni row first). The grid
+  heatmap weights its sources the same way (`soundsAtSources`, lib/acoustics/grid-heatmap.ts).
 - **Mute only when there is no IR for the source's position + active receiver.** `AmbisonicIRMode.muteSourceImpulseResponse()`
   applies a zero-IR buffer so the source plays silent. `clearSourceImpulseResponse()` restores the dry path.
 - **No receiver-position muting.** `receiverOutOfPosition` / `setActiveReceiverOutOfPosition()` were
@@ -192,6 +196,11 @@ A/B comparison of simulations and listeners while playing must never cut the sou
 - **Order change:** build a second `AmbisonicIRMode` off the graph and hand over with
   `crossfadeModes` (`swapIRModeInstance`) — never `ensureOrder` on the live instance during a
   switch (it recreates every chain and stops their voices).
+- **A listener whose IRs are still rendering keeps the current ones.** A grid point of a run that renders
+  IRs on demand (`isPendingGridPoint`: its grid is in `uiStore.onDemandGrids`, the mapping has no IR for it)
+  is marked `orchestrator.markListenerPending(id)` on activation: `swapSourceIRs` to it is a no-op (nothing
+  mutes) until the mapping holds its IRs; the page's mapping push then swaps them in with the usual
+  crossfade. The page accepts a grid point as the heard listener (`gridPointOf`), never `receivers[0]` for it.
 - **Indicator:** `onIRSwapState` → `useIRSwapIndicator` → `transportTimeStore.isApplyingIRs`
   + progress; shown only after `IR_SWAP.SPINNER_DELAY_MS`.
 - **Scene reloads (new sound set) resume early.** `useSceneReloadPause` pauses only until

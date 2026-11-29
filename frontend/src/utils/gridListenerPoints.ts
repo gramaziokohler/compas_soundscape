@@ -1,3 +1,5 @@
+import { GRID_LISTENER_CONFIG } from '@/utils/constants';
+
 /**
  * Grid listener point ids have the form `${gridListenerId}-${pointIndex}`.
  * Splits on the LAST dash, since grid ids themselves contain dashes.
@@ -11,4 +13,10 @@ export function parseGridPointId(pointId: string): { gridId: string; index: numb
   const index = parseInt(pointId.substring(lastDash + 1), 10);
   if (isNaN(index)) return null;
   return { gridId: pointId.substring(0, lastDash), index };
+}
+
+/** The grid point a receiver id names (`${gridListenerId}-${index}`), or null for any other receiver. */
+export function gridPointOf(receiverId: string): { gridId: string; index: number } | null {
+  if (!receiverId.startsWith(GRID_LISTENER_CONFIG.ID_PREFIX)) return null;
+  return parseGridPointId(receiverId);
 }

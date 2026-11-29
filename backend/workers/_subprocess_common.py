@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 from typing import Callable, Optional
 
+from config.constants import CHILD_POLL_S, WARM_POLL_S
 from services.finished_simulations import is_simulation_job, write_record
 from services.job_store import Job, WorkerJobStore
 
@@ -41,7 +42,10 @@ def run_subprocess_job(
     kwargs: dict,
     progress_file: str,
     result_file: str,
+    pool=None,
 ) -> None:
+    """Run ``target_fn(**kwargs)`` in a fresh child process, or in ``pool`` (workers/_warm_pool.py) for a
+    warm variant, and forward its progress and result."""
     # The temp janitor prunes emptied dirs, and worker processes may run without
     # the API ever having created them — never assume temp/simulations exists.
     os.makedirs(os.path.dirname(progress_file), exist_ok=True)
@@ -51,20 +55,28 @@ def run_subprocess_job(
     # result text otherwise raises UnicodeEncodeError and kills the child.
     os.environ["PYTHONUTF8"] = "1"
     os.environ["PYTHONIOENCODING"] = "utf-8"
-    process = multiprocessing.Process(target=target_fn, kwargs=kwargs, daemon=True)
-    process.start()
+    if pool is not None:
+        future = pool.submit(target_fn, kwargs)
+        running, kill, poll_s = (lambda: not future.done()), pool.kill, WARM_POLL_S
+    else:
+        process = multiprocessing.Process(target=target_fn, kwargs=kwargs, daemon=True)
+        process.start()
+
+        def kill() -> None:
+            try:
+                process.kill()
+            except Exception:
+                pass
+            process.join(timeout=5)
+        running, poll_s = process.is_alive, CHILD_POLL_S
 
     try:
-        while process.is_alive():
+        while running():
             if job_store.is_cancel_requested(job.job_id) or state.should_stop(job.job_id):
-                try:
-                    process.kill()
-                except Exception:
-                    pass
-                process.join(timeout=5)
+                kill()
                 job_store.mark_cancelled(job.job_id)
                 return
-            time.sleep(0.3)
+            time.sleep(poll_s)
             try:
                 with open(progress_file) as f:
                     prog = json.load(f)
@@ -73,7 +85,13 @@ def run_subprocess_job(
             except Exception:
                 pass
 
-        process.join(timeout=2)
+        if pool is not None:
+            try:
+                future.result()  # a pool process that died: the result file is missing below
+            except Exception as exc:
+                print(f"[worker] warm job {job.job_id} ended with {exc!r}")
+        else:
+            process.join(timeout=2)
 
         try:
             with open(result_file) as f:
@@ -111,6 +129,10 @@ class MultiSlotSubprocessRunner:
 
     def _resolve(self, job: Job) -> tuple[Callable, dict]:
         raise NotImplementedError
+
+    def _pool_for(self, job: Job):
+        """The resident pool a job runs in (workers/_warm_pool.py), or None for a fresh child process."""
+        return None
 
     def lanes(self) -> list[tuple[str, int, Callable[[WorkerJobStore], Optional[Job]]]]:
         """(name, slots, lease) per lane; each slot thread calls ``lease(store)`` until shutdown.
@@ -153,7 +175,7 @@ class MultiSlotSubprocessRunner:
                     kwargs["result_file"] = result_file
                     run_subprocess_job(
                         store, self.state, slot_worker_id, job, target_fn, kwargs,
-                        progress_file, result_file,
+                        progress_file, result_file, pool=self._pool_for(job),
                     )
                 except Exception as exc:
                     print(f"[worker:{slot_worker_id}] job {job.job_id} failed: {exc}")
