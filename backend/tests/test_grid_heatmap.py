@@ -86,7 +86,7 @@ def run(tmp_path_factory):
     meta = {"simulation_mode": "foa", "max_order": 2, "ray_tracing": True, "air_absorption": True,
             "num_channels": 4, "n_rays": 6000, "entry_meta": {}, "ray_tracing_entry_meta": None}
     reports = []
-    entries, notes = run_grid_heatmap(mesh, offset, pairs, grid, SETTINGS, sim, meta, lambda f, t: reports.append((f, t)))
+    entries, notes = run_grid_heatmap(mesh, offset, pairs, grid, SETTINGS, sim, meta, lambda f, t, partial=None: reports.append((f, t, partial)))
     (tmp / f"simulation_{sim}_results.json").write_text(json.dumps({"results": [{"source_id": "s1", "receiver_id": "listener"}]}))
     yield dict(tmp=tmp, sim=sim, mesh=mesh, offset=offset, pairs=pairs, normal=normal, entries=entries, notes=notes, reports=reports)
     patch.undo()
@@ -177,8 +177,23 @@ def test_a_point_has_its_own_sound_paths_up_to_the_cards_order(run):
 
 
 def test_the_grid_phase_reports_its_rays_as_the_pairs_do(run):
-    texts = [t for _, t in run["reports"]]
-    assert any(t.startswith("Grid listeners · Ray tracing · ") and t.endswith("rays") for t in texts)
+    texts = [t for _, t, _ in run["reports"]]
+    assert any(t.startswith("Grid listeners · Ray tracing · source ") and t.endswith("2 processes") for t in texts)
     assert any("Image sources" in t for t in texts)
-    fractions = [f for f, _ in run["reports"]]
+    fractions = [f for f, _, _ in run["reports"]]
     assert fractions == sorted(fractions) and fractions[-1] == 1.0
+
+
+def test_the_grid_phase_shows_one_row_per_source_then_images_and_heatmaps(run):
+    from config.constants import PROGRESS_LANES_PARTIAL_KEY
+
+    partials = [p for _, _, p in run["reports"] if p]
+    assert len(partials) == len(run["reports"])
+    rows = lambda p: p[PROGRESS_LANES_PARTIAL_KEY]["lanes"]  # noqa: E731
+    n_sources = len(run["entries"][0]["source_ids"])
+    labels = [r["label"] for r in rows(partials[-1])]
+    assert labels[:n_sources] == [f"S{s + 1} → {labels[0].split(' → ')[1]}" for s in range(n_sources)]
+    assert labels[n_sources:] == ["Image sources" + labels[0][labels[0].index(" → "):], "Heatmaps"]
+    assert all(r["state"] == "done" and r["fraction"] == 1.0 for r in rows(partials[-1]))
+    traced = [r["text"] for p in partials for r in rows(p) if r["state"] == "running" and r["label"].startswith("S")]
+    assert any(t.startswith("Ray tracing · ") and t.endswith(" rays") for t in traced)

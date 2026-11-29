@@ -156,6 +156,137 @@ def phase(lanes: list[Lane]) -> str:
     return CA_PROGRESS_PHASES.get(stage, CA_PROGRESS_STAGE_LABELS.get(stage, stage))
 
 
+@dataclass
+class _Row:
+    """One row of :class:`GridProgress`."""
+
+    label: str
+    state: str = LANE_QUEUED
+    text: str = "Waiting"
+    fraction: float = 0.0
+    started: Optional[float] = None
+    finished: Optional[float] = None
+
+    def run(self, fraction: Optional[float] = None, text: Optional[str] = None) -> None:
+        if self.state == LANE_DONE:
+            return
+        if self.state == LANE_QUEUED:
+            self.state, self.started, self.text = LANE_RUNNING, time.monotonic(), "Starting"
+        if fraction is not None:
+            self.fraction = max(self.fraction, min(float(fraction), 1.0))
+        if text:
+            self.text = text
+
+    def finish(self, text: str = "Done") -> None:
+        if self.state == LANE_DONE:
+            return
+        now = time.monotonic()
+        self.state, self.fraction, self.text, self.finished = LANE_DONE, 1.0, text, now
+        self.started = self.started or now
+
+    def as_dict(self) -> dict:
+        from services.progress_lanes import row
+
+        elapsed = None if self.started is None else (self.finished or time.monotonic()) - self.started
+        return row(self.label, self.state, self.text, self.fraction, elapsed)
+
+
+class GridProgress:
+    """The grid listeners' phase (``services/grid_heatmap_service.py``) as rows under the card's ▾.
+
+    compas_acoustics' EnergyMap traces the sources one after another, each source's rays split over the run's
+    ``n_jobs`` processes (one count for all of them), then searches the image sources at every point in one
+    process; the job then writes the heatmaps. So one row per source ("S3 → 35 points · Ray tracing ·
+    9,000/15,000 rays"), then the image sources and the heatmaps. ``fraction`` / ``text`` are the bar and its
+    collapsed line; ``partial`` the job's rows.
+    """
+
+    def __init__(self, n_sources: int, n_points: int, n_rays: int, n_jobs: int, prefix: str = "",
+                 before: Optional[list[dict]] = None):
+        from config.constants import GRID_HEATMAP_LANE_HEATMAPS
+        from config.constants import GRID_HEATMAP_LANE_IMAGES
+        from config.constants import GRID_HEATMAP_PROGRESS_SPANS
+
+        self.n_sources, self.n_rays, self.n_jobs, self.prefix = max(1, n_sources), int(n_rays), max(1, int(n_jobs)), prefix
+        self.before = list(before or [])
+        self.overall = Lane("", n_points, GRID_HEATMAP_PROGRESS_SPANS, int(n_rays))
+        self.sources = [_Row(f"S{s + 1} → {n_points} points") for s in range(self.n_sources)]
+        self.images = _Row(f"{GRID_HEATMAP_LANE_IMAGES} → {n_points} points")
+        self.heatmaps = _Row(GRID_HEATMAP_LANE_HEATMAPS)
+        self.fraction, self.text = 0.0, ""
+
+    @property
+    def _processes(self) -> str:
+        return f"{self.n_jobs} processes" if self.n_jobs > 1 else "1 process"
+
+    def _reach(self, s: int) -> None:
+        """Source ``s`` (0-based) is being traced: the ones before it are done."""
+        s = min(max(s, 0), self.n_sources - 1)
+        for row in self.sources[:s]:
+            row.finish("Rays traced")
+        self.sources[s].run()
+
+    def update(self, stage: str, done: Optional[int], of: Optional[int]) -> None:
+        from config.constants import GRID_HEATMAP_IMAGE_STAGES
+        from config.constants import GRID_HEATMAP_LANE_IMAGES
+
+        self.overall.update(stage, done, of)
+        self.fraction = 0.8 * self.overall.fraction
+        if stage in GRID_HEATMAP_IMAGE_STAGES:
+            for row in self.sources:
+                row.finish("Rays traced")
+            # the reflections found so far (no total)
+            self.images.run(text=f"{done:,} reflections found" if done is not None else "Searching")
+            n_sources_done = self.n_sources
+        elif stage == "directional histograms" and done is not None:
+            self._reach(int(done))
+            n_sources_done = int(done)
+        elif stage == "ray tracing" and done is not None and of:
+            # counted over every source, one after another: s * rays + done of sources * rays
+            per = of // self.n_sources if of % self.n_sources == 0 else 0
+            if per:
+                s = min(int(done) // per, self.n_sources - 1)
+                self._reach(s)
+                inner = int(done) - s * per
+                self.sources[s].run(inner / per, f"Ray tracing · {inner:,}/{per:,} rays")
+                if inner >= per:
+                    self.sources[s].finish("Rays traced")
+                n_sources_done = s + (1 if inner >= per else 0)
+            else:
+                n_sources_done = sum(row.state == LANE_DONE for row in self.sources)
+        else:
+            if stage == "energy map: rays":
+                self._reach(0)
+            n_sources_done = sum(row.state == LANE_DONE for row in self.sources)
+        if stage in GRID_HEATMAP_IMAGE_STAGES:
+            found = f" · {done:,} reflections" if done is not None else ""
+            self.text = f"{self.prefix}{GRID_HEATMAP_LANE_IMAGES}{found}"
+        else:
+            current = min(n_sources_done + 1, self.n_sources)
+            self.text = f"{self.prefix}Ray tracing · source {current}/{self.n_sources} · {self._processes}"
+
+    def mapped(self) -> None:
+        """The EnergyMap has returned: the responses are kept and the heatmaps come next."""
+        for row in self.sources:
+            row.finish("Rays traced")
+        self.images.finish()
+        self.heatmaps.run(0.0, "Writing")
+        self.fraction = max(self.fraction, 0.8)
+
+    def written(self, done: int, total: int) -> None:
+        self.mapped()
+        self.heatmaps.run(done / max(total, 1), f"{done}/{total} written")
+        if done >= total:
+            self.heatmaps.finish()
+        self.fraction = max(self.fraction, 0.8 + 0.2 * done / max(total, 1))
+        self.text = f"{self.prefix}heatmap {done}/{total} written"
+
+    @property
+    def partial(self) -> dict:
+        lanes = self.before + [row.as_dict() for row in (*self.sources, self.images, self.heatmaps)]
+        return {PROGRESS_LANES_PARTIAL_KEY: {"lanes": lanes}}
+
+
 def summary(lanes: list[Lane], pairs_total: int) -> tuple[float, str, dict]:
     """The run's fraction, its collapsed line (``"Rendering responses · 3/18 pairs"``) and its ``partial``, whose rows
     hold each part's own step and counts."""

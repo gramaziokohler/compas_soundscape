@@ -34,7 +34,6 @@ from config.constants import (
     GRID_HEATMAP_G_REFERENCE_DB,
     GRID_HEATMAP_PARAMETERS,
     GRID_HEATMAP_PROGRESS_PREFIX,
-    GRID_HEATMAP_PROGRESS_SPANS,
     GRID_HEATMAP_RECEIVER_KIND,
     GRID_HEATMAP_SINGLE_BANDS,
     HEATMAP_DECIMALS,
@@ -184,9 +183,12 @@ def _grid_points(pairs: list[dict], indices: list[int]) -> tuple[dict, dict]:
 
 
 def run_grid_heatmap(mesh, offset: np.ndarray, pairs: list[dict], indices: list[int], settings, simulation_id: str,
-                     run_meta: dict, progress: Callable[[float, str], None]) -> tuple[list[dict], list[str]]:
+                     run_meta: dict, progress: Callable[[float, str, Optional[dict]], None],
+                     before_lanes: Optional[list[dict]] = None) -> tuple[list[dict], list[str]]:
     """Map every grid point of the run (pairs ``indices``) and write each grid's store and heatmap;
-    ``(results JSON entries, notes)``."""
+    ``(results JSON entries, notes)``. ``progress(fraction, text, partial)``: ``partial`` holds the phase's rows
+    (``ca_progress.GridProgress``: one per source, the image sources, the heatmaps), after ``before_lanes`` (the
+    run's ordinary pairs, already rendered)."""
     import compas_acoustics as ca
     from compas.geometry import Vector
 
@@ -203,7 +205,7 @@ def run_grid_heatmap(mesh, offset: np.ndarray, pairs: list[dict], indices: list[
         paths_order_of,
     )
     from utils.acoustic_paths import filter_paths_receivers
-    from services.ca_progress import Lane
+    from services.ca_progress import GridProgress
     from services.heatmap_service import heatmap_geometry, unique_source_pairs
 
     error = grid_settings_error(settings)
@@ -221,13 +223,15 @@ def run_grid_heatmap(mesh, offset: np.ndarray, pairs: list[dict], indices: list[
     model_points = np.asarray([grids[g][i] for g, i in order], dtype=np.float64).reshape(-1, 3)
     rotation = ca.Receiver("r", 0.0, 0.0, 0.0, direction=Vector(*LISTENER_FORWARD), up=Vector(*LISTENER_UP)).rotation
 
-    progress(0.0, f"{GRID_HEATMAP_PROGRESS_PREFIX}mapping {len(model_points)} points…")
-    # compas_acoustics' own stage reports (rays traced, reflections found), as the pairs' progress shows them
-    lane = Lane("", len(model_points), GRID_HEATMAP_PROGRESS_SPANS, int(settings.n_rays))
+    parallel = _parallel_options(ca.EnergyMap.from_scene, settings)
+    # compas_acoustics' own stage reports (rays traced, reflections found): one row per source under the card's ▾
+    rows = GridProgress(len(source_ids), len(model_points), int(settings.n_rays), parallel.get("n_jobs", 1),
+                        GRID_HEATMAP_PROGRESS_PREFIX, before_lanes)
+    progress(0.0, f"{GRID_HEATMAP_PROGRESS_PREFIX}mapping {len(model_points)} points…", rows.partial)
 
     def report(stage, done, of):
-        lane.update(stage, done, of)
-        progress(0.8 * lane.fraction, f"{GRID_HEATMAP_PROGRESS_PREFIX}{lane.text}")
+        rows.update(stage, done, of)
+        progress(rows.fraction, rows.text, rows.partial)
 
     geometry = heatmap_geometry(mesh, offset)
     paths_order = paths_order_of(settings)
@@ -250,7 +254,7 @@ def run_grid_heatmap(mesh, offset: np.ndarray, pairs: list[dict], indices: list[
             receiver_radius=PYROOMACOUSTICS_RAY_TRACING_RECEIVER_RADIUS,
             responses_sh_order=int(settings.ambisonic_order),
             receiver_rotation=rotation,
-            **_parallel_options(ca.EnergyMap.from_scene, settings),
+            **parallel,
         )
     for w in caught:
         if issubclass(w.category, UserWarning) and str(w.message) not in notes:
@@ -266,7 +270,8 @@ def run_grid_heatmap(mesh, offset: np.ndarray, pairs: list[dict], indices: list[
         except Exception as exc:  # display only: the map is computed
             notes.append(f"The grid points' sound paths could not be stored: {exc}")
 
-    progress(0.8, f"{GRID_HEATMAP_PROGRESS_PREFIX}writing the heatmaps…")
+    rows.mapped()
+    progress(0.8, f"{GRID_HEATMAP_PROGRESS_PREFIX}writing the heatmaps…", rows.partial)
     from services.pyroomacoustics_directivity import directivity_result_entry
 
     directivities = {str(p["source_id"]): directivity_result_entry(p["source_directivity_spec"])
@@ -304,5 +309,6 @@ def run_grid_heatmap(mesh, offset: np.ndarray, pairs: list[dict], indices: list[
             "source_ids": source_ids,
             "ambisonic_order": int(settings.ambisonic_order),
         })
-        progress(0.8 + 0.2 * (g + 1) / len(grids), f"{GRID_HEATMAP_PROGRESS_PREFIX}heatmap {g + 1}/{len(grids)} written")
+        rows.written(g + 1, len(grids))
+        progress(rows.fraction, rows.text, rows.partial)
     return entries, notes
