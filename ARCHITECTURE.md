@@ -1483,7 +1483,12 @@ helpers in `lib/acoustics/grid-heatmap.ts`. Level and G follow the sound cards l
 The card's "Stored path order" (`paths_max_order`) sets the stored paths' order for every pair. The grid
 heatmap is drawn under the owner `grid-run:<card id>` (`GRID_HEATMAP.MAP_OWNER_PREFIX`): every result card's
 listener gradient clears the owner-less map whenever the grid listeners change. The grid phase's progress is
-compas_acoustics' own stage reports (`GRID_HEATMAP_PROGRESS_SPANS`, "Grid listeners · Ray tracing · …").
+compas_acoustics' own stage reports (`GRID_HEATMAP_PROGRESS_SPANS`) through `ca_progress.GridProgress`: the
+collapsed line "Grid listeners · Ray tracing · source 3/9 · 8 processes", and under the card's ▾ one row per
+source ("S3 → 35 points · Ray tracing · 9,000/15,000 rays"; the EnergyMap traces the sources one after
+another, each source's rays split over the run's `n_jobs` processes), then "Image sources" (one process,
+reflections found) and "Heatmaps" (n/m written), after a done "Listeners" row when the run also rendered
+ordinary pairs.
 
 ### Heatmap (EnergyMap) job
 

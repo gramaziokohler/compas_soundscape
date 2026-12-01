@@ -623,11 +623,20 @@ def _run_compas_acoustics(
     def _progress(fraction: float, text: str, partial: Optional[dict] = None) -> None:
         _write_progress(progress_file, min(int(20 + 65.0 * split * fraction), 85), text, partial)
 
-    def _grid_progress(fraction: float, text: str) -> None:
-        _write_progress(progress_file, min(int(20 + 65.0 * (split + (1.0 - split) * fraction)), 85), text)
+    def _grid_progress(fraction: float, text: str, partial: Optional[dict] = None) -> None:
+        _write_progress(progress_file, min(int(20 + 65.0 * (split + (1.0 - split) * fraction)), 85), text, partial)
+
+    import time
+
+    from config.constants import GRID_HEATMAP_LANE_LISTENERS
+    from services.progress_lanes import row
 
     normal_pairs = [pairs_data[i] for i in normal]
+    started = time.monotonic()
     run = simulate_pairs(mesh, offset, normal_pairs, settings, _progress) if normal_pairs else None
+    # the grid phase's rows follow one finished row for the run's ordinary listeners
+    before = [row(GRID_HEATMAP_LANE_LISTENERS, "done", f"Done · {len(normal_pairs)} pairs", 1.0,
+                  time.monotonic() - started)] if normal_pairs else []
     grid_entries: list[dict] = []
     grid_notes: list[str] = []
     if grid:
@@ -639,6 +648,7 @@ def _run_compas_acoustics(
                 "entry_meta": entry_meta, "ray_tracing_entry_meta": ray_tracing_entry_meta,
             },
             _grid_progress,
+            before,
         )
     run_notes = (run.notes if run else []) + [n for n in grid_notes if not run or n not in run.notes]
     for note in run_notes:

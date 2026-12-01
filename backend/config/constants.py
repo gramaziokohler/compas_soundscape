@@ -783,6 +783,13 @@ GRID_HEATMAP_PROGRESS_SPANS = {
     "image sources": (0.87, 0.95),
 }
 GRID_HEATMAP_PROGRESS_PREFIX = "Grid listeners · "
+# The grid phase's rows under the card's ▾ (services/ca_progress.GridProgress): compas_acoustics traces the
+# sources one after another, each source's rays split over the run's processes, then searches the image
+# sources at every point in one process; the job then writes one heatmap per grid.
+GRID_HEATMAP_LANE_LISTENERS = "Listeners"  # the run's ordinary pairs, rendered before the grid phase
+GRID_HEATMAP_LANE_IMAGES = "Image sources"
+GRID_HEATMAP_LANE_HEATMAPS = "Heatmaps"
+GRID_HEATMAP_IMAGE_STAGES = ("energy map: image sources", "image sources")
 GRID_HEATMAP_LOCK_TIMEOUT_S = 30.0  # waiting for the results JSON while another point's IRs append
 # CPU job variants run in resident, pre-warmed processes (workers/_warm_pool.py) instead of a fresh child
 # each: a grid point's IRs take ~0.7 s of work against seconds of imports and first-use setup.
