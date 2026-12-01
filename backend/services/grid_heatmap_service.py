@@ -291,20 +291,20 @@ def run_grid_heatmap(mesh, offset: np.ndarray, pairs: list[dict], indices: list[
     }
     entries = []
     for g, grid_id in enumerate(grids):
-        rows = [k for k, (gid, _) in enumerate(order) if gid == grid_id]
-        point_index = [order[k][1] for k in rows]
+        point_rows = [k for k, (gid, _) in enumerate(order) if gid == grid_id]
+        point_index = [order[k][1] for k in point_rows]
         document, lengths = heatmap_document(
-            grid_id, responses, rows, point_index, source_ids, model_points[rows], responses.sources + offset,
+            grid_id, responses, point_rows, point_index, source_ids, model_points[point_rows], responses.sources + offset,
         )
         write_heatmap(heatmap_path(simulation_id, grid_id), document)
         if paths_doc is not None:
             ids = set(receiver_ids[grid_id].values())
             write_heatmap(paths_path(simulation_id, grid_id), filter_paths_receivers(paths_doc, lambda rid, ids=ids: rid in ids))
-        save_store(store_path(simulation_id, grid_id), responses, rows, point_index, source_ids, offset,
+        save_store(store_path(simulation_id, grid_id), responses, point_rows, point_index, source_ids, offset,
                    {**meta_common, "render_s": lengths, "receiver_ids": [receiver_ids[grid_id][i] for i in point_index]})
         entries.append({
             "grid_id": grid_id,
-            "n_points": len(rows),
+            "n_points": len(point_rows),
             "n_inside": int(sum(document["inside"])),
             "source_ids": source_ids,
             "ambisonic_order": int(settings.ambisonic_order),
