@@ -190,3 +190,6 @@ demo/video/assets/capture*.mp4
 demo/video/assets/events*.json
 demo/video/renders/
 demo/video/.hyperframes/
+
+#benchmark results
+docs/
