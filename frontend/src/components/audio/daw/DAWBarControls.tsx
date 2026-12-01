@@ -10,11 +10,18 @@ import type { SnapMode } from './daw-snap';
 import type { ExportFormat } from '@/lib/audio/SoundscapeExporter';
 
 const EXPORT_FORMATS = [
-  { fmt: 'mono', label: 'Mono', desc: 'W channel from ambisonic mix at camera position (24-bit)', minOrder: 0 },
-  { fmt: 'binaural', label: 'Binaural', desc: 'HRTF spatialized binaural decoding at camera position (2ch, 24-bit)', minOrder: 1 },
-  { fmt: 'foa', label: '1st Order Ambisonics', desc: 'Raw B-format ACN FOA at camera position (4ch, 24-bit)', minOrder: 1 },
-  { fmt: 'toa', label: '3rd Order Ambisonics', desc: 'Raw B-format ACN TOA at camera position (16ch, 24-bit)', minOrder: 3 },
-] as const satisfies ReadonlyArray<{ fmt: ExportFormat; label: string; desc: string; minOrder: number }>;
+  { fmt: 'mono', label: 'Mono', desc: 'W channel from ambisonic mix at camera position (24-bit)', minOrder: 0, divided: false },
+  { fmt: 'binaural', label: 'Binaural', desc: 'HRTF spatialized binaural decoding at camera position (2ch, 24-bit)', minOrder: 1, divided: false },
+  { fmt: 'foa', label: '1st Order Ambisonics', desc: 'Raw B-format ACN FOA at camera position (4ch, 24-bit)', minOrder: 1, divided: false },
+  { fmt: 'toa', label: '3rd Order Ambisonics', desc: 'Raw B-format ACN TOA at camera position (16ch, 24-bit)', minOrder: 3, divided: false },
+  {
+    fmt: 'stems',
+    label: 'Dry tracks',
+    desc: 'Zip of 24-bit mono files, one per track, full timeline with silence. A track played from several objects becomes one file per position. No room and no distance. Volume is soundset.json volume (Three.js setVolume). A global bed includes the position used when Global is off.',
+    minOrder: 0,
+    divided: true,
+  },
+] as const satisfies ReadonlyArray<{ fmt: ExportFormat; label: string; desc: string; minOrder: number; divided?: boolean }>;
 
 interface DAWBarControlsProps {
   pxPerSecond: number;
@@ -111,7 +118,7 @@ export function DAWBarControls({
             onClick={() => setMenuOpen((o) => !o)}
             active={menuOpen}
             disabled={isDownloading}
-            title={isDownloading ? 'Exporting mix…' : 'Download timeline mix'}
+            title={isDownloading ? 'Exporting…' : 'Download timeline mix'}
             icon={
               <Icon>
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -132,7 +139,7 @@ export function DAWBarControls({
             visibility: menuLeft === null ? 'hidden' : 'visible', padding: '4px 0', width: 'fit-content',
           }}
         >
-          {EXPORT_FORMATS.map(({ fmt, label, desc, minOrder }) => {
+          {EXPORT_FORMATS.map(({ fmt, label, desc, minOrder, divided }) => {
             const disabled = minOrder > maxOrder;
             return (
               <button
@@ -142,7 +149,7 @@ export function DAWBarControls({
                 disabled={disabled}
                 onClick={() => handleDownload(fmt)}
                 title={desc}
-                className="block w-full text-left px-3 py-1.5 text-[11px] whitespace-nowrap enabled:hover:bg-[var(--color-border)] disabled:cursor-not-allowed disabled:text-[var(--color-text-3)]"
+                className={`block w-full text-left px-3 py-1.5 text-[11px] whitespace-nowrap enabled:hover:bg-[var(--color-border)] disabled:cursor-not-allowed disabled:text-[var(--color-text-3)]${divided ? ' border-t border-[var(--color-border)] mt-1' : ''}`}
               >
                 {label}
               </button>

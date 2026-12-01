@@ -301,6 +301,7 @@ export function useSpeckleTimeline({
           ? undefined
           : listenerOrientation,
         soundGains,
+        masterVolume: useAudioControlsStore.getState().masterVolume,
         mutedSounds,
         soloedSounds,
         soundTrims,
@@ -312,6 +313,8 @@ export function useSpeckleTimeline({
         soundVariationModes: useAudioControlsStore.getState().soundVariationModes,
         simulationName: activeSimulation?.display_name ?? null,
         variantEvents: soundscapeData ?? [],
+        // Current object positions, so a clip linked to an entity exports where it plays.
+        entitiesByCard: useSoundscapeStore.getState().soundConfigs.map((config) => config.entities),
         // Same per-track global flags as live playback (set by useSpeckleAudioSync)
         globalSoundIds: new Set(
           timelineSounds.filter((ts) => audioOrchestrator.isSourceGlobal(ts.id)).map((ts) => ts.id),

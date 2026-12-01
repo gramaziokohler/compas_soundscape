@@ -9,6 +9,7 @@
  * - binaural: 2-channel HRTF binaural with linked-stereo limiter
  * - foa:      4-channel 1st order raw ambisonics (no limiter)
  * - toa:      16-channel 3rd order raw ambisonics (no limiter)
+ * - stems:    one dry 24-bit mono WAV per track (zip), full timeline, no distance
  *
  * Supported audio modes:
  * - Anechoic:     AmbisonicMonoEncoder → ambisonic mix → format decoder
@@ -35,6 +36,8 @@ import { resolveIterationTrim } from './utils/iteration-trim';
 import { clipVariation, variationKey } from './utils/clip-variation';
 import { computeMuteSolo } from './utils/mute-solo';
 import { applyOmniToEncoder, toOmniFilter } from './utils/global-source';
+import { groupDryStems, resolveClipEntityPosition, type StemEntityRef } from './utils/stem-groups';
+import { zipFiles } from './utils/zip-files';
 import { AUDIO_CONTROL, GLOBAL_SOURCE } from '@/utils/constants';
 import { dbfsToLinear } from '@/utils/utils';
 import { assignSourceRooms, isolateResonanceDirectPath } from './utils/resonance-rooms';
@@ -44,7 +47,10 @@ import type { ResonanceExportRoom } from '@/types/audio';
 // Public Types
 // ============================================================================
 
-export type ExportFormat = 'mono' | 'binaural' | 'foa' | 'toa';
+export type MixExportFormat = 'mono' | 'binaural' | 'foa' | 'toa';
+
+/** `stems` is the dry per-track zip, not a render of the spatial mix. */
+export type ExportFormat = MixExportFormat | 'stems';
 
 export interface SoundscapeExportConfig {
   mode: AudioMode;
@@ -83,8 +89,11 @@ export interface SoundscapeExportConfig {
   /** Active simulation card display name (included in exported filename when set) */
   simulationName?: string | null;
 
-  /** Linear gain per sound (0–10). Defaults to 1.0 if not present. */
+  /** Linear gain per sound (0–10). Defaults to 1.0 if not present. The dry-stem manifest publishes this as `volume`. */
   soundGains: Map<string, number>;
+
+  /** Scene master slider, linear 0–1. The dry-stem manifest publishes it as `master_volume`. */
+  masterVolume?: number;
 
   /** Muted sound IDs */
   mutedSounds: Set<string>;
@@ -112,6 +121,12 @@ export interface SoundscapeExportConfig {
 
   /** Generated sound events — used to resolve variant ids by prompt_index. */
   variantEvents?: ReadonlyArray<{ id: string; prompt_index?: number | null; copy_index?: number | null }>;
+
+  /**
+   * Live entities per sound-card index. Dry stems place a linked clip at that
+   * entity's current position, the same resolution playback uses.
+   */
+  entitiesByCard?: readonly (readonly StemEntityRef[] | undefined)[];
 
   /** Track ids rendered as global (non-spatial) beds, as in live playback. */
   globalSoundIds?: ReadonlySet<string>;
@@ -141,7 +156,7 @@ interface FormatDescriptor {
   rawAmbisonic: boolean;
 }
 
-function getFormatDescriptor(format: ExportFormat): FormatDescriptor {
+function getFormatDescriptor(format: MixExportFormat): FormatDescriptor {
   switch (format) {
     case 'mono':     return { channels: 1, order: 1, label: 'mono',     usePostLimiter: true,  rawAmbisonic: false };
     case 'binaural': return { channels: 2, order: 3, label: 'binaural', usePostLimiter: true,  rawAmbisonic: false };
@@ -178,17 +193,10 @@ function getResonanceAudioConstructor(lib: any): any {
 }
 
 // ============================================================================
-// Main Export Entry Point
+// Audible tracks (mute / solo), shared by the mix and the dry stems
 // ============================================================================
 
-export async function exportSoundscapeToWav(
-  sounds: TimelineSound[],
-  durationMs: number,
-  config: SoundscapeExportConfig,
-  onProgress?: ExportProgressCallback
-): Promise<void> {
-  onProgress?.(0.02);
-
+function audibleSounds(sounds: TimelineSound[], config: SoundscapeExportConfig): TimelineSound[] {
   // Same track-level, scene-scoped resolution as live playback: the timeline
   // tracks ARE the active scene, resolved by prompt via the variant events.
   const promptOf = new Map((config.variantEvents ?? []).map((e) => [e.id, e.prompt_index]));
@@ -200,7 +208,187 @@ export async function exportSoundscapeToWav(
     config.mutedSounds,
     config.soloedSounds ?? new Set(),
   );
-  const activeSounds = sounds.filter((s) => !silencedIds.has(s.id));
+  return sounds.filter((s) => !silencedIds.has(s.id));
+}
+
+function trackPosition(config: SoundscapeExportConfig, soundId: string): [number, number, number] | null {
+  const position = config.sourceRegistry.get(soundId)?.position;
+  if (!position) return null;
+  const tuple: [number, number, number] = [position.x, position.y, position.z];
+  return tuple.every(Number.isFinite) ? tuple : null;
+}
+
+function safeStemName(name: string): string {
+  const cleaned = name
+    .normalize('NFKD')
+    .replace(/[^\w.-]+/g, '_')
+    .replace(/_+/g, '_')
+    .replace(/^_|_$/g, '');
+  return (cleaned || 'track').slice(0, 48);
+}
+
+interface WrittenStem {
+  soundId: string;
+  displayName: string;
+  file: string;
+  position: [number, number, number] | null;
+  global: boolean;
+}
+
+/**
+ * One 24-bit mono WAV per track, each exactly the timeline long. Silence before
+ * a clip is its start time. No distance, no room, no ambisonic encoding.
+ * Trims, fades and per-clip pitch and level are in the file. The track slider
+ * is not: `volume` in the manifest is the linear gain for Three.js
+ * `Audio.setVolume`. Clips that play from different objects become separate
+ * files, including a global bed — its position is where it sits when Global
+ * is turned off.
+ */
+async function exportDryStems(
+  sounds: TimelineSound[],
+  durationMs: number,
+  config: SoundscapeExportConfig,
+  onProgress?: ExportProgressCallback,
+): Promise<void> {
+  onProgress?.(0.02);
+  const activeSounds = audibleSounds(sounds, config);
+  if (activeSounds.length === 0) throw new Error('No active sounds to export');
+  if (!(durationMs > 0) || !(config.sampleRate > 0)) throw new Error('Timeline duration is empty');
+
+  const totalSamples = Math.ceil((durationMs / 1000) * config.sampleRate);
+  const timelineSec = totalSamples / config.sampleRate;
+  const written: WrittenStem[] = [];
+  const stemFiles: { name: string; data: Uint8Array }[] = [];
+  let fileOrder = 0;
+
+  for (const sound of activeSounds) {
+    const clipCount = sound.scheduledIterations.length;
+    if (clipCount === 0) continue;
+
+    const global = isGlobalSound(sound, config);
+    const card = sound.cardIndex ?? sound.promptIndex;
+    const entities = card !== undefined ? config.entitiesByCard?.[card] : undefined;
+    // Group by where the clip plays with Global off. A global bed keeps that
+    // position in the manifest; the flag only tells the player to skip distance.
+    const stems = groupDryStems(
+      clipCount,
+      (index) => {
+        const original = sound.scheduledIterationOriginalIndices?.[index] ?? index;
+        return resolveClipEntityPosition(config.iterationLinks?.[`${sound.id}-${original}`], entities);
+      },
+      trackPosition(config, sound.id),
+      false,
+    );
+    const iterations = resolveIterationBuffers(sound, config.sourceRegistry, config);
+    const fade = resolveClipFade(sound.soundGroup, !!config.soundLoopable?.[sound.id]);
+
+    for (const stem of stems) {
+      const playable = stem.clipIndices.filter((index) => {
+        const startSec = sound.scheduledIterations[index] / 1000;
+        return !!iterations[index]?.buffer && startSec >= 0 && startSec < timelineSec;
+      });
+      if (playable.length === 0) {
+        console.warn(`[SoundscapeExporter] Dry stem "${sound.displayName}" has no audio — skipping`);
+        continue;
+      }
+
+      const offline = new OfflineAudioContext(1, totalSamples, config.sampleRate);
+      const gainNode = offline.createGain();
+      // Unity. The track slider is `volume` in the manifest, not baked in.
+      gainNode.gain.value = 1;
+      gainNode.channelCount = 1;
+      gainNode.channelCountMode = 'explicit';
+      gainNode.channelInterpretation = 'speakers';
+      gainNode.connect(offline.destination);
+      scheduleIterations(
+        offline,
+        playable.map((index) => iterations[index]),
+        playable.map((index) => sound.scheduledIterations[index]),
+        gainNode,
+        timelineSec,
+        fade,
+      );
+      const rendered = await offline.startRendering();
+      const wav = new Uint8Array(await audioBufferToWavBlob24(rendered).arrayBuffer());
+
+      fileOrder += 1;
+      const place = stem.position
+        ? `__${stem.position.map((v) => v.toFixed(3)).join('_')}`
+        : '';
+      const file = `tracks/${String(fileOrder).padStart(2, '0')}-${safeStemName(sound.displayName)}${place}.wav`;
+      written.push({
+        soundId: sound.id,
+        displayName: sound.displayName,
+        file,
+        position: stem.position,
+        global,
+      });
+      stemFiles.push({ name: file, data: wav });
+      onProgress?.(Math.min(0.9, fileOrder / Math.max(activeSounds.length, 1)));
+    }
+  }
+
+  if (stemFiles.length === 0) throw new Error('No active sounds to export');
+
+  const bySound = new Map<string, number>();
+  const sources = written.map((stem) => {
+    const seen = (bySound.get(stem.soundId) ?? 0) + 1;
+    bySound.set(stem.soundId, seen);
+    const siblings = written.filter((other) => other.soundId === stem.soundId).length;
+    return {
+      id: siblings === 1 ? stem.soundId : `${stem.soundId}__${seen}`,
+      file: stem.file,
+      name: stem.displayName,
+      ...(stem.position ? { position: stem.position.map((v) => Math.round(v * 1000) / 1000) } : {}),
+      volume: Math.round((config.soundGains.get(stem.soundId) ?? 1) * 1e6) / 1e6,
+      loop: true,
+      ...(stem.global ? { global: true } : {}),
+    };
+  });
+
+  const manifest = {
+    version: 1,
+    units: 'meters',
+    coordinate_system: 'right-handed, Z-up. +Z is up. Yaw 0 looks along (0, -1, 0).',
+    sample_rate: config.sampleRate,
+    bit_depth: 24,
+    channels: 1,
+    duration_s: durationMs / 1000,
+    duration_samples: totalSamples,
+    master_volume: Math.round((config.masterVolume ?? 1) * 1e6) / 1e6,
+    distance: { model: 'inverse', ref_distance: 1, rolloff_factor: 1 },
+    notes: 'Dry mono stems of one timeline. Sample 0 is the start and every file has duration_samples samples. Silence is the schedule. Trims, fades and per-clip pitch and level are in the file. volume is the track slider as a linear gain for Three.js Audio.setVolume (1 = slider at the calibration anchor, 2 = +6 dB). master_volume is the scene slider, a GainNode after the listener. Distance is not in the file. For global false, use PositionalAudio with the distance block (gain = ref_distance / max(ref_distance, distance)). For global true, play at volume with no distance; position is where it sits when Global is turned off, and then the same distance block applies.',
+    sources,
+  };
+
+  const zipped = await zipFiles([
+    ...stemFiles,
+    { name: 'soundset.json', data: new TextEncoder().encode(JSON.stringify(manifest, null, 2)) },
+  ]);
+  downloadBlob(
+    new Blob([zipped as BlobPart], { type: 'application/zip' }),
+    `soundscape_dry_tracks_${Math.round(durationMs / 1000)}s.zip`,
+  );
+  onProgress?.(1);
+}
+
+// ============================================================================
+// Main Export Entry Point
+// ============================================================================
+
+export async function exportSoundscapeToWav(
+  sounds: TimelineSound[],
+  durationMs: number,
+  config: SoundscapeExportConfig,
+  onProgress?: ExportProgressCallback
+): Promise<void> {
+  if (config.exportFormat === 'stems') {
+    await exportDryStems(sounds, durationMs, config, onProgress);
+    return;
+  }
+
+  onProgress?.(0.02);
+  const activeSounds = audibleSounds(sounds, config);
 
   if (activeSounds.length === 0) {
     throw new Error('No active sounds to export');
