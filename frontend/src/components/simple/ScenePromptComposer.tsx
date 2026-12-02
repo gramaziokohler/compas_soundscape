@@ -24,6 +24,8 @@ import {
   FOLEY_SOUND_DETAIL_OPTIONS,
   IMAGE_PREVIEW,
   LLM_MODEL_NAMES,
+  likelinessToSurprise,
+  SCENARIO_SURPRISE,
   SCENARIO_TIMELINE,
   SCENE_LIVELINESS_HINT,
   SCENE_LIVELINESS_OPTIONS,
@@ -52,7 +54,7 @@ export interface ScenePromptComposerProps {
  * Minimal AI-prompt box for a new sound scene: free-text description, the three
  * everyday options as chips (speech, speech language, duration — click cycles,
  * double-click types an exact value), and a "+" that opens a multi-level menu for
- * the rest (text-to-audio model, LLM, scenario plausibility, foley sound detail,
+ * the rest (text-to-audio model, LLM, scenario "Surprise me", foley sound detail,
  * reference image). The number of people is not asked: the scenarist infers it
  * from the prompt ("2 people and 3 children", "no voices"…). A reference image can
  * also be dropped or pasted on the composer; it grounds the scenario, and a fresh
@@ -215,16 +217,17 @@ export function ScenePromptComposer({ onSubmit, onClose }: ScenePromptComposerPr
       kind: 'submenu',
       key: 'scenario',
       label: 'Scenario',
-      hint: `Plausibility ${options.likeliness}/${SIMPLE_MODE.SCENARIO_LIKELINESS_MAX}`,
+      hint: `${SCENARIO_SURPRISE.LABEL} ${likelinessToSurprise(options.likeliness)}/${SIMPLE_MODE.SCENARIO_LIKELINESS_MAX}`,
+      title: SCENARIO_SURPRISE.HINT,
       items: [
         {
           kind: 'stepper',
           key: 'likeliness',
-          label: 'Plausibility',
-          value: options.likeliness,
+          label: SCENARIO_SURPRISE.LABEL,
+          value: likelinessToSurprise(options.likeliness),
           min: SIMPLE_MODE.SCENARIO_LIKELINESS_MIN,
           max: SIMPLE_MODE.SCENARIO_LIKELINESS_MAX,
-          onChange: (v) => patch({ likeliness: v }),
+          onChange: (v) => patch({ likeliness: likelinessToSurprise(v) }),
         },
       ],
     },

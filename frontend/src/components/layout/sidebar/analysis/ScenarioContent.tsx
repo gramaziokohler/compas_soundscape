@@ -9,7 +9,7 @@ import { ToggleField } from '@/components/ui/ToggleField';
 import { useAnalysisStore, useCardFlowStore, useScenarioPreviewStore, useSpeckleStore } from '@/store';
 import { pauseStore, commitStore } from '@/store';
 import { ScenarioResultContent } from './ScenarioResultContent';
-import { AUDIO_PLAYBACK, SCENARIO_PEOPLE, SCENARIO_TIMELINE, SCENE_EDIT } from '@/utils/constants';
+import { AUDIO_PLAYBACK, likelinessToSurprise, SCENARIO_PEOPLE, SCENARIO_SURPRISE, SCENARIO_TIMELINE, SCENE_EDIT, SIMPLE_MODE } from '@/utils/constants';
 import { SceneEditChat } from '@/components/sceneEdit/SceneEditChat';
 import { useCanEdit } from '@/hooks/useCanEdit';
 import {
@@ -332,14 +332,15 @@ export function ScenarioContent({
         </div>
         <div className="flex-1">
           <RangeSlider
-            label="Plausibility"
+            label={SCENARIO_SURPRISE.LABEL}
+            hoverText={SCENARIO_SURPRISE.HINT}
             modified={isModified('likeliness')}
-            min={1}
-            max={10}
+            min={SIMPLE_MODE.SCENARIO_LIKELINESS_MIN}
+            max={SIMPLE_MODE.SCENARIO_LIKELINESS_MAX}
             step={1}
-            value={config.likeliness}
-            defaultValue={9}
-            onChange={(v) => onUpdateConfig(index, { likeliness: v })}
+            value={likelinessToSurprise(config.likeliness)}
+            defaultValue={likelinessToSurprise(SIMPLE_MODE.SCENARIO_LIKELINESS)}
+            onChange={(v) => onUpdateConfig(index, { likeliness: likelinessToSurprise(v) })}
             disabled={isAnalyzing}
           />
         </div>

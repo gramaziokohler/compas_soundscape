@@ -29,7 +29,7 @@ export interface SceneWorkflowOptions {
   audioModel: string;
   /** LLM for the model analysis + scenario / foley / speech agents (LLM_MODEL_* constant). */
   llmModel: string;
-  /** Scenario agent: plausibility of the scenario (1 = unusual … 10 = typical). */
+  /** Scenario agent: likeliness of the scenario (1 = unusual … 10 = typical); shown in the UI inverted as "Surprise me". */
   likeliness: number;
   /** Foley agent: how finely the scenario's actions are split into sound events. */
   soundDetail: FoleySoundDetail;

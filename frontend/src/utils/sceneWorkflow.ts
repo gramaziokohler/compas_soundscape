@@ -8,7 +8,7 @@ import type { ScenarioConfig } from '@/types/analysis';
 import type { SceneRun, SceneWorkflowStep } from '@/types/sceneWorkflow';
 import type { SettingsRow } from '@/components/ui/SettingsSummary';
 import { CARD_TYPE_LABELS } from '@/types/card';
-import { AUDIO_MODEL_NAMES, DEFAULT_LLM_MODEL, LLM_MODEL_NAMES, SIMPLE_MODE } from '@/utils/constants';
+import { AUDIO_MODEL_NAMES, DEFAULT_LLM_MODEL, likelinessToSurprise, LLM_MODEL_NAMES, SCENARIO_SURPRISE, SIMPLE_MODE } from '@/utils/constants';
 import { formatScenarioPeople, isScenarioSpeechSkipped } from '@/utils/scenarioSpeech';
 
 export const MS_PER_SECOND = 1000;
@@ -133,7 +133,7 @@ export function getSceneSettingsRows(
     if (language) rows.push({ label: 'Speech language', value: language });
   }
   rows.push({ label: 'People', value: formatScenarioPeople(sc) });
-  rows.push({ label: 'Plausibility', value: `${sc.likeliness}/${SIMPLE_MODE.SCENARIO_LIKELINESS_MAX}` });
+  rows.push({ label: SCENARIO_SURPRISE.LABEL, value: `${likelinessToSurprise(sc.likeliness)}/${SIMPLE_MODE.SCENARIO_LIKELINESS_MAX}` });
   const llm = sc.llmModel ?? DEFAULT_LLM_MODEL;
   rows.push({ label: 'LLM', value: LLM_MODEL_NAMES[llm] ?? llm });
   if (run) {

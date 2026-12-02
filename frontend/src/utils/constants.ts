@@ -3350,6 +3350,20 @@ export const SIMPLE_MODE = {
   LINK_PANEL_PREFIX: 'bubble-panel-',
 } as const;
 
+/**
+ * "Surprise me" scenario control. The stored/backend value stays `likeliness`
+ * (1 = unusual … 10 = typical); the UI shows it inverted so higher = more surprising.
+ */
+export const SCENARIO_SURPRISE = {
+  LABEL: 'Surprise me',
+  HINT: 'How unexpected the scenario is. Low = everyday, mundane routines; high = unusual but physically possible events.',
+} as const;
+
+/** Converts between stored `likeliness` and the displayed "Surprise me" value (self-inverse). */
+export function likelinessToSurprise(value: number): number {
+  return SIMPLE_MODE.SCENARIO_LIKELINESS_MAX + SIMPLE_MODE.SCENARIO_LIKELINESS_MIN - value;
+}
+
 // Scene edit chat (store/sceneEditStore.ts, components/sceneEdit/). Limits mirror
 // backend/config/constants.py SCENE_EDIT_*.
 export const SCENE_EDIT = {

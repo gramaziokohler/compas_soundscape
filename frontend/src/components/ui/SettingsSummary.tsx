@@ -2,7 +2,7 @@
 
 import type { HybridSimulationConfig } from '@/types/acoustics';
 import { engineSummaryRows, outputChoice } from '@/lib/acoustics/geometric-engine';
-import { IMAGE_PREVIEW, PYROOMACOUSTICS_SIMULATION_MODE_NAMES } from '@/utils/constants';
+import { IMAGE_PREVIEW, likelinessToSurprise, PYROOMACOUSTICS_SIMULATION_MODE_NAMES, SCENARIO_SURPRISE, SIMPLE_MODE } from '@/utils/constants';
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight, RotateCcw } from 'lucide-react';
 import type { CardBaseConfig, CardType } from '@/types/card';
@@ -413,7 +413,7 @@ export function getSettingsRows(config: CardBaseConfig): SettingsRow[] {
         const c = config as ScenarioConfig;
         if (c.userContext) rows.push({ label: 'Context', value: c.userContext, expandable: true });
         rows.push({ label: 'People', value: formatScenarioPeople(c) });
-        rows.push({ label: 'Likeliness', value: String(c.likeliness) });
+        rows.push({ label: SCENARIO_SURPRISE.LABEL, value: `${likelinessToSurprise(c.likeliness)}/${SIMPLE_MODE.SCENARIO_LIKELINESS_MAX}` });
         if (c.useAnalysisResult) rows.push({ label: 'Use Analysis Result', value: 'Yes' });
         break;
       }
