@@ -1,11 +1,11 @@
 // Turns the variable-rate screencast frames into a constant-fps H.264 file with ffmpeg.
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
 import { CAPTURE } from './config.mjs';
 
-export function encodeFrames(outDir, mp4Path) {
-  const { end, frames } = JSON.parse(readFileSync(join(outDir, 'frames.json'), 'utf8'));
+export function encodeFrames(framesJson, mp4Path) {
+  const { end, frames } = JSON.parse(readFileSync(framesJson, 'utf8'));
   if (!frames.length) throw new Error('No frames captured');
   const lines = ['ffconcat version 1.0'];
   frames.forEach((f, i) => {
@@ -14,7 +14,7 @@ export function encodeFrames(outDir, mp4Path) {
     lines.push(`file '${resolve(f.file).replace(/\\/g, '/')}'`, `duration ${Math.max(next - start, 0.001).toFixed(4)}`);
   });
   lines.push(`file '${resolve(frames.at(-1).file).replace(/\\/g, '/')}'`); // concat demuxer needs the last file twice
-  const list = join(outDir, 'frames.ffconcat');
+  const list = framesJson.replace(/\.json$/, '.ffconcat');
   writeFileSync(list, lines.join('\n'));
   execFileSync('ffmpeg', [
     '-y', '-hide_banner', '-loglevel', 'error',
