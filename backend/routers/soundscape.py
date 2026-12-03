@@ -53,6 +53,8 @@ from config.constants import (
     SCENE_IMAGE_TYPES,
     SCENE_IMAGE_MAX_BYTES,
     SCENE_IMAGE_FILENAME_PREFIX,
+    SIMULATION_RESULTS_FILE_PREFIXES,
+    SIMULATION_RESULTS_FILE_SUFFIX,
 )
 
 
@@ -448,22 +450,36 @@ def _copy_ir_files(session_id: str, model_id: str, ir_urls: list[str]) -> int:
 
 
 def _copy_results_json(session_id: str, model_id: str, simulation_id: str) -> bool:
-    """Copy simulation results JSON to the model-linked soundscape folder."""
-    source = Path(TEMP_SIMULATIONS_DIR) / f"simulation_{simulation_id}_results.json"
-    if not source.exists():
-        logger.debug(f"Results JSON not found: {source}")
-        return False
+    """Copy a run's results JSON (whichever engine prefix it was written under) to the
+    model-linked soundscape folder, so it outlives the temp janitor."""
+    copied = False
+    for prefix in SIMULATION_RESULTS_FILE_PREFIXES:
+        filename = f"{prefix}{simulation_id}{SIMULATION_RESULTS_FILE_SUFFIX}"
+        source = Path(TEMP_SIMULATIONS_DIR) / filename
+        if not source.exists():
+            continue
+        dest_dir = user_model_dir(session_id, model_id)
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        try:
+            shutil.copy2(str(source), str(dest_dir / filename))
+            copied = True
+        except Exception as e:
+            logger.warning(f"Failed to copy results JSON {filename}: {e}")
+    if not copied:
+        logger.debug(f"Results JSON not found for run {simulation_id}")
+    return copied
 
-    dest_dir = user_model_dir(session_id, model_id)
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    dest = dest_dir / f"simulation_{simulation_id}_results.json"
 
-    try:
-        shutil.copy2(str(source), str(dest))
-        return True
-    except Exception as e:
-        logger.warning(f"Failed to copy results JSON: {e}")
-        return False
+def _results_files(model_dir: Path) -> list[Path]:
+    """The saved results JSON files of every engine in a model folder."""
+    if not model_dir.exists():
+        return []
+    return [
+        f
+        for prefix in SIMULATION_RESULTS_FILE_PREFIXES
+        for f in model_dir.glob(f"{prefix}*{SIMULATION_RESULTS_FILE_SUFFIX}")
+        if f.is_file()
+    ]
 
 
 def _copy_analysis_files(session_id: str, model_id: str, analysis_ids: list[str], scenario_ids: list[str]) -> int:
@@ -1101,13 +1117,9 @@ async def get_soundscape_stats(model_id: str, req: Request):
     analysis_dir = model_dir / "analysis"
     stats["analysis_files"] = _get_dir_stats(analysis_dir)["count"]
 
-    # Count simulation result files
-    simulation_count = 0
-    if model_dir.exists():
-        for f in model_dir.glob("simulation_*_results.json"):
-            if f.is_file():
-                simulation_count += 1
-    stats["simulation_result_files"] = simulation_count
+    # Count simulation result files (every engine)
+    results_files = _results_files(model_dir)
+    stats["simulation_result_files"] = len(results_files)
 
     # Compute total size
     total_bytes = (
@@ -1122,10 +1134,7 @@ async def get_soundscape_stats(model_id: str, req: Request):
                 total_bytes += f.stat().st_size
     total_bytes += saved_bytes(model_dir)
     # Add simulation result sizes
-    if model_dir.exists():
-        for f in model_dir.glob("simulation_*_results.json"):
-            if f.is_file():
-                total_bytes += f.stat().st_size
+    total_bytes += sum(f.stat().st_size for f in results_files)
     stats["total_size_bytes"] = total_bytes
     stats["total_size_formatted"] = _format_bytes(total_bytes)
 
