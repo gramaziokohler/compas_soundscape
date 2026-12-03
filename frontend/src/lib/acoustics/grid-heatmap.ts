@@ -3,8 +3,7 @@
  *
  * The run's heatmap holds, per grid point and source, the parameters with every source at 0 dB at
  * 1 m (backend services/grid_heatmap_service.py). The level and G follow the sound cards live: each
- * source is raised by its level and the sources add in energy, as the Heatmap listener does
- * (lib/acoustics/heatmap-combine.ts). The other parameters do not depend on a source's level, but
+ * source is raised by its level (lib/acoustics/source-levels.ts) and the sources add in energy. The other parameters do not depend on a source's level, but
  * do on the mix: "all sources" reads the run's own combination of every source at 0 dB.
  */
 

@@ -195,7 +195,7 @@ export function buildSimulationGeometryRequest(args: BuildArgs): BuildResult {
 /**
  * Geometry inputs of a simulation card: its material / scattering assignments, layer
  * and persisted region, with the given receivers and sounds. The card's run, preflight,
- * sound paths and heatmaps all build their request here, so they send the same inputs.
+ * and sound paths all build their request here, so they send the same inputs.
  */
 export function buildCardGeometryRequest(
   config: SimulationConfig,

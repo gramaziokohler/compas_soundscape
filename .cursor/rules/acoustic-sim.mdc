@@ -173,15 +173,6 @@ Step 5 above is the **legacy** engine. Since the compas_acoustics migration
   its preview panel (`ImpulseResponseUpload.onIRSelect` → `selectPair`) picks the pair, hover
   winning; `useSpeckleAcousticPaths` draws it with `lib/three/acoustic-paths-overlay.ts`
   (`pairPaths` in `lib/acoustics/acoustic-paths.ts`). Old runs without `paths` draw nothing.
-- **Heatmap (EnergyMap) job:** `POST /api/acoustics/heatmap-speckle` (the run's Speckle geometry fields +
-  `points`, CPU job, variant `heatmap`) → `GET /api/acoustics/heatmap/{id}`.
-  `services/heatmap_service.py` runs `EnergyMap.from_scene` once per source with `Source.spl` at
-  0 dB, so `spl_bands` (per point, 7 bands, `null` outside) is weighted by each sound card's level on
-  the frontend (energy sum) without a rerun. Uses `heatmap_geometry` (`room_geometry` with
-  `check_inside=True`) inside `scene_geometry`. Contract: ARCHITECTURE.md § Heatmap (EnergyMap) job.
-  Frontend: `heatmapListenersStore`, `HeatmapListenerContent.tsx` (surface UI = `SurfaceGridEditor`),
-  `useHeatmapRun` (active card's request), `useHeatmapLevels` / `useHeatmapGradient` + pure
-  `lib/acoustics/heatmap-combine.ts` (volume / mute / solo applied live, never a rerun).
 - **Grid listeners in a ray-tracing run:** the grid points are not pairs of the run. `split_grid_pairs`
   (pair field `receiver_kind == "grid"`) sends them to one `EnergyMap.from_scene(responses_sh_order=...)`
   (`services/grid_heatmap_service.py`), which writes a heatmap and a store per grid; a point's IRs render on
@@ -251,13 +242,11 @@ One job on the PFFDTD queue (`JOB_TYPE_PFFDTD`, payload `variant: "hybrid"`,
   `hybrid` header (crossover, Schroeder frequency, T60, volume, notes) and a per-pair `hybrid`
   block. The frontend tracks the run as a `pffdtd` in-flight job (`runHybridSimulation.ts`), so
   refresh recovery is shared; the crossover comes back as `hybridInfo` on the card.
-- Frontend: `HybridSimulationSettings.tsx`, `lib/acoustics/hybrid.ts` (defaults, plan, form
-  fields, read-outs). Type guards `isEngineSimulation` / `isGeometricSimulation` replace the
-  `type === 'pyroomacoustics' || type === 'pffdtd'` checks: use them for any new card logic.
-- **Hybrid simulation 2** (menu type `hybrid2`): a `hybrid` config with `uiVersion: 2` (saved as
-  `ui_version`), so the run, results, recovery and serializer are the hybrid's. The original hybrid
-  card is unchanged.
-  - **Setup** (`Hybrid2SimulationSettings.tsx`): mode dropdown, material chips
+- Frontend: `lib/acoustics/hybrid.ts` (defaults, plan, form fields, read-outs). Type guards
+  `isEngineSimulation` / `isGeometricSimulation` replace the `type === 'pyroomacoustics' || type === 'pffdtd'` checks: use them for any new card logic.
+- **The card's UI** (one hybrid card, "Hybrid simulation"; the original single-form card and the
+  `uiVersion` / `ui_version` flag were removed, so older saved hybrid cards open in this UI):
+  - **Setup** (`HybridSimulationSettings.tsx`): mode dropdown, material chips
     (`AcousticMaterialChips.tsx`: absorption colour + object count), the wave grid's GPU memory
     warning (`hybridWaveGpuWarning`; it disables the run), then the part checkboxes and
     `CrossoverBand.tsx` (log band 20 Hz–20 kHz, draggable crossover, dashed lines for the
@@ -266,15 +255,15 @@ One job on the PFFDTD queue (`JOB_TYPE_PFFDTD`, payload `variant: "hybrid"`,
     moves the handle to the highest frequency that fits (`floorCrossover`); anywhere else is a
     manual frequency; double-clicking the band opens a number field for it. The crossover is set
     on the band only (no mode dropdown); the line under it reads "Crossover frequency: 155 Hz
-    (solved up to 233 Hz)." The selected part's settings (`Hybrid2PartSettings.tsx`; the wave part
+    (solved up to 233 Hz)." The selected part's settings (`HybridPartSettings.tsx`; the wave part
     shows every control, the rays keep their "Additional settings") are tinted with its colour
     (`--section-accent` on the section; explicit `ToggleField color` / `CardSelect accentColor` for
     the wave part); precision is a dropdown (`PffdtdPrecisionToggle asSelect`). New cards match the
     parts' levels at the crossover (`level_match: true`). The run's notes take the colour of the
     part they are about (`notePart`). Switching parts keeps the sidebar's scroll offset.
-  - **Steps** (`Hybrid2Steps.tsx`, transient `hybrid2Steps` in AcousticsSection): Setup → Check →
+  - **Steps** (`HybridSteps.tsx`, transient `hybridSteps` in AcousticsSection): Setup → Check →
     Run → Results. Setup's button is "Check geometry" (opens Check, runs the preflight unless one
-    is current); Check (`Hybrid2CheckPanel.tsx`: verdict, figures, issues, 3D preview, details)
+    is current); Check (`HybridCheckPanel.tsx`: verdict, figures, issues, 3D preview, details)
     starts the run; the start is disabled while the check runs. Opening Check turns the preview's
     see-through surfaces on (`setGhost(true)`). Check and Run replace the settings
     through `SimulationSetupContent stepBody` (`bodyHidden` on Results), so the headless material
@@ -568,8 +557,8 @@ Rules:
   `usePffdtdGpuLimit(precision)` bisects the largest product that fits the live budget over the
   acoustic region's box (`pffdtdMaxGridProduct`, same node count as `pffdtdGridEstimate`; the BRAS
   `_plan_domain` cube-root PPW reduction solves the same fit by steps). Wave card: fmax tick = K / PPW,
-  PPW tick = K / fmax. Hybrid (`hybridGpuLimits`): PPW tick = K / wave fmax, crossover tick =
-  K / (1.5 x PPW) (x Schroeder Hz for the factor slider). Single precision lifts K by 2^(1/3).
+  PPW tick = K / fmax. Hybrid: the crossover band's GPU max
+  (`bandGpuMaxHz`, see Parts below). Single precision lifts K by 2^(1/3).
   Estimates: the backend may raise the hybrid PPW for seed clearance. **Wave fit (hybrid):** when
   the card's wave grid does not fit the GPU free now, or a seed near a surface forces a finer grid,
   the job does not fail: `utils/hybrid_wave_fit.fit_wave` (same `plan_grid` + clearance rule as the
@@ -577,8 +566,8 @@ Rules:
   refined grid) and *optimized* (keep the crossover, lower PPW to >= HYBRID_WAVE_FIT_PPW_MIN; near a
   wall: raise the crossover the refined grid already resolves) options, double -> single precision
   as a last resort, and runs the recommended (conservative). The fit rides in every progress
-  `partial` and in the results' `hybrid` header under `wave_adjustment`; Hybrid 2's Run step shows
-  it (Hybrid2WaveFitNotice: pick the other option -> confirm -> card set to it and restarted) and
+  `partial` and in the results' `hybrid` header under `wave_adjustment`; the hybrid card's Run step shows
+  it (HybridWaveFitNotice: pick the other option -> confirm -> card set to it and restarted) and
   its Setup step draws the used crossover / PPW as orange "used" lines. One shared poll
   (`usePffdtdGpuMemory`) serves every caller.
 - Wave-based cards' geometry check runs with engine `pffdtd` (grid, memory, runtime, clearance)

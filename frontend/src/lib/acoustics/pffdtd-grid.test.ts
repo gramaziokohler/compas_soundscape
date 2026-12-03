@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { gpuMaxMarker, pffdtdGridEstimate, pffdtdMaxGridProduct } from './pffdtd-grid';
-import { hybridGpuLimits } from './hybrid';
-import { HYBRID, PFFDTD } from '@/utils/constants';
+import { PFFDTD } from '@/utils/constants';
 
 const room: [number, number, number] = [20, 15, 8];
 const GB = 1e9;
@@ -26,19 +25,6 @@ describe('pffdtdMaxGridProduct', () => {
   });
 });
 
-describe('hybridGpuLimits', () => {
-  it('links the crossover and the PPW through the wave band', () => {
-    const limits = hybridGpuLimits(6000, 20, 300, 100);
-    expect(limits.ppwMax).toBe(20); // 6000 / 300 Hz
-    expect(limits.crossoverHzMax).toBeCloseTo(300 / HYBRID.WAVE_FMAX_MARGIN); // 6000 / 20 PPW = 300 Hz wave band
-    expect(limits.factorMax).toBeCloseTo(2); // 200 Hz over a 100 Hz Schroeder frequency
-  });
-
-  it('has no crossover limit once the capped wave band fits', () => {
-    expect(hybridGpuLimits(PFFDTD.FMAX_MAX * 10, 10, 300, null).crossoverHzMax).toBe(Infinity);
-    expect(hybridGpuLimits(null, 10, 300, 100)).toEqual({ ppwMax: null, crossoverHzMax: null, factorMax: null });
-  });
-});
 
 describe('gpuMaxMarker', () => {
   it('draws a tick inside the range, pins one below it, none above or unknown', () => {

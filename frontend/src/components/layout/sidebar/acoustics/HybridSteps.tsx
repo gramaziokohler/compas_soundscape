@@ -1,13 +1,13 @@
 /**
- * Steps of "Hybrid simulation 2": Setup → Check → Run → Results.
+ * Steps of the hybrid card: Setup → Check → Run → Results.
  *
- * - `Hybrid2StepBar`: the four steps under the card title. While a run is going, the Run step
+ * - `HybridStepBar`: the four steps under the card title. While a run is going, the Run step
  *   spins and Setup / Check stay clickable (the run carries on); Run brings the progress back.
- * - `Hybrid2RunStep`: the Run step's body, the run's progress with every process row expanded
+ * - `HybridRunStep`: the Run step's body, the run's progress with every process row expanded
  *   (the card footer shows no progress for this card), the offer to re-run when the settings
  *   changed after the run started, and the wave part's fitted parameters with the option to
- *   restart with the other set (Hybrid2WaveFitNotice).
- * - `Hybrid2RerunPrompt`: the Results step's "Re-run simulation" with its confirmation.
+ *   restart with the other set (HybridWaveFitNotice).
+ * - `HybridRerunPrompt`: the Results step's "Re-run simulation" with its confirmation.
  */
 
 'use client';
@@ -19,28 +19,28 @@ import { ProgressLanes } from '@/components/ui/ProgressLanes';
 import { Spinner } from '@/components/ui/Spinner';
 import type { ProgressLane } from '@/types/card';
 import type { HybridWaveAdjustment, HybridWaveOption } from '@/types/acoustics';
-import { Hybrid2WaveFitNotice } from './Hybrid2WaveFitNotice';
+import { HybridWaveFitNotice } from './HybridWaveFitNotice';
 
-export type Hybrid2Step = 'setup' | 'check' | 'run' | 'results';
+export type HybridStep = 'setup' | 'check' | 'run' | 'results';
 
-const STEPS: { id: Hybrid2Step; label: string }[] = [
+const STEPS: { id: HybridStep; label: string }[] = [
   { id: 'setup', label: 'Setup' },
   { id: 'check', label: 'Check' },
   { id: 'run', label: 'Run' },
   { id: 'results', label: 'Results' },
 ];
 
-export interface Hybrid2StepBarProps {
+export interface HybridStepBarProps {
   /** The step whose body is shown. */
-  step: Hybrid2Step;
+  step: HybridStep;
   /** Furthest step reached (the run's or the results'); earlier steps show a check mark. */
-  reached: Hybrid2Step;
+  reached: HybridStep;
   /** A run is going: the Run step spins. */
   running?: boolean;
   /** Called when a clickable step is clicked; omitted = not clickable. */
-  onStep?: (step: Hybrid2Step) => void;
+  onStep?: (step: HybridStep) => void;
   /** Steps that can be clicked. */
-  clickable?: Hybrid2Step[];
+  clickable?: HybridStep[];
   /** On the solid-blue generated card: on-blue colours. */
   onBlue?: boolean;
   /** The settings differ from the last run's: a reset button on the Setup tab restores them. */
@@ -50,10 +50,10 @@ export interface Hybrid2StepBarProps {
 /**
  * Usage:
  * ```tsx
- * <Hybrid2StepBar step="setup" reached="run" running onStep={setStep} clickable={['setup', 'check', 'run']} />
+ * <HybridStepBar step="setup" reached="run" running onStep={setStep} clickable={['setup', 'check', 'run']} />
  * ```
  */
-export function Hybrid2StepBar({ step, reached, running = false, onStep, clickable = [], onBlue = false, onReset }: Hybrid2StepBarProps) {
+export function HybridStepBar({ step, reached, running = false, onStep, clickable = [], onBlue = false, onReset }: HybridStepBarProps) {
   const reachedIndex = STEPS.findIndex((s) => s.id === reached);
   const colors = onBlue
     ? { active: 'var(--color-on-blue)', done: 'var(--color-on-blue-muted)', idle: 'var(--color-on-blue-faint)', text: 'var(--color-on-blue-muted)', activeText: 'var(--color-on-blue)' }
@@ -104,7 +104,7 @@ export function Hybrid2StepBar({ step, reached, running = false, onStep, clickab
   );
 }
 
-export interface Hybrid2RerunPromptProps {
+export interface HybridRerunPromptProps {
   /** Go to the Check step (geometry check, then the run from there). */
   onCheckFirst: () => void;
   /** Start the run now (Run step; the run still checks the geometry if the inputs changed). */
@@ -117,10 +117,10 @@ export interface Hybrid2RerunPromptProps {
  *
  * Usage:
  * ```tsx
- * <Hybrid2RerunPrompt onCheckFirst={() => openCheck()} onRunNow={() => run()} />
+ * <HybridRerunPrompt onCheckFirst={() => openCheck()} onRunNow={() => run()} />
  * ```
  */
-export function Hybrid2RerunPrompt({ onCheckFirst, onRunNow }: Hybrid2RerunPromptProps) {
+export function HybridRerunPrompt({ onCheckFirst, onRunNow }: HybridRerunPromptProps) {
   const [confirming, setConfirming] = useState(false);
   const button = 'cursor-pointer rounded border px-2 text-xxs font-semibold leading-5 transition-opacity hover:opacity-80';
   if (!confirming) {
@@ -155,7 +155,7 @@ export function Hybrid2RerunPrompt({ onCheckFirst, onRunNow }: Hybrid2RerunPromp
   );
 }
 
-export interface Hybrid2RunStepProps {
+export interface HybridRunStepProps {
   progress: number;
   status?: string;
   lanes: ProgressLane[] | null;
@@ -164,7 +164,7 @@ export interface Hybrid2RunStepProps {
   onRerun: () => void;
   /** Stop the run (the card footer shows no stop button for this card while it is open). */
   onStop: () => void;
-  /** The wave part runs fitted parameters (Hybrid2WaveFitNotice): why, and the other option to restart with. */
+  /** The wave part runs fitted parameters (HybridWaveFitNotice): why, and the other option to restart with. */
   waveAdjustment?: HybridWaveAdjustment | null;
   onChooseWaveOption?: (option: HybridWaveOption) => void;
 }
@@ -172,15 +172,15 @@ export interface Hybrid2RunStepProps {
 /**
  * Usage:
  * ```tsx
- * <Hybrid2RunStep progress={42} status="Geometric 45% · Wave 20%" lanes={lanes} changedSinceStart onRerun={rerun} onStop={stop} />
+ * <HybridRunStep progress={42} status="Geometric 45% · Wave 20%" lanes={lanes} changedSinceStart onRerun={rerun} onStop={stop} />
  * ```
  */
-export function Hybrid2RunStep({
+export function HybridRunStep({
   progress, status, lanes, changedSinceStart, onRerun, onStop, waveAdjustment, onChooseWaveOption,
-}: Hybrid2RunStepProps) {
+}: HybridRunStepProps) {
   return (
     <div className="card-stack">
-      {waveAdjustment && <Hybrid2WaveFitNotice adjustment={waveAdjustment} running onChoose={onChooseWaveOption} />}
+      {waveAdjustment && <HybridWaveFitNotice adjustment={waveAdjustment} running onChoose={onChooseWaveOption} />}
       {changedSinceStart && (
         <div
           className="flex items-center gap-2 rounded border px-2 py-1.5"

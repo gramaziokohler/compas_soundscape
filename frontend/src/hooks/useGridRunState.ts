@@ -14,8 +14,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useUIStore } from '@/store/uiStore';
 import { useGridHeatmapDocs } from '@/hooks/useGridHeatmapDocs';
 import { useGridPointIR, type GridPointIR } from '@/hooks/useGridPointIR';
-import { useSourceLevels } from '@/hooks/useHeatmapGradient';
-import { useHeatmapSceneSounds } from '@/hooks/useHeatmapRun';
+import { useSceneSounds, useSourceLevels } from '@/hooks/useSourceLevels';
 import { soundsAtSources } from '@/lib/acoustics/grid-heatmap';
 import { gridPointOf } from '@/utils/gridListenerPoints';
 import type { SourceReceiverIRMapping } from '@/types/audio';
@@ -106,7 +105,7 @@ export function useGridRunState({
   // The active scene's sounds at each simulated source's position (any scene: the card is tied to positions,
   // not to the sounds it ran with): their volume / mute / solo set its level live. With no sound at any
   // simulated position, the map shows the run's own levels (every source at its simulated level).
-  const sceneSounds = useHeatmapSceneSounds();
+  const sceneSounds = useSceneSounds();
   const sourceSounds = useMemo(() => {
     if (!sourcePositions) return null;
     const out = soundsAtSources(sourcePositions, sceneSounds, soundToPosKey);

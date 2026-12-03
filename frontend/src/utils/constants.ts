@@ -2354,24 +2354,13 @@ export const GRID_HEATMAP = {
   MAP_OWNER_PREFIX: 'grid-run:',
 } as const;
 
-/** Heatmap listener (compas_acoustics EnergyMap over a surface). */
-export const HEATMAP_LISTENER_CONFIG = {
-  /** Default X / Y point spacing (m): finer than a grid listener, the energy map is cheap per point. */
-  DEFAULT_SPACING: 1,
-  /** Id prefix — tells a heatmap from a grid listener (shared area-drawing target id). */
-  ID_PREFIX: 'heatmap-listener-',
-  /** Backend limit (HEATMAP_MAX_POINTS in backend/config/constants.py). */
-  MAX_POINTS: 5000,
+/** Live source levels of a simulated map (lib/acoustics/source-levels.ts). */
+export const SOURCE_LEVEL = {
   /**
    * Source level at 1 m (dB SPL) of a sound whose fader is at 0 dBFS: a sound at the
-   * default -18 dBFS radiates 80 dB at 1 m. The map's absolute level follows this.
+   * default -18 dBFS radiates 80 dB at 1 m. A grid heatmap's absolute level follows this.
    */
   SPL_AT_0_DBFS: 98,
-  JOB_POLL_MS: 1500,
-  /** IEC 61672 A-weighting (dB) of the octave bands 125 Hz – 8 kHz, as compas_acoustics. */
-  A_WEIGHTS: { 125: -16.1, 250: -8.6, 500: -3.2, 1000: 0, 2000: 1.2, 4000: 1.0, 8000: -1.1 } as Record<number, number>,
-  /** Label prefix of the band options. */
-  BAND_LABELS: { 125: '125 Hz', 250: '250 Hz', 500: '500 Hz', 1000: '1 kHz', 2000: '2 kHz', 4000: '4 kHz', 8000: '8 kHz' } as Record<number, string>,
 } as const;
 
 // ============================================================================
@@ -2968,7 +2957,7 @@ export const HYBRID = {
   PARTS_DEFAULT: 'both' as 'both' | 'wave' | 'rays',
 } as const;
 
-/** Crossover band of Hybrid simulation 2 (CrossoverBand.tsx): a log frequency axis. */
+/** Crossover band of the hybrid card (CrossoverBand.tsx): a log frequency axis. */
 export const HYBRID_BAND = {
   AXIS_MIN_HZ: 20,
   AXIS_MAX_HZ: 20000,
@@ -3765,7 +3754,7 @@ export const ACOUSTIC_MATERIALS_SUMMARY = {
   TOOLTIP_SEPARATOR: '\n',
 } as const;
 
-/** Material chips of Hybrid simulation 2 (AcousticMaterialChips): chips shown before "+N". */
+/** Material chips of the hybrid card (AcousticMaterialChips): chips shown before "+N". */
 export const ACOUSTIC_MATERIAL_CHIPS = {
   MAX_VISIBLE: 4,
   /** Chip fill: the material's absorption colour mixed at this % over the card. */

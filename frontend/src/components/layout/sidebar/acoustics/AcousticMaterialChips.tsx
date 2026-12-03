@@ -1,5 +1,5 @@
 /**
- * AcousticMaterialChips — the materials row of Hybrid simulation 2.
+ * AcousticMaterialChips — the materials row of the hybrid card.
  *
  * "Acoustic materials" with an edit button, then one chip per assigned material: its name and how
  * many objects use it, tinted with the absorption-gradient colour the Object Explorer uses. Past

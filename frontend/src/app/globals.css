@@ -3192,7 +3192,7 @@ body:has(#scene-view-mode-toolbar:hover) .share-tutorial-tip[data-step='viewMode
   color: var(--color-text-3);
   transition: color 0.15s ease;
 }
-/* --section-accent: a card section's colour, set inline on the section (Hybrid simulation 2's parts) */
+/* --section-accent: a card section's colour, set inline on the section (the hybrid card's parts) */
 .toggle-row.checked .toggle-row__label { color: var(--section-accent, var(--color-primary)); }
 .toggle-switch {
   position: relative;

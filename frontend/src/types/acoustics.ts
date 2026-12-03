@@ -33,13 +33,6 @@ export interface GridListenerSnapshot {
  */
 export type AcousticSimulationMode = 'resonance' | 'pyroomacoustics' | 'pffdtd' | 'hybrid' | 'import-irs';
 
-/** What the "add simulation" menu creates: a simulation type, or 'hybrid2' (a hybrid card with uiVersion 2). */
-export type SimulationCardMode = AcousticSimulationMode | 'hybrid2';
-
-/** The add-menu mode that recreates a card (duplicate): Hybrid simulation 2 stays a version-2 card. */
-export function simulationCardMode(config: { type: AcousticSimulationMode; uiVersion?: number }): SimulationCardMode {
-  return config.type === 'hybrid' && config.uiVersion === 2 ? 'hybrid2' : config.type;
-}
 
 /**
  * Simulation states for UI display
@@ -221,7 +214,7 @@ export interface PffdtdSimulationConfig extends BaseSimulationConfig, CardExecut
 
 /**
  * Which parts a hybrid run simulates: both (wave below the crossover, rays above), the wave solver
- * alone up to the crossover, or the rays alone over the full band. Only Hybrid simulation 2 sets it.
+ * alone up to the crossover, or the rays alone over the full band. Only the hybrid card sets it.
  */
 export type HybridParts = 'both' | 'wave' | 'rays';
 
@@ -336,8 +329,6 @@ export interface HybridSimulationConfig extends BaseSimulationConfig, CardExecut
   hybridInfo?: HybridRunInfo | null;
   /** The running job's fitted wave parameters (live from its progress; not saved). */
   waveAdjustment?: HybridWaveAdjustment | null;
-  /** 2 = "Hybrid simulation 2": crossover band, per-part settings, geometry check as its own step. */
-  uiVersion?: 2;
   speckleMaterialAssignments?: Record<string, string>;
   speckleLayerName?: string | null;
   speckleGeometryObjectIds?: string[];

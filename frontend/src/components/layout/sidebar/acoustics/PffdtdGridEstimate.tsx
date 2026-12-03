@@ -21,7 +21,7 @@ interface PffdtdGridEstimateProps {
   precision: PffdtdPrecision;
   /** IR length (s); null = unknown (hybrid's length from the room's decay): no runtime shown. */
   duration: number | null;
-  /** The card shows the "does not fit" notice elsewhere (Hybrid simulation 2: at the top of the card). */
+  /** The card shows the "does not fit" notice elsewhere (the hybrid card: at the top of the card). */
   hideWarning?: boolean;
 }
 

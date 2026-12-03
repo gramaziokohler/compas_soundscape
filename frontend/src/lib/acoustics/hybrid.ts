@@ -66,7 +66,7 @@ export function restoreHybridSettings(saved: Partial<HybridSettings> | null | un
     n_rays: num(s.n_rays, d.n_rays, 1, 1e7),
     air_absorption: typeof s.air_absorption === 'boolean' ? s.air_absorption : d.air_absorption,
     parallel: typeof s.parallel === 'boolean' ? s.parallel : d.parallel,
-    // only Hybrid simulation 2 sets it; absent = both
+    // only the hybrid card sets it; absent = both
     ...(s.parts === 'wave' || s.parts === 'rays' ? { parts: s.parts } : {}),
   };
 }
@@ -94,31 +94,6 @@ export function planCrossover(
   const crossover = clamp(target, HYBRID.CROSSOVER_HZ_MIN, HYBRID.CROSSOVER_HZ_MAX);
   const waveFmax = clamp(crossover * HYBRID.WAVE_FMAX_MARGIN, PFFDTD.FMAX_MIN, PFFDTD.FMAX_MAX);
   return { crossoverHz: crossover, waveFmax, limited: crossover !== target };
-}
-
-/**
- * GPU limits of the hybrid's wave part from the largest fmax · PPW that fits (pffdtdMaxGridProduct).
- * The wave part runs to WAVE_FMAX_MARGIN × the crossover, so at the card's PPW the crossover can rise
- * to maxProduct / (margin · PPW), and at the planned wave band the PPW to maxProduct / waveFmax. The
- * wave band is capped at PFFDTD.FMAX_MAX: once that cap fits, any crossover does. Each limit is null
- * when unknown (no GPU answer yet, no room for the Schroeder factor, no crossover plan for the PPW).
- */
-export function hybridGpuLimits(
-  maxProduct: number | null,
-  ppw: number,
-  waveFmax: number | null,
-  schroederHz: number | null,
-): { ppwMax: number | null; crossoverHzMax: number | null; factorMax: number | null } {
-  if (maxProduct === null) return { ppwMax: null, crossoverHzMax: null, factorMax: null };
-  const waveFmaxMax = maxProduct / ppw;
-  const crossoverHzMax = waveFmaxMax >= PFFDTD.FMAX_MAX
-    ? Infinity
-    : waveFmaxMax < PFFDTD.FMAX_MIN ? 0 : waveFmaxMax / HYBRID.WAVE_FMAX_MARGIN;
-  return {
-    ppwMax: waveFmax === null ? null : maxProduct / waveFmax,
-    crossoverHzMax,
-    factorMax: schroederHz === null ? null : crossoverHzMax / schroederHz,
-  };
 }
 
 /**
@@ -229,47 +204,6 @@ export function hybridFormFields(settings: HybridSettings, soundSpeed: number, r
 }
 
 const hz = (value: number) => `${Math.round(value)} Hz`;
-
-/**
- * One line under the crossover control: what the next run will do, as far as it is known.
- * `estimatedSchroederHz` (Eyring, from the acoustic region) stands in until a run has measured the room.
- */
-export function crossoverReadout(
-  settings: HybridSettings,
-  info: HybridRunInfo | null,
-  estimatedSchroederHz: number | null = null,
-): string {
-  if (settings.crossover_mode === 'manual') {
-    const plan = planCrossover(settings, null);
-    if (!plan) return '';
-    return `Wave below ${hz(plan.crossoverHz)} (solved up to ${hz(plan.waveFmax)}), rays above.`;
-  }
-  const measured = lastRunSchroederHz(info);
-  const plan = planCrossover(settings, measured ?? estimatedSchroederHz);
-  if (!plan) return 'The Schroeder frequency, 2000·√(T60 / V), is predicted from the simulation mesh when the run starts.';
-  const source = measured !== null ? "With the last run's room" : 'Estimated (Eyring, acoustic layer box)';
-  return `${source}: crossover ${hz(plan.crossoverHz)}${plan.limited ? ' (limited)' : ''}, wave solved up to ${hz(plan.waveFmax)}.`;
-}
-
-/** What the last run measured and used. */
-export function hybridRunSummary(info: HybridRunInfo): string {
-  const parts: string[] = [];
-  const rt60 = info.measured_rt60 ?? info.rt60;
-  const schroeder = lastRunSchroederHz(info);
-  if (rt60 !== null && info.volume_m3 !== null && schroeder !== null) {
-    parts.push(`Last run: T60 ${rt60.toFixed(2)} s, ${Math.round(info.volume_m3).toLocaleString()} m³ → Schroeder ${hz(schroeder)}`);
-  } else {
-    parts.push('Last run');
-  }
-  if (info.parts === 'wave') parts.push(`wave only, up to ${hz(info.wave_fmax)}`);
-  else if (info.parts === 'rays') parts.push('rays only');
-  else parts.push(`joined at ${hz(info.crossover_hz)}`);
-  if (info.median_overlap_mismatch_db !== null && info.median_overlap_mismatch_db !== undefined) {
-    const d = info.median_overlap_mismatch_db;
-    parts.push(`wave ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)} dB vs rays at the join`);
-  }
-  return parts.join(' · ');
-}
 
 /** A warning when the two parts disagree in level around the crossover, else null. */
 export function mismatchWarning(info: HybridRunInfo | null): string | null {

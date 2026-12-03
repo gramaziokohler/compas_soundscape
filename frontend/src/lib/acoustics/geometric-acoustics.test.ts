@@ -15,12 +15,10 @@ import {
   type EngineCapabilities,
 } from './geometric-engine';
 import {
-  crossoverReadout,
   defaultHybridSettings,
   estimateSchroederEyring,
   hybridFormFields,
   hybridRoomForRun,
-  hybridRunSummary,
   lastRunSchroederHz,
   lowFrequencyMeanAbsorption,
   mismatchWarning,
@@ -234,17 +232,6 @@ describe('hybrid crossover', () => {
     expect(restored.duration).toBe(0.6);
     expect(restored.diffraction).toBe('udfa');
     expect(restored.excluded_edges).toEqual([[0, 0, 0, 1, 0, 0]]);
-  });
-
-  it('reads out the crossover before and after a run', () => {
-    const s = defaultHybridSettings();
-    expect(crossoverReadout(s, null)).toContain('predicted from the simulation mesh');
-    expect(crossoverReadout(s, info())).toContain('crossover 234 Hz');
-    expect(crossoverReadout({ ...s, crossover_mode: 'manual', crossover_hz: 150 }, null)).toContain('Wave below 150 Hz');
-    expect(crossoverReadout(s, null, 180)).toContain('Estimated (Eyring');
-    expect(crossoverReadout(s, info(), 180)).toContain("last run's room"); // a measured room wins
-    expect(hybridRunSummary(info())).toBe('Last run: T60 0.41 s, 30 m³ → Schroeder 234 Hz · joined at 234 Hz · wave +1.2 dB vs rays at the join');
-    expect(hybridRunSummary(info({ rt60: null, schroeder_hz: null, median_overlap_mismatch_db: null }))).toBe('Last run · joined at 234 Hz');
   });
 
   it('estimates the Schroeder frequency with Eyring from the box and the materials', () => {

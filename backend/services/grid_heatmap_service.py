@@ -17,6 +17,7 @@ The results JSON lists them under ``grid_heatmaps``.
 
 from __future__ import annotations
 
+import dataclasses
 import warnings
 from typing import Callable, Optional
 
@@ -30,13 +31,13 @@ from config.constants import (
     CA_TAIL_MOMENTS,
     GRID_HEATMAP_AMBISONIC_ORDERS,
     GRID_HEATMAP_BANDS,
+    GRID_HEATMAP_DECIMALS,
     GRID_HEATMAP_DECAY_RANGES_DB,
     GRID_HEATMAP_G_REFERENCE_DB,
     GRID_HEATMAP_PARAMETERS,
     GRID_HEATMAP_PROGRESS_PREFIX,
     GRID_HEATMAP_RECEIVER_KIND,
     GRID_HEATMAP_SINGLE_BANDS,
-    HEATMAP_DECIMALS,
     IR_TRIM_DECAY_DB,
     PYROOMACOUSTICS_RAY_TRACING_RECEIVER_RADIUS,
 )
@@ -106,7 +107,7 @@ def render_length(energy: np.ndarray, bin_size: float, target_rt: np.ndarray) ->
 def _point_parameters(energy: np.ndarray, bin_size: float, t0: float) -> dict:
     bands = band_parameters(energy, bin_size, t0, GRID_HEATMAP_DECAY_RANGES_DB, GRID_HEATMAP_G_REFERENCE_DB)
     single = single_numbers(bands, GRID_HEATMAP_BANDS, GRID_HEATMAP_SINGLE_BANDS)
-    r = HEATMAP_DECIMALS
+    r = GRID_HEATMAP_DECIMALS
     return {
         "bands": {k: [None if v is None else round(float(v), r) for v in rows] for k, rows in bands.items()},
         "single": {k: None if v is None else round(float(v), r + (2 if k == "d50" else 0)) for k, v in single.items()},
@@ -123,7 +124,7 @@ def _first_arrival(images, energy: np.ndarray, bin_size: float) -> float:
 def heatmap_document(grid_id: str, responses, rows: list[int], point_index: list[int], source_ids: list[str],
                      model_points: np.ndarray, source_positions: np.ndarray) -> tuple[dict, list[float]]:
     """The grid's heatmap and every point's render length (s, the longest over its sources)."""
-    sources: list[dict] = [{"id": s_id, "position": np.round(pos, HEATMAP_DECIMALS).tolist(), "points": []}
+    sources: list[dict] = [{"id": s_id, "position": np.round(pos, GRID_HEATMAP_DECIMALS).tolist(), "points": []}
                            for s_id, pos in zip(source_ids, source_positions)]
     together: list = []
     lengths: list[float] = []
@@ -150,12 +151,31 @@ def heatmap_document(grid_id: str, responses, rows: list[int], point_index: list
         "bands": list(GRID_HEATMAP_BANDS),
         "parameters": list(GRID_HEATMAP_PARAMETERS),
         "point_index": list(point_index),
-        "points": np.round(model_points, HEATMAP_DECIMALS).tolist(),
+        "points": np.round(model_points, GRID_HEATMAP_DECIMALS).tolist(),
         "inside": [responses.images[k][0] is not None for k in rows],
         "sources": sources,
         "all": together,
     }
     return document, lengths
+
+
+def heatmap_geometry(mesh, offset: np.ndarray):
+    """The prepared room with ``is_inside`` on: the simulation's ``room_geometry`` takes every point as in the
+    air, a heatmap leaves points outside the room or inside a closed obstacle out (null)."""
+    from services.compas_acoustics_engine import room_geometry
+
+    return dataclasses.replace(room_geometry(mesh, offset), check_inside=True)
+
+
+def unique_source_pairs(pairs: list[dict]) -> list[dict]:
+    """The first pair of every source id, in order."""
+    seen, out = set(), []
+    for p in pairs:
+        s_id = str(p["source_id"])
+        if s_id not in seen:
+            seen.add(s_id)
+            out.append(p)
+    return out
 
 
 def _parallel_options(from_scene, settings) -> dict:
@@ -206,7 +226,6 @@ def run_grid_heatmap(mesh, offset: np.ndarray, pairs: list[dict], indices: list[
     )
     from utils.acoustic_paths import filter_paths_receivers
     from services.ca_progress import GridProgress
-    from services.heatmap_service import heatmap_geometry, unique_source_pairs
 
     error = grid_settings_error(settings)
     if error:

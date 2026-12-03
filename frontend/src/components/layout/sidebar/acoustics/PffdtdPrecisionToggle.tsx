@@ -23,7 +23,7 @@ interface PffdtdPrecisionToggleProps {
   onChange: (precision: PffdtdPrecision) => void;
   disabled?: boolean;
   modified?: boolean;
-  /** A "Single / Double precision" dropdown instead of the toggle (Hybrid simulation 2). */
+  /** A "Single / Double precision" dropdown instead of the toggle (the hybrid card). */
   asSelect?: boolean;
   /** Colour of the selected precision (the card section's colour). */
   accentColor?: string;

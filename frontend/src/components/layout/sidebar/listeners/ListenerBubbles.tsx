@@ -6,7 +6,7 @@ import type { CardTypeOption } from '@/components/ui/CardSection';
 import type { ListenerItemConfig } from './listenerItems';
 import { useUIStore } from '@/store';
 import { Bubble, BubbleAddButton, BubbleExitButton, BubbleHeading } from '@/components/ui/Bubble';
-import { HeatmapIcon, ListenerIcon, ListenerGridIcon } from '@/components/ui/BubbleIcons';
+import { ListenerIcon, ListenerGridIcon } from '@/components/ui/BubbleIcons';
 import { BubbleLink, bubbleAnchorId, bubblePanelId } from '@/components/ui/BubbleLink';
 
 /** BubbleLink ids for the listener column. */
@@ -236,13 +236,11 @@ export function ListenerBubbles({
             : openIndex === index ? 'click to reduce' : 'click to open';
           const powerTitle = item.type === 'grid-listener'
             ? active ? 'Hide grid points' : 'Show grid points'
-            : item.type === 'heatmap-listener'
-              ? active ? 'Hide heatmap' : 'Show heatmap'
-              : active ? 'Leave first-person view' : 'Listen here (first-person view)';
-          const typeLabel = item.type === 'grid-listener' ? 'Grid listener' : item.type === 'heatmap-listener' ? 'Heatmap' : 'Listener';
+            : active ? 'Leave first-person view' : 'Listen here (first-person view)';
+          const typeLabel = item.type === 'grid-listener' ? 'Grid listener' : 'Listener';
           const typeIcon = item.type === 'grid-listener'
             ? <ListenerGridIcon size={size / 2} />
-            : item.type === 'heatmap-listener' ? <HeatmapIcon size={size / 2} /> : <ListenerIcon size={size / 2} />;
+            : <ListenerIcon size={size / 2} />;
           return (
             <div
               key={item.id}
