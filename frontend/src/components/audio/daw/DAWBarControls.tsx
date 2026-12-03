@@ -17,7 +17,7 @@ const EXPORT_FORMATS = [
   {
     fmt: 'stems',
     label: 'Dry tracks',
-    desc: 'Zip of 24-bit mono files, one per track, full timeline with silence. A track played from several objects becomes one file per position. No room and no distance. Volume is soundset.json volume (Three.js setVolume). A global bed includes the position used when Global is off.',
+    desc: 'Zip of 16-bit mono FLAC files, one per track, full timeline with silence. A track played from several objects becomes one file per position. No room and no distance. Volume is soundset.json volume (Three.js setVolume). A global bed includes the position used when Global is off.',
     minOrder: 0,
     divided: true,
   },
