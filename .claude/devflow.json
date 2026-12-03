@@ -17,13 +17,14 @@
     "prod": {
       "match": { "user": "soundisblue" },
       "role": "prod+dev",
-      "summary": "PRODUCTION host soundisblue.com: services via nssm + `compas` CLI (deploy/PRODUCTION.md); never run uvicorn/workers by hand, never `pip install -r`; also used for agent dev",
+      "summary": "PRODUCTION host soundisblue.com: services via nssm + `compas` CLI (deploy/PRODUCTION.md); never run uvicorn/workers by hand, never `pip install -r`; also used for agent dev. C:/Users/soundisblue/repos/compas_soundscape IS the supervisor's deploy checkout (plain `git pull` of master): never switch its branch or leave local commits or edits in it; develop in a separate clone or worktree",
       "paths": {
-        "python-backend": "TODO: <miniconda3>/envs/compas-soundscape/python.exe (C:\\compas\\config.psd1 PythonExe)",
-        "python-sa3": "TODO: config.psd1 Sa3PythonExe",
-        "python-pffdtd": "TODO: config.psd1 PffdtdPythonExe",
-        "python-ca": "TODO: compas-acoustics-bouiz python.exe",
-        "caClone": "C:/Users/soundisblue/repos/compas_acoustics"
+        "python-backend": "C:/Users/soundisblue/miniconda3/envs/compas-soundscape/python.exe",
+        "python-sa3": "C:/Users/soundisblue/miniconda3/envs/compas-sa3/python.exe",
+        "python-pffdtd": "C:/Users/soundisblue/miniconda3/envs/compas-pffdtd/python.exe",
+        "python-ca": "C:/Users/soundisblue/miniconda3/envs/compas-acoustics-bouiz/python.exe",
+        "caClone": "C:/Users/soundisblue/repos/compas_acoustics",
+        "redisCli": "C:/Program Files/Memurai/memurai-cli.exe"
       }
     }
   },
