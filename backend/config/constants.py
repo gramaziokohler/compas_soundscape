@@ -1778,6 +1778,9 @@ SHARE_SCENE_CONFIG_TYPES = ("scenario", "text", "freeform")
 # <prefix><simulation_id><suffix>, in the model folder (saved) or TEMP_SIMULATIONS_DIR.
 SHARE_RESULTS_FILE_PREFIXES = {"pyroomacoustics": "simulation_", "pffdtd": "pffdtd_"}
 SIMULATION_RESULTS_FILE_SUFFIX = "_results.json"
+# Every results JSON prefix a run can write (pyroomacoustics / CA "simulation_", PFFDTD and hybrid "pffdtd_");
+# saving a soundscape copies whichever exists for a card's run into the model folder.
+SIMULATION_RESULTS_FILE_PREFIXES = tuple(dict.fromkeys(SHARE_RESULTS_FILE_PREFIXES.values()))
 
 # ============================================================================
 # SQLite metadata store (workspaces/users/membership/blob refs)
