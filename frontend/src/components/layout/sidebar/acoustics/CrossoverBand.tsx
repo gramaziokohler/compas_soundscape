@@ -1,5 +1,5 @@
 /**
- * CrossoverBand — the frequency band of Hybrid simulation 2.
+ * CrossoverBand — the frequency band of the hybrid card.
  *
  * A log frequency axis (20 Hz – 20 kHz) split by a draggable handle: the wave solver below it
  * (standing waves), the rays above it (bouncing rays). Clicking a part selects it, so the card shows
@@ -10,7 +10,7 @@
  * Two vertical lines mark the recommended crossover (the room's Schroeder frequency) and the GPU
  * limit (past it the wave grid no longer fits the free GPU memory); the band past the GPU limit is
  * hatched red. An orange "used" line marks the crossover the simulation actually ran with when the
- * job had to fit it (GPU memory, a seed near a surface; Hybrid2WaveFitNotice). Dragging near the
+ * job had to fit it (GPU memory, a seed near a surface; HybridWaveFitNotice). Dragging near the
  * recommended line snaps to it. The handle is a slider for the
  * keyboard (arrows, Shift for larger steps, Home = recommended); double-clicking the band opens a
  * number field to type the frequency.

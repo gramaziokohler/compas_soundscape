@@ -1,118 +1,247 @@
 <!doctype html>
-<html lang="en" data-resolution="landscape"
-  data-composition-variables='[{"id":"caption1","type":"string","label":"Caption 1","default":"Describe a place"},{"id":"caption2","type":"string","label":"Caption 2","default":"…and the soundscape builds itself"}]'>
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=1920, height=1080" />
-    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
-    <style>
-      :root {
-        --ground-a: #2b39ff;
-        --ground-b: #070b5c;
-        --ink: #ffffff;
-        --pill: rgba(8, 10, 40, 0.72);
-        --font-display: "Inter", sans-serif;
-        --frame-scale: 0.86;
-      }
-      * { margin: 0; padding: 0; box-sizing: border-box; }
-      html, body {
-        width: 1920px; height: 1080px; overflow: hidden;
-        background: var(--ground-b);
-      }
-      #root { position: relative; width: 100%; height: 100%; font-family: var(--font-display); }
-      #ground {
-        position: absolute; inset: 0;
-        background: radial-gradient(120% 90% at 30% 20%, var(--ground-a) 0%, var(--ground-b) 70%);
-      }
-      /* The camera: scale + x/y with origin 0 0, driven by focus() below. */
-      #camera { position: absolute; inset: 0; transform-origin: 0 0; }
-      #frame {
-        position: absolute; left: 50%; top: 50%;
-        width: 1920px; height: 1080px; margin: -540px 0 0 -960px;
-        scale: var(--frame-scale);
-        border-radius: 18px; overflow: hidden;
-        box-shadow: 0 40px 120px rgba(0, 0, 20, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.12);
-      }
-      #frame video { position: absolute; inset: 0; width: 100%; height: 100%; }
-      .caption {
-        position: absolute; left: 0; right: 0; display: flex; justify-content: center;
-      }
-      .caption span {
-        display: inline-block; padding: 18px 34px; border-radius: 999px;
-        background: var(--pill); color: var(--ink);
-        font-size: 46px; font-weight: 700; letter-spacing: -0.02em;
-        backdrop-filter: blur(10px);
-      }
-      #cap-describe { top: 70px; }
-      #cap-build { bottom: 70px; }
-    </style>
-  </head>
-  <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-width="1920" data-height="1080">
-      <div id="ground"></div>
-      <div id="camera">
-        <div id="frame">
-          <!-- Typing + click, played 1.6x (source 0.8 s → 10.56 s) -->
-          <video id="take-type" class="clip" src="assets/capture.mp4" muted
-            data-start="0" data-duration="6.1" data-media-start="0.8" data-playback-rate="1.6"
-            data-track-index="0"></video>
-          <!-- Scene building, played 2.2x (source 10.56 s → 19.14 s) -->
-          <video id="take-build" class="clip" src="assets/capture.mp4" muted
-            data-start="6.1" data-duration="3.9" data-media-start="10.56" data-playback-rate="2.2"
-            data-track-index="0"></video>
-        </div>
-      </div>
-      <div id="cap-describe" class="caption clip" data-start="1.3" data-duration="3.4" data-track-index="1">
-        <span data-var-text="caption1">Describe a place</span>
-      </div>
-      <div id="cap-build" class="caption clip" data-start="7.3" data-duration="2.7" data-track-index="1">
-        <span data-var-text="caption2">…and the soundscape builds itself</span>
-      </div>
+<html lang="en" data-resolution="landscape">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=1920, height=1080" />
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+<style>
+:root { --ground-a:#2b39ff; --ground-b:#070b5c; --ink:#fff; --pill:rgba(8,10,40,.78); --font:"Inter","Segoe UI",system-ui,sans-serif; }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:1920px; height:1080px; overflow:hidden; background:var(--ground-b); }
+#root { position:relative; width:100%; height:100%; font-family:var(--font); }
+#ground { position:absolute; inset:0; background:radial-gradient(120% 90% at 30% 20%, var(--ground-a) 0%, var(--ground-b) 70%); }
+#camera { position:absolute; inset:0; transform-origin:0 0; }
+#frame { position:absolute; left:50%; top:50%; width:1920px; height:1080px; margin:-540px 0 0 -960px; scale:0.86;
+  border-radius:18px; overflow:hidden; background:#ecebe4; box-shadow:0 40px 120px rgba(0,0,20,.55), 0 0 0 1px rgba(255,255,255,.12); }
+#frame video { position:absolute; inset:0; width:100%; height:100%; }
+.caption { position:absolute; left:0; right:0; display:flex; justify-content:center; pointer-events:none; }
+.caption.bottom { bottom:54px; } .caption.top { top:48px; }
+.caption span { display:inline-block; max-width:1400px; padding:16px 30px; border-radius:18px; background:var(--pill); color:var(--ink);
+  font-size:34px; font-weight:500; letter-spacing:-0.01em; line-height:1.3; text-align:center; backdrop-filter:blur(10px); }
+.caption small { display:block; font-size:24px; font-weight:400; opacity:.78; margin-top:4px; }
+.chip { position:absolute; left:56px; top:46px; display:flex; align-items:center; gap:12px; padding:10px 20px 10px 16px; border-radius:999px;
+  background:#fff; color:#111; font-size:26px; font-weight:600; box-shadow:0 10px 30px rgba(0,0,30,.3); }
+.chip i { width:12px; height:12px; border-radius:50%; background:#0000ff; display:inline-block; }
+.chip b { font-weight:500; color:#5b5f7a; font-size:22px; margin-left:6px; }
+.speed { position:absolute; right:56px; top:46px; padding:8px 16px; border-radius:999px; background:rgba(255,255,255,.16); color:#fff;
+  font-size:22px; font-weight:600; letter-spacing:.02em; border:1px solid rgba(255,255,255,.3); }
+.upload { position:absolute; left:50%; top:50%; width:560px; margin:-70px 0 0 -280px; padding:22px 24px; border-radius:18px; background:#fff;
+  box-shadow:0 30px 80px rgba(0,0,30,.35); color:#111; }
+.up-row { display:flex; gap:16px; align-items:center; }
+.up-name { font-size:21px; font-weight:600; }
+.up-state { position:relative; height:24px; font-size:18px; color:#5b5f7a; margin-top:3px; }
+.up-state span { position:absolute; left:0; top:0; white-space:nowrap; } .up-b { opacity:0; }
+.up-bar { margin-top:16px; height:8px; border-radius:8px; background:#e6e8f5; overflow:hidden; }
+.up-fill { height:100%; background:#0000ff; transform-origin:0 50%; }
+.agents { position:absolute; right:60px; top:50%; margin-top:-220px; width:820px; padding:26px 30px 30px; border-radius:22px; background:rgba(255,255,255,.97);
+  box-shadow:0 30px 90px rgba(0,0,30,.4); }
+.agents-title { font-size:28px; font-weight:600; color:#111; margin-bottom:14px; }
+.agents .bt { font-size:22px; font-weight:600; font-family:var(--font); } .agents .bs { font-size:18px; font-family:var(--font); }
+#intro, #outro { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+#intro h1 { color:#fff; font-size:110px; font-weight:700; letter-spacing:-0.035em; }
+#intro p { color:rgba(255,255,255,.82); font-size:36px; font-weight:400; margin-top:18px; }
+#outro { background:#fff; }
+#outro .who { font-size:30px; color:#333; margin-bottom:60px; font-weight:400; }
+#outro .logos { display:flex; align-items:center; gap:110px; }
+#outro .eth { height:74px; } #outro .gkr { height:118px; } #outro .hil { height:190px; }
+#outro .ll { display:flex; align-items:center; gap:4px; } #outro .ll span { font-size:26px; font-weight:600; color:#7b2ff0; line-height:1.15; }
+#outro .app { margin-top:80px; font-size:40px; font-weight:700; color:#0000ff; letter-spacing:-0.02em; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="187.444" data-width="1920" data-height="1080">
+  <div id="ground"></div>
+  <div id="intro" class="clip" data-start="0" data-duration="4.2" data-track-index="1">
+    <h1>Sound is blue</h1><p>Designing with sound in architectural models</p>
+  </div>
+  <div id="camera">
+    <div id="frame">
+      <video id="v0" class="clip" src="assets/takes/01-intro.mp4" muted data-start="3.600" data-duration="4.994" data-media-start="0.816" data-playback-rate="1.4" data-track-index="0"></video>
+      <video id="v1" class="clip" src="assets/takes/01-intro.mp4" muted data-start="8.594" data-duration="3.190" data-media-start="7.807" data-playback-rate="2.6" data-track-index="0"></video>
+      <video id="v2" class="clip" src="assets/takes/02-scene1.mp4" muted data-start="11.784" data-duration="8.410" data-media-start="0.626" data-playback-rate="1.5" data-track-index="0"></video>
+      <video id="v3" class="clip" src="assets/takes/02-scene1.mp4" muted data-start="20.194" data-duration="4.226" data-media-start="13.241" data-playback-rate="12" data-track-index="0"></video>
+      <video id="v4" class="clip" src="assets/takes/02-scene1.mp4" muted data-start="24.419" data-duration="9.993" data-media-start="63.948" data-playback-rate="1.6" data-track-index="0"></video>
+      <video id="v5" class="clip" src="assets/takes/02-scene1.mp4" muted data-start="34.412" data-duration="7.305" data-media-start="79.937" data-playback-rate="7" data-track-index="0"></video>
+      <video id="v6" class="clip" src="assets/takes/02-scene1.mp4" muted data-start="41.717" data-duration="6.439" data-media-start="131.070" data-playback-rate="24" data-track-index="0"></video>
+      <video id="v7" class="clip" src="assets/takes/02b-listen.mp4" muted data-start="48.156" data-duration="13.100" data-media-start="0.508" data-playback-rate="1.7" data-track-index="0"></video>
+      <video id="v8" class="clip" src="assets/takes/02b-listen.mp4" muted data-start="61.256" data-duration="63.264" data-media-start="22.778" data-track-index="0"></video>
+      <video id="v9" class="clip" src="assets/takes/03-scene2-sim.mp4" muted data-start="124.520" data-duration="16.651" data-media-start="0.605" data-playback-rate="1.5" data-track-index="0"></video>
+      <video id="v10" class="clip" src="assets/takes/03-scene2-sim.mp4" muted data-start="141.170" data-duration="22.198" data-media-start="25.581" data-playback-rate="1.35" data-track-index="0"></video>
+      <video id="v11" class="clip" src="assets/takes/03b-check-run.mp4" muted data-start="163.368" data-duration="8.023" data-media-start="8.337" data-playback-rate="2.2" data-track-index="0"></video>
+      <video id="v12" class="clip" src="assets/takes/03b-check-run.mp4" muted data-start="171.391" data-duration="10.053" data-media-start="25.987" data-playback-rate="1.3" data-track-index="0"></video>
     </div>
-    <script>
-      // Capture-space (1920×1080 video px) → camera transform that centres the point at
-      // zoom S, clamped so the frame edge never shows inside the stage when zoomed.
-      const W = 1920, H = 1080, FS = 0.86;
-      const stage = (p) => ({ x: W / 2 + (p.x - W / 2) * FS, y: H / 2 + (p.y - H / 2) * FS });
-      function focus(px, py, S) {
-        if (S <= 1) return { scale: S, x: (W - W * S) / 2, y: (H - H * S) / 2 };
-        const s = stage({ x: px, y: py });
-        const left = W / 2 - (W / 2) * FS, right = W / 2 + (W / 2) * FS;
-        const top = H / 2 - (H / 2) * FS, bottom = H / 2 + (H / 2) * FS;
-        const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
-        return {
-          scale: S,
-          x: clamp(W / 2 - S * s.x, W - S * right, -S * left),
-          y: clamp(H / 2 - S * s.y, H - S * bottom, -S * top),
-        };
-      }
-
-      // Targets from assets/events.json (capture px).
-      const COMPOSER = { x: 960, y: 936 };
-      const GENERATE = { x: 1115, y: 987 };
-      const CARD = { x: 245, y: 160 };
-
-      const tl = gsap.timeline({ paused: true });
-      tl.fromTo("#camera", { ...focus(0, 0, 1), filter: "blur(6px)" },
-        { ...focus(0, 0, 1), filter: "blur(0px)", duration: 0.5, ease: "expo.out" }, 0);
-      tl.fromTo("#frame", { y: 40 }, { y: 0, duration: 0.9, ease: "expo.out" }, 0);
-      // Punch into the composer as the cursor lands on it (click at ~1.23 s).
-      tl.to("#camera", { ...focus(COMPOSER.x, COMPOSER.y, 2.0), duration: 0.75, ease: "power2.inOut" }, 0.7);
-      // Follow the cursor to Generate (click at ~5.86 s).
-      tl.to("#camera", { ...focus(GENERATE.x, GENERATE.y, 2.25), duration: 0.9, ease: "power2.inOut" }, 4.75);
-      // Pull back to reveal the scene starting, then punch into the progress card.
-      tl.to("#camera", { ...focus(0, 0, 1), duration: 0.7, ease: "power3.inOut" }, 6.05);
-      tl.to("#camera", { ...focus(CARD.x, CARD.y, 2.1), duration: 0.9, ease: "power2.inOut" }, 6.95);
-
-      // Captions: arrive on a long tail, hold still, leave quicker.
-      tl.fromTo("#cap-describe span", { opacity: 0, y: -16, filter: "blur(6px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 1.3);
-      tl.to("#cap-describe span", { opacity: 0, y: -10, duration: 0.25, ease: "power2.in" }, 4.4);
-      tl.fromTo("#cap-build span", { opacity: 0, y: 16, filter: "blur(6px)" },
-        { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.45, ease: "expo.out" }, 7.3);
-
-      window.__timelines["main"] = tl;
-      tl.seek(0);
-    </script>
-  </body>
+  </div>
+  <div id="ov0" class="caption bottom clip" data-start="4.171" data-duration="3.4" data-track-index="2"><span>Drop a 3D model of the space</span></div>
+  <div id="ov1" class="upload clip" data-start="8.632" data-duration="2.4" data-track-index="3">
+      <div class="up-row"><svg width="28" height="34" viewBox="0 0 30 36"><path d="M3 1h16l8 8v24a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V3a2 2 0 0 1 2-2z" fill="#eef0ff" stroke="#0000ff" stroke-width="1.6"/><path d="M19 1v8h8" fill="none" stroke="#0000ff" stroke-width="1.6"/></svg>
+      <div><div class="up-name">20250519_3D_RaumHILD24-1.3dm</div><div class="up-state"><span class="up-a">Uploading to Speckle…</span><span class="up-b">Loading the model</span></div></div></div>
+      <div class="up-bar"><div class="up-fill"></div></div></div>
+  <div id="ov2" class="caption bottom clip" data-start="15.312" data-duration="4.2" data-track-index="2"><span>Add a sound scene and describe it in a sentence</span></div>
+  <div id="ov3" class="chip clip" data-start="20.21" data-duration="4.6" data-track-index="3"><i></i>Analyze</div>
+  <div id="ov4" class="caption bottom clip" data-start="25.044" data-duration="6.2" data-track-index="2"><span>A local LLM segments the space to infer its typology and the positions of things in it</span></div>
+  <div id="ov5" class="chip clip" data-start="34.843" data-duration="6.5" data-track-index="3"><i></i>Scenarist</div>
+  <div id="ov6" class="agents clip" data-start="34.986" data-duration="7.2" data-track-index="3"><div class="agents-title">Scenario agents</div><svg viewBox="0 0 760 330" width="760" height="330">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0000ff"/></marker></defs>
+<path class="e-f" d="M150 128 C185 128 185 60 222 60" fill="none" stroke="#0000ff" stroke-width="2.2" stroke-dasharray="400" stroke-dashoffset="400" marker-end="url(#arr)"/><path class="e-s" d="M150 128 C185 128 185 230 222 230" fill="none" stroke="#0000ff" stroke-width="2.2" stroke-dasharray="400" stroke-dashoffset="400" marker-end="url(#arr)"/>
+<path class="e-tta" d="M392 60 L452 60" fill="none" stroke="#0000ff" stroke-width="2.2" stroke-dasharray="400" stroke-dashoffset="400" marker-end="url(#arr)"/><path class="e-tts" d="M392 230 L452 230" fill="none" stroke="#0000ff" stroke-width="2.2" stroke-dasharray="400" stroke-dashoffset="400" marker-end="url(#arr)"/>
+<path class="e-o1" d="M582 60 C620 60 610 145 630 145" fill="none" stroke="#0000ff" stroke-width="2.2" stroke-dasharray="400" stroke-dashoffset="400" marker-end="url(#arr)"/><path class="e-o2" d="M582 230 C620 230 610 165 630 160" fill="none" stroke="#0000ff" stroke-width="2.2" stroke-dasharray="400" stroke-dashoffset="400" marker-end="url(#arr)"/>
+<g class="n-scen" transform="translate(0 91)"><rect width="150" height="74" rx="14" fill="#0000ff" stroke="#0000ff" stroke-width="1.5"/><text x="75" y="32" text-anchor="middle" class="bt" fill="#fff">Scenarist</text><text x="75" y="54" text-anchor="middle" class="bs" fill="#dfe3ff">LLM</text></g>
+<g class="n-foley" transform="translate(224 23)"><rect width="168" height="74" rx="14" fill="#ffffff" stroke="#c9cbe8" stroke-width="1.5"/><text x="84" y="32" text-anchor="middle" class="bt" fill="#111">Foley-maker</text><text x="84" y="54" text-anchor="middle" class="bs" fill="#5b5f7a">LLM</text></g>
+<g class="n-speech" transform="translate(224 193)"><rect width="168" height="74" rx="14" fill="#ffffff" stroke="#c9cbe8" stroke-width="1.5"/><text x="84" y="32" text-anchor="middle" class="bt" fill="#111">Speech engineer</text><text x="84" y="54" text-anchor="middle" class="bs" fill="#5b5f7a">LLM</text></g>
+<g class="n-tta" transform="translate(454 23)"><rect width="128" height="74" rx="14" fill="#ffffff" stroke="#c9cbe8" stroke-width="1.5"/><text x="64" y="32" text-anchor="middle" class="bt" fill="#111">Text-to-audio</text><text x="64" y="54" text-anchor="middle" class="bs" fill="#5b5f7a">diffusion</text></g>
+<g class="n-tts" transform="translate(454 193)"><rect width="128" height="74" rx="14" fill="#ffffff" stroke="#c9cbe8" stroke-width="1.5"/><text x="64" y="32" text-anchor="middle" class="bt" fill="#111">Text-to-speech</text><text x="64" y="54" text-anchor="middle" class="bs" fill="#5b5f7a">voices</text></g>
+<g class="n-orch" transform="translate(632 116)"><rect width="128" height="74" rx="14" fill="#0000ff" stroke="#0000ff" stroke-width="1.5"/><text x="64" y="32" text-anchor="middle" class="bt" fill="#fff">Orchestrator</text><text x="64" y="54" text-anchor="middle" class="bs" fill="#dfe3ff">LLM</text></g>
+</svg></div>
+  <div id="ov7" class="chip clip" data-start="41.717" data-duration="3.2" data-track-index="3"><i></i>Foley and speech → sounds</div>
+  <div id="ov8" class="chip clip" data-start="44.634" data-duration="3" data-track-index="3"><i></i>Orchestrator</div>
+  <div id="ov9" class="caption bottom clip" data-start="44.217" data-duration="5.1" data-track-index="2"><span>Text-to-audio and text-to-speech models generate each sound; an orchestrator places them on a timeline</span></div>
+  <div id="ov10" class="caption bottom clip" data-start="56.743" data-duration="2.8" data-track-index="2"><span>Double-click a sound to move closer</span></div>
+  <div id="ov11" class="caption bottom clip" data-start="64.13" data-duration="5.5" data-track-index="2"><span>Spatial audio, decoded binaurally for headphones</span></div>
+  <div id="ov12" class="caption bottom clip" data-start="72.13" data-duration="6" data-track-index="2"><span>Each sound is placed in space, or linked to an object of the model</span></div>
+  <div id="ov13" class="caption bottom clip" data-start="82.13" data-duration="5.5" data-track-index="2"><span>Voices and foley follow the scenario written for this room</span></div>
+  <div id="ov14" class="caption bottom clip" data-start="128.064" data-duration="4.5" data-track-index="2"><span>Voices can speak any language or dialect, here Swiss German</span></div>
+  <div id="ov15" class="caption bottom clip" data-start="136.458" data-duration="4.5" data-track-index="2"><span>Explore other usage scenarios, or let AI surprise you</span></div>
+  <div id="ov16" class="caption bottom clip" data-start="143.518" data-duration="5" data-track-index="2"><span>While the concurrent generations run, you can set up the acoustic simulation</span></div>
+  <div id="ov17" class="caption bottom clip" data-start="148.145" data-duration="5.5" data-track-index="2"><span>Hybrid simulation: wave-based below the crossover frequency, ray tracing above</span></div>
+  <div id="ov18" class="caption bottom clip" data-start="165.772" data-duration="4.5" data-track-index="2"><span>The room is checked first: simulation mesh, rays and warnings</span></div>
+  <div id="ov19" class="chip clip" data-start="174.519" data-duration="4.2" data-track-index="3"><i></i>Simulation running</div>
+  <div id="sp2" class="speed clip" data-start="11.784" data-duration="8.410" data-track-index="4">×1.5</div>
+  <div id="sp3" class="speed clip" data-start="20.194" data-duration="4.226" data-track-index="4">×12</div>
+  <div id="sp4" class="speed clip" data-start="24.419" data-duration="9.993" data-track-index="4">×1.6</div>
+  <div id="sp5" class="speed clip" data-start="34.412" data-duration="7.305" data-track-index="4">×7</div>
+  <div id="sp6" class="speed clip" data-start="41.717" data-duration="6.439" data-track-index="4">×24</div>
+  <div id="sp7" class="speed clip" data-start="48.156" data-duration="13.100" data-track-index="4">×1.7</div>
+  <div id="sp9" class="speed clip" data-start="124.520" data-duration="16.651" data-track-index="4">×1.5</div>
+  <div id="sp11" class="speed clip" data-start="163.368" data-duration="8.023" data-track-index="4">×2.2</div>
+  <div id="outro" class="clip" data-start="181.444" data-duration="6" data-track-index="5">
+    <div class="who">Developed at Gramazio Kohler Research, ETH Zurich, with the Living Lab HIL</div>
+    <div class="logos">
+      <img class="eth" src="assets/logos/eth_black.svg" alt="ETH Zurich" />
+      <img class="gkr" src="assets/logos/gkr.jpg" alt="Gramazio Kohler Research" />
+      <div class="ll"><img class="hil" src="assets/logos/living_lab_hil.png" alt="Living Lab HIL" /><span>Living Lab<br/>HIL</span></div>
+    </div>
+    <div class="app">Sound is blue</div>
+  </div>
+  <audio id="soundtrack" src="assets/soundtrack.wav" data-start="0" data-duration="187.444" data-volume="1" data-track-index="6"></audio>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+// Intro title, then the app frame rises into place.
+tl.fromTo("#intro h1",{y:14},{y:0,duration:1.2,ease:"expo.out"},0);
+tl.fromTo("#intro p",{opacity:0,y:16},{opacity:1,y:0,duration:0.9,ease:"expo.out"},0.6);
+tl.to("#intro",{opacity:0,y:-30,duration:0.6,ease:"power2.in"},3);
+tl.set("#camera",{scale:1,x:0,y:0},0);
+tl.set("#frame",{opacity:0},0);
+tl.fromTo("#frame",{opacity:0,y:80},{opacity:1,y:0,duration:1.0,ease:"expo.out"},3);
+tl.to("#frame",{opacity:0,duration:0.5},181.344);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.8,ease:"power2.inOut"},3.6);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.8,ease:"power2.inOut"},8.594);
+tl.to("#camera",{scale:1.9,x:-255.4,y:-143.6,duration:0.75,ease:"power2.inOut"},12.673);
+tl.to("#camera",{scale:1.9,x:-255.4,y:-143.6,duration:0.75,ease:"power2.inOut"},14.562);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.9,ease:"power3.inOut"},16.834);
+tl.to("#camera",{scale:1.9,x:-255.4,y:-143.6,duration:0.75,ease:"power2.inOut"},18.91);
+tl.to("#camera",{scale:2,x:-268.8,y:-151.2,duration:0.9,ease:"power2.inOut"},20.194);
+tl.to("#camera",{scale:1.7,x:-228.5,y:-128.5,duration:0.75,ease:"power2.inOut"},25.94);
+tl.to("#camera",{scale:1.35,x:-181.4,y:-102.1,duration:0.9,ease:"power2.inOut"},34.412);
+tl.to("#camera",{scale:1.8,x:-241.9,y:-136.1,duration:0.9,ease:"power2.inOut"},41.717);
+tl.to("#camera",{scale:1.75,x:-419,y:-269.6,duration:0.75,ease:"power2.inOut"},48.997);
+tl.to("#camera",{scale:1.75,x:-705,y:-438.1,duration:0.75,ease:"power2.inOut"},55.993);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.75,ease:"power2.inOut"},58.562);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.8,ease:"power2.inOut"},61.256);
+tl.to("#camera",{scale:1.9,x:-255.4,y:-143.6,duration:0.75,ease:"power2.inOut"},125.352);
+tl.to("#camera",{scale:1.9,x:-255.4,y:-143.6,duration:0.75,ease:"power2.inOut"},127.314);
+tl.to("#camera",{scale:1.9,x:-255.4,y:-143.6,duration:0.75,ease:"power2.inOut"},129.994);
+tl.to("#camera",{scale:1.9,x:-449.9,y:-143.6,duration:0.75,ease:"power2.inOut"},132.923);
+tl.to("#camera",{scale:1.9,x:-255.4,y:-143.6,duration:0.75,ease:"power2.inOut"},139.28);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.3406666666666638,ease:"power3.inOut"},140.83);
+tl.to("#camera",{scale:1.8,x:-1294.1,y:-136.1,duration:0.75,ease:"power2.inOut"},142.768);
+tl.to("#camera",{scale:1.8,x:-1294.1,y:-136.1,duration:0.75,ease:"power2.inOut"},145.423);
+tl.to("#camera",{scale:1.8,x:-1294.1,y:-136.1,duration:0.75,ease:"power2.inOut"},147.395);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.8,ease:"power3.inOut"},162.268);
+tl.to("#camera",{scale:1.6,x:-937,y:-271.7,duration:0.75,ease:"power2.inOut"},163.368);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.8,ease:"power3.inOut"},170.291);
+tl.to("#camera",{scale:1.9,x:-1472.6,y:-541.6,duration:0.75,ease:"power2.inOut"},171.391);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.9,ease:"power3.inOut"},173.052);
+tl.to("#camera",{scale:1.9,x:-1472.6,y:-143.6,duration:0.75,ease:"power2.inOut"},174.919);
+tl.to("#camera",{scale:1,x:0,y:0,duration:0.8,ease:"power3.inOut"},180.344);
+tl.fromTo("#ov0 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},4.171);
+tl.to("#ov0 span",{opacity:0,duration:0.35,ease:"power2.in"},7.171);
+tl.fromTo("#ov1",{opacity:0,y:20,scale:0.96},{opacity:1,y:0,scale:1,duration:0.45,ease:"expo.out"},8.632);
+tl.fromTo("#ov1 .up-fill",{scaleX:0},{scaleX:1,duration:1.80,ease:"power1.inOut"},8.882);
+tl.to("#ov1 .up-a",{opacity:0,duration:0.2},9.952);
+tl.fromTo("#ov1 .up-b",{opacity:0},{opacity:1,duration:0.2},9.952);
+tl.to("#ov1",{opacity:0,y:-10,duration:0.35},10.682);
+tl.fromTo("#ov2 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},15.312);
+tl.to("#ov2 span",{opacity:0,duration:0.35,ease:"power2.in"},19.112);
+tl.fromTo("#ov3",{opacity:0,x:-12},{opacity:1,x:0,duration:0.4,ease:"expo.out"},20.21);
+tl.to("#ov3",{opacity:0,duration:0.3},24.510);
+tl.fromTo("#ov4 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},25.044);
+tl.to("#ov4 span",{opacity:0,duration:0.35,ease:"power2.in"},30.844);
+tl.fromTo("#ov5",{opacity:0,x:-12},{opacity:1,x:0,duration:0.4,ease:"expo.out"},34.843);
+tl.to("#ov5",{opacity:0,duration:0.3},41.043);
+tl.fromTo("#ov6",{opacity:0,x:30},{opacity:1,x:0,duration:0.5,ease:"expo.out"},34.986);
+tl.fromTo("#ov6 .n-scen",{opacity:0,scale:0.9},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.6)",svgOrigin:"0 0"},35.286);
+tl.fromTo("#ov6 .e-f",{strokeDashoffset:400},{strokeDashoffset:0,duration:0.5,ease:"power2.out"},35.886);
+tl.fromTo("#ov6 .e-s",{strokeDashoffset:400},{strokeDashoffset:0,duration:0.5,ease:"power2.out"},35.886);
+tl.fromTo("#ov6 .n-foley",{opacity:0,scale:0.9},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.6)",svgOrigin:"0 0"},36.186);
+tl.fromTo("#ov6 .n-speech",{opacity:0,scale:0.9},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.6)",svgOrigin:"0 0"},36.186);
+tl.fromTo("#ov6 .e-tta",{strokeDashoffset:400},{strokeDashoffset:0,duration:0.5,ease:"power2.out"},36.786);
+tl.fromTo("#ov6 .e-tts",{strokeDashoffset:400},{strokeDashoffset:0,duration:0.5,ease:"power2.out"},36.786);
+tl.fromTo("#ov6 .n-tta",{opacity:0,scale:0.9},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.6)",svgOrigin:"0 0"},37.086);
+tl.fromTo("#ov6 .n-tts",{opacity:0,scale:0.9},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.6)",svgOrigin:"0 0"},37.086);
+tl.fromTo("#ov6 .e-o1",{strokeDashoffset:400},{strokeDashoffset:0,duration:0.5,ease:"power2.out"},37.686);
+tl.fromTo("#ov6 .e-o2",{strokeDashoffset:400},{strokeDashoffset:0,duration:0.5,ease:"power2.out"},37.686);
+tl.fromTo("#ov6 .n-orch",{opacity:0,scale:0.9},{opacity:1,scale:1,duration:0.4,ease:"back.out(1.6)",svgOrigin:"0 0"},37.986);
+tl.to("#ov6",{opacity:0,x:20,duration:0.4,ease:"power2.in"},41.786);
+tl.fromTo("#ov7",{opacity:0,x:-12},{opacity:1,x:0,duration:0.4,ease:"expo.out"},41.717);
+tl.to("#ov7",{opacity:0,duration:0.3},44.617);
+tl.fromTo("#ov8",{opacity:0,x:-12},{opacity:1,x:0,duration:0.4,ease:"expo.out"},44.634);
+tl.to("#ov8",{opacity:0,duration:0.3},47.334);
+tl.fromTo("#ov9 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},44.217);
+tl.to("#ov9 span",{opacity:0,duration:0.35,ease:"power2.in"},48.917);
+tl.fromTo("#ov10 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},56.743);
+tl.to("#ov10 span",{opacity:0,duration:0.35,ease:"power2.in"},59.143);
+tl.fromTo("#ov11 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},64.13);
+tl.to("#ov11 span",{opacity:0,duration:0.35,ease:"power2.in"},69.230);
+tl.fromTo("#ov12 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},72.13);
+tl.to("#ov12 span",{opacity:0,duration:0.35,ease:"power2.in"},77.730);
+tl.fromTo("#ov13 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},82.13);
+tl.to("#ov13 span",{opacity:0,duration:0.35,ease:"power2.in"},87.230);
+tl.fromTo("#ov14 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},128.064);
+tl.to("#ov14 span",{opacity:0,duration:0.35,ease:"power2.in"},132.164);
+tl.fromTo("#ov15 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},136.458);
+tl.to("#ov15 span",{opacity:0,duration:0.35,ease:"power2.in"},140.558);
+tl.fromTo("#ov16 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},143.518);
+tl.to("#ov16 span",{opacity:0,duration:0.35,ease:"power2.in"},148.118);
+tl.fromTo("#ov17 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},148.145);
+tl.to("#ov17 span",{opacity:0,duration:0.35,ease:"power2.in"},153.245);
+tl.fromTo("#ov18 span",{opacity:0,y:14},{opacity:1,y:0,duration:0.5,ease:"expo.out"},165.772);
+tl.to("#ov18 span",{opacity:0,duration:0.35,ease:"power2.in"},169.872);
+tl.fromTo("#ov19",{opacity:0,x:-12},{opacity:1,x:0,duration:0.4,ease:"expo.out"},174.519);
+tl.to("#ov19",{opacity:0,duration:0.3},178.419);
+tl.fromTo("#sp2",{opacity:0},{opacity:1,duration:0.25},11.784);
+tl.to("#sp2",{opacity:0,duration:0.2},19.994);
+tl.fromTo("#sp3",{opacity:0},{opacity:1,duration:0.25},20.194);
+tl.to("#sp3",{opacity:0,duration:0.2},24.219);
+tl.fromTo("#sp4",{opacity:0},{opacity:1,duration:0.25},24.419);
+tl.to("#sp4",{opacity:0,duration:0.2},34.212);
+tl.fromTo("#sp5",{opacity:0},{opacity:1,duration:0.25},34.412);
+tl.to("#sp5",{opacity:0,duration:0.2},41.517);
+tl.fromTo("#sp6",{opacity:0},{opacity:1,duration:0.25},41.717);
+tl.to("#sp6",{opacity:0,duration:0.2},47.956);
+tl.fromTo("#sp7",{opacity:0},{opacity:1,duration:0.25},48.156);
+tl.to("#sp7",{opacity:0,duration:0.2},61.056);
+tl.fromTo("#sp9",{opacity:0},{opacity:1,duration:0.25},124.520);
+tl.to("#sp9",{opacity:0,duration:0.2},140.970);
+tl.fromTo("#sp11",{opacity:0},{opacity:1,duration:0.25},163.368);
+tl.to("#sp11",{opacity:0,duration:0.2},171.191);
+// Outro: logos.
+tl.fromTo("#outro",{opacity:0},{opacity:1,duration:0.7,ease:"power2.out"},181.444);
+tl.fromTo("#outro .logos > *",{opacity:0,y:20},{opacity:1,y:0,duration:0.7,stagger:0.18,ease:"expo.out"},181.844);
+tl.fromTo("#outro .app",{opacity:0},{opacity:1,duration:0.6},182.644);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+tl.seek(0);
+</script>
+</body>
 </html>

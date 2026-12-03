@@ -20,7 +20,6 @@ import { runResultsEngine, useRunGridHeatmaps, useRunPaths, useRunResults } from
 import { useGridRunState } from '@/hooks/useGridRunState';
 import { withPointPaths } from '@/lib/acoustics/grid-heatmap';
 import { GridHeatmapResults } from './GridHeatmapResults';
-import { hybridRunSummary } from '@/lib/acoustics/hybrid';
 import type { ImpulseResponseMetadata, SourceReceiverIRMapping } from '@/types/audio';
 import { Notice } from '@/components/ui/Notice';
 import { Spinner } from '@/components/ui/Spinner';
@@ -358,7 +357,7 @@ export function SimulationResultContent({
   // ── Gradient map: compute point values and dispatch to uiStore ──────────
   useEffect(() => {
     if (!isExpanded || !selectedMetric || !perReceiverMetrics) {
-      clearGradientMap(); // never a heatmap card's map
+      clearGradientMap(); // never a grid heatmap's map (owned)
       return;
     }
 
@@ -533,12 +532,6 @@ export function SimulationResultContent({
         <MetricsLoading />
       ) : (
         <AcousticMetricsTable params={shownParams} bands={bandMetrics} showPairCount />
-      )}
-
-      {config.type === 'hybrid' && config.uiVersion !== 2 && config.hybridInfo && (
-        <p className="text-[11px]" style={{ color: 'var(--color-on-blue-muted)' }}>
-          {hybridRunSummary(config.hybridInfo)}
-        </p>
       )}
 
       {bandLimitHz !== null && (

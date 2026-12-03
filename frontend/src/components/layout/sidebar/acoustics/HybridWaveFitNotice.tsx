@@ -1,5 +1,5 @@
 /**
- * Hybrid2WaveFitNotice — the Run step's message when the wave part could not run as set (its grid did
+ * HybridWaveFitNotice — the Run step's message when the wave part could not run as set (its grid did
  * not fit the GPU memory, or a source / listener near a surface forced a finer grid).
  *
  * The job keeps running with the recommended fitted parameters (backend utils/hybrid_wave_fit.py);
@@ -10,7 +10,7 @@
  *
  * Usage:
  * ```tsx
- * <Hybrid2WaveFitNotice adjustment={adjustment} running onChoose={(o) => restartWith(o)} />
+ * <HybridWaveFitNotice adjustment={adjustment} running onChoose={(o) => restartWith(o)} />
  * ```
  */
 
@@ -22,7 +22,7 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { formatHz } from '@/lib/acoustics/crossover-band';
 import type { HybridWaveAdjustment, HybridWaveOption } from '@/types/acoustics';
 
-export interface Hybrid2WaveFitNoticeProps {
+export interface HybridWaveFitNoticeProps {
   adjustment: HybridWaveAdjustment;
   /** The run is going (restart) or finished (re-run). */
   running: boolean;
@@ -40,7 +40,7 @@ function optionSummary(option: HybridWaveOption): string {
   return `${formatHz(option.crossover_hz)}, ${option.ppw} points per wavelength${precision}`;
 }
 
-export function Hybrid2WaveFitNotice({ adjustment, running, onChoose }: Hybrid2WaveFitNoticeProps) {
+export function HybridWaveFitNotice({ adjustment, running, onChoose }: HybridWaveFitNoticeProps) {
   const [confirming, setConfirming] = useState<HybridWaveOption | null>(null);
   const title = adjustment.reason === 'gpu' ? 'The wave grid does not fit the GPU' : 'A source or listener is close to a surface';
   return (

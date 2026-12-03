@@ -2,7 +2,7 @@
 # Pydantic Models for Request Bodies
 
 from enum import Enum
-from typing import Any, Literal, Union
+from typing import Any, Literal
 from typing import Optional
 
 from config.constants import ACOUSTICS_ENGINE_DEFAULT
@@ -737,20 +737,6 @@ class SoundscapeGridListener(BaseModel):
     pointOrientations: Optional[dict[str, dict[str, float]]] = None
 
 
-class SoundscapeHeatmapResult(BaseModel):
-    """Reference to a heatmap card's last EnergyMap run (payload: GET /api/acoustics/heatmap/{heatmapId})."""
-    heatmapId: str
-    simulationConfigId: str
-    signature: str = ""
-    sourceSounds: dict[str, list[str]] = {}  # backend source id -> sound ids it stands for
-
-
-class SoundscapeHeatmapListener(SoundscapeGridListener):
-    """Heatmap listener card: a grid-listener surface + displayed metric + last run."""
-    metric: Union[str, int] = "spl_a"  # "spl_a" or an octave band index
-    result: Optional[SoundscapeHeatmapResult] = None
-
-
 class SoundscapeIRMetadata(BaseModel):
     """Serializable impulse response metadata for persistence"""
     id: str
@@ -799,7 +785,7 @@ class SoundscapeSimulationSettings(BaseModel):
     crossover_factor: Optional[float] = None
     wave_fmax_cap: Optional[float] = None
     level_match: Optional[bool] = None
-    parts: Optional[str] = None               # hybrid: "both" | "wave" | "rays" (Hybrid simulation 2)
+    parts: Optional[str] = None               # hybrid: "both" | "wave" | "rays" (the hybrid card)
     fmax: Optional[float] = None
     ppw: Optional[float] = None
     duration: Optional[float] = None
@@ -889,8 +875,6 @@ class SoundscapeSimulationConfig(BaseModel):
     run_problems: Optional[list[dict]] = None
     # Hybrid: crossover of the finished run (results JSON `hybrid` block)
     hybrid_info: Optional[dict] = None
-    # Hybrid: 2 = "Hybrid simulation 2" (crossover band card); None = the original card
-    ui_version: Optional[int] = None
     imported_ir_ids: Optional[list[str]] = None
     source_receiver_ir_mapping: Optional[dict[str, dict[str, SoundscapeIRMetadata]]] = None
     receiver_positions: Optional[dict[str, list[float]]] = None  # receiverId -> [x, y, z]
@@ -975,7 +959,6 @@ class SoundscapeData(BaseModel):
     # Simulation persistence (all optional, backward-compatible)
     receivers: list[SoundscapeReceiver] = []
     grid_listeners: list[SoundscapeGridListener] = []
-    heatmap_listeners: list[SoundscapeHeatmapListener] = []
     selected_receiver_id: Optional[str] = None
     simulation_configs: list[SoundscapeSimulationConfig] = []
     active_simulation_index: Optional[int] = None

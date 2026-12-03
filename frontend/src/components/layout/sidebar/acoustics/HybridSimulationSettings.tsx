@@ -1,288 +1,218 @@
 /**
- * HybridSimulationSettings Component
+ * HybridSimulationSettings — the Setup step of the hybrid card.
  *
- * Settings UI of the hybrid simulation card: a wave solver (PFFDTD) below a crossover
- * frequency and geometric acoustics (compas_acoustics: image sources, rays, diffraction) above.
+ * Simulation mode (Mono / FOA), the assigned materials as coloured chips (AcousticMaterialChips),
+ * the GPU memory warning of the wave grid (it blocks the run), then "Simulation settings": the part
+ * checkboxes and the crossover band (CrossoverBand) with the recommended crossover and the GPU limit
+ * drawn as vertical lines, plus an orange "used" line (crossover, points per wavelength) when the
+ * running or last simulation had to fit the wave part (lib/acoustics/hybrid-wave-fit.ts). Clicking a
+ * part shows its settings below (HybridPartSettings), coloured
+ * with the part's colour; switching a part off runs the other alone (`settings.parts`).
  *
- * The crossover defaults to the room's Schroeder frequency, 2000·√(T60 / V): below it the room
- * answers with separate modes that only a wave solver models; above it rays are valid and far
- * cheaper. The card shows what the last run used (decay time, volume, crossover, wave band) and
- * flags a join whose two parts disagree in level.
- *
- * Note: Action button, progress bar, and stop button are handled at the Card level.
+ * The settings stay editable while the card runs: the card then offers to re-run with them
+ * (AcousticsSection). The geometry check is the next step (HybridSteps).
  */
 
 'use client';
 
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { getScrollParent } from '@/utils/scrollIntoContainer';
 import {
-  HYBRID,
-  PFFDTD,
-  PYROOMACOUSTICS_DEFAULT_MAX_ORDER,
-  PYROOMACOUSTICS_MAX_ORDER_MAX,
-  PYROOMACOUSTICS_MAX_ORDER_MIN,
-  PYROOMACOUSTICS_RAY_TRACING_N_RAYS,
-  PYROOMACOUSTICS_RAY_TRACING_N_RAYS_MAX,
-  PYROOMACOUSTICS_RAY_TRACING_N_RAYS_MIN,
   PYROOMACOUSTICS_SIMULATION_MODE_FOA,
   PYROOMACOUSTICS_SIMULATION_MODE_MONO,
   PYROOMACOUSTICS_SIMULATION_MODE_NAMES,
 } from '@/utils/constants';
+import { useAcousticRegionBounds } from '@/hooks/useAcousticRegionBounds';
 import { useHybridRoomEstimate } from '@/hooks/useHybridRoomEstimate';
 import { usePffdtdGpuLimit } from '@/hooks/usePffdtdGpuLimit';
 import { CardSelect } from '@/components/ui/CardSelect';
 import { ModifiedMark, useIsFieldModified } from '@/components/ui/ModifiedMark';
 import { Notice } from '@/components/ui/Notice';
-import { RangeSlider } from '@/components/ui/RangeSlider';
-import { TextSelect } from '@/components/ui/TextSelect';
-import { ToggleField } from '@/components/ui/ToggleField';
-import { AcousticMaterialsSummary } from './AcousticMaterialsSummary';
-import { GeometricEngineSettings } from './GeometricEngineSettings';
-import { PffdtdPrecisionToggle } from './PffdtdPrecisionToggle';
-import { PffdtdGridEstimate } from './PffdtdGridEstimate';
-import { gpuMaxMarker, pffdtdGridSpacing } from '@/lib/acoustics/pffdtd-grid';
+import { pffdtdGridSpacing } from '@/lib/acoustics/pffdtd-grid';
 import {
-  crossoverReadout,
-  hybridGpuLimits,
-  hybridRunSummary,
+  hybridParts,
   lastRunSchroederHz,
   mismatchWarning,
-  planCrossover,
 } from '@/lib/acoustics/hybrid';
-import type { GeometricEngineSettings as EngineSettings, HybridSettings, HybridSimulationConfig } from '@/types/acoustics';
+import { bandGpuMaxHz, formatHz, hybridWaveBand, hybridWaveGpuWarning, notePart } from '@/lib/acoustics/crossover-band';
+import { cardWaveAdjustment, usedWaveValues } from '@/lib/acoustics/hybrid-wave-fit';
+import { AcousticMaterialChips } from './AcousticMaterialChips';
+import { CrossoverBand, type HybridPart } from './CrossoverBand';
+import { FrequencyText } from './FrequencyText';
+import { RaysPartSettings, WavePartSettings } from './HybridPartSettings';
+import type { HybridParts, HybridSettings, HybridSimulationConfig } from '@/types/acoustics';
 
 interface HybridSimulationSettingsProps {
   config: HybridSimulationConfig;
   onUpdateConfig: (updates: Partial<HybridSimulationConfig>) => void;
 }
 
-const CROSSOVER_MODES = [
-  { value: 'schroeder', label: 'Schroeder frequency', title: "From the room: 2000·√(T60 / V), with the last run's measured T60, else the Eyring estimate" },
-  { value: 'manual', label: 'Manual', title: 'A crossover frequency you choose' },
-];
+const OUTPUT_OPTIONS = [PYROOMACOUSTICS_SIMULATION_MODE_MONO, PYROOMACOUSTICS_SIMULATION_MODE_FOA].map((value) => ({
+  value,
+  label: PYROOMACOUSTICS_SIMULATION_MODE_NAMES[value as keyof typeof PYROOMACOUSTICS_SIMULATION_MODE_NAMES],
+}));
+
+const PART_COLOR: Record<HybridPart, string> = {
+  wave: 'var(--color-material-start)',
+  rays: 'var(--color-primary)',
+};
 
 export function HybridSimulationSettings({ config, onUpdateConfig }: HybridSimulationSettingsProps) {
   const s = config.settings;
-  const disabled = config.isRunning;
+  const disabled = false;
+  const parts = hybridParts(s);
+  const joined = parts === 'both';
   const isModified = useIsFieldModified();
   const isSettingModified = (field: keyof HybridSettings) => isModified(`settings.${field}`);
   const set = <K extends keyof HybridSettings>(field: K, value: HybridSettings[K]) =>
     onUpdateConfig({ settings: { ...s, [field]: value } });
 
-  const info = config.hybridInfo ?? null;
-  const mismatch = mismatchWarning(info);
-  const autoDuration = s.duration === null;
+  const [selectedPart, setSelectedPart] = useState<HybridPart>(parts === 'rays' ? 'rays' : 'wave');
+  const selected: HybridPart = parts === 'both' ? selectedPart : parts;
 
-  // Eyring estimate of the Schroeder frequency until a run has measured the room.
+  // Switching parts swaps the settings below the band, which changes the card's height: keep the
+  // sidebar where it was (no scroll anchoring, and the scroll offset restored before paint).
+  const rootRef = useRef<HTMLDivElement>(null);
+  const scrollKeep = useRef<{ el: HTMLElement; top: number } | null>(null);
+  const selectPart = (part: HybridPart) => {
+    const el = getScrollParent(rootRef.current);
+    scrollKeep.current = el ? { el, top: el.scrollTop } : null;
+    setSelectedPart(part);
+  };
+  useLayoutEffect(() => {
+    const keep = scrollKeep.current;
+    if (keep) keep.el.scrollTop = keep.top;
+    scrollKeep.current = null;
+  }, [selected]);
+
+  // Recommended crossover: the last run's measured Schroeder frequency, else the Eyring estimate.
+  const info = config.hybridInfo ?? null;
   const { estimate, isAcousticLayer, meanAbsorption } = useHybridRoomEstimate();
   const lastRunHz = lastRunSchroederHz(info);
-  const schroederHz = lastRunHz ?? estimate?.schroederHz ?? null;
-  // Wave-part grid spacing: the crossover plan (last run's room, else the Eyring estimate); the
-  // backend may raise the PPW for seed clearance, which only makes the grid finer.
-  const wavePlan = planCrossover(s, schroederHz);
-  const waveSpacing = wavePlan ? pffdtdGridSpacing(wavePlan.waveFmax, s.ppw) : null;
-  const recommendedHz = schroederHz;
-  // GPU limits (live available memory, the toggle's precision): ticks past which the wave grid no longer fits.
-  const { maxProduct } = usePffdtdGpuLimit(s.precision);
-  const gpu = hybridGpuLimits(maxProduct, s.ppw, wavePlan?.waveFmax ?? null, schroederHz);
+  const recommendedHz = lastRunHz ?? estimate?.schroederHz ?? null;
+  const { crossoverHz, waveFmax } = hybridWaveBand(s, recommendedHz);
+  const waveSpacing = waveFmax !== null ? pffdtdGridSpacing(waveFmax, s.ppw) : null;
+
+  // GPU: the band's red line and the grid's memory check (the notice at the top; it blocks the run)
+  const { maxProduct, memory } = usePffdtdGpuLimit(s.precision);
+  const { bounds } = useAcousticRegionBounds();
+  const extents = bounds ? [0, 1, 2].map((i) => bounds.max[i] - bounds.min[i]) as [number, number, number] : null;
+  const gpuWarning = hybridWaveGpuWarning(s, recommendedHz, extents, memory?.available_bytes ?? null);
+  const gpuMaxHz = bandGpuMaxHz(maxProduct, s.ppw, parts);
+  const ppwMax = maxProduct !== null && waveFmax !== null ? maxProduct / waveFmax : null;
   const gpuTitle = maxProduct === null ? undefined
-    : `GPU max: the wave grid (${s.precision} precision) stops fitting the GPU memory available now past this tick`;
-  const recommendedTitle = lastRunHz != null
+    : `GPU max: past this line the wave grid (${s.precision} precision, ${s.ppw} points per wavelength) no longer fits the GPU memory free now`;
+  // What the (running or last) simulation actually used when the job had to fit the wave part: orange lines
+  const used = usedWaveValues(cardWaveAdjustment(config), crossoverHz, s);
+  const usedTitle = used
+    ? `Used by the ${config.isRunning ? 'running' : 'last'} simulation (${used.option.key} option): `
+      + `${formatHz(used.option.crossover_hz)}, ${Math.round(used.option.run_ppw)} points per wavelength, `
+      + `${used.option.precision} precision. ${used.option.label}.`
+    : undefined;
+  const recommendedTitle = lastRunHz !== null
     ? `Recommended: the last run's Schroeder frequency, ${Math.round(lastRunHz)} Hz`
     : estimate
       ? `Recommended ≈ ${Math.round(estimate.schroederHz)} Hz: Schroeder frequency by Eyring (T60 ≈ ${estimate.rt60.toFixed(2)} s, `
         + `${Math.round(estimate.volume).toLocaleString()} m³ ${isAcousticLayer ? 'acoustic layer' : 'model'} box, ᾱ ≈ ${meanAbsorption.toFixed(2)})`
       : undefined;
 
+  // Dragging onto the recommended line goes back to following the room (Schroeder × 1); anywhere else is a manual frequency.
+  const setCrossover = (hz: number) => {
+    if (recommendedHz !== null && hz === recommendedHz) {
+      onUpdateConfig({ settings: { ...s, crossover_mode: 'schroeder', crossover_factor: 1 } });
+    } else {
+      onUpdateConfig({ settings: { ...s, crossover_mode: 'manual', crossover_hz: hz } });
+    }
+  };
+  const setParts = (next: HybridParts) => {
+    const { parts: _previous, ...rest } = s;
+    onUpdateConfig({ settings: next === 'both' ? rest : { ...rest, parts: next } });
+  };
+
+  const mismatch = joined ? mismatchWarning(info) : null;
+  const readout = parts === 'rays'
+    ? 'Rays over the full band: image sources, ray tracing and diffraction, no wave solver.'
+    : parts === 'wave'
+      ? `Wave solver alone up to ${formatHz(crossoverHz)}: nothing above it is simulated.`
+      : `Crossover frequency: ${formatHz(crossoverHz)}${waveFmax !== null ? ` (solved up to ${formatHz(waveFmax)})` : ''}.`;
+
   return (
-    <div className="card-stack">
+    <div ref={rootRef} className="card-stack">
       <div>
         <label className="text-xxs card-label text-secondary-hover">
           Simulation Mode{isSettingModified('simulation_mode') && <ModifiedMark />}
         </label>
-        <CardSelect
-          value={s.simulation_mode}
-          onChange={(v) => set('simulation_mode', v)}
-          disabled={disabled}
-          options={[PYROOMACOUSTICS_SIMULATION_MODE_MONO, PYROOMACOUSTICS_SIMULATION_MODE_FOA].map((value) => ({
-            value,
-            label: PYROOMACOUSTICS_SIMULATION_MODE_NAMES[value as keyof typeof PYROOMACOUSTICS_SIMULATION_MODE_NAMES],
-          }))}
-        />
+        <CardSelect value={s.simulation_mode} onChange={(v) => set('simulation_mode', v)} options={OUTPUT_OPTIONS} />
       </div>
 
-      {/* ── Crossover ─────────────────────────────────────────────────────── */}
+      <AcousticMaterialChips modified={isModified('materials')} />
+
+      {gpuWarning && <Notice type="error" message={gpuWarning} />}
+
       <div className="card-stack--md">
-        <div>
-          <label className="text-xxs card-label text-secondary-hover">
-            Crossover{isSettingModified('crossover_mode') && <ModifiedMark />}
-          </label>
-          <TextSelect
-            compact
-            value={s.crossover_mode}
-            onChange={(v) => set('crossover_mode', v as HybridSettings['crossover_mode'])}
-            options={CROSSOVER_MODES}
+        <span className="text-xxs text-secondary-hover">
+          Simulation settings{(isSettingModified('parts') || isSettingModified('crossover_hz')) && <ModifiedMark />}
+        </span>
+        <CrossoverBand
+          crossoverHz={crossoverHz}
+          parts={parts}
+          selected={selected}
+          recommendedHz={recommendedHz}
+          recommendedTitle={recommendedTitle}
+          gpuMaxHz={gpuMaxHz}
+          gpuTitle={gpuTitle}
+          usedHz={used?.crossoverHz ?? null}
+          usedTitle={usedTitle}
+          disabled={disabled}
+          onCrossoverChange={setCrossover}
+          onSelect={selectPart}
+          onPartsChange={setParts}
+        />
+        <FrequencyText text={readout} className="text-xxs text-secondary-hover" />
+        {info?.notes.map((note) => {
+          // a note about one part takes that part's colour; one about the crossover stays neutral
+          const part = notePart(note);
+          if (!part) return <Notice key={note} type="info" message={note} />;
+          return (
+            <FrequencyText
+              key={note}
+              text={note}
+              className="border-l-2 px-2 py-1 text-xxs leading-4"
+              style={{
+                borderColor: PART_COLOR[part],
+                backgroundColor: `color-mix(in srgb, ${PART_COLOR[part]} 12%, transparent)`,
+              }}
+            />
+          );
+        })}
+        {mismatch && <Notice type="warning" message={mismatch} />}
+      </div>
+
+      <div
+        className="card-stack--md border-l-2 pl-2"
+        style={{ borderColor: PART_COLOR[selected], overflowAnchor: 'none', '--section-accent': PART_COLOR[selected] } as CSSProperties}
+      >
+        <span className="text-xxs" style={{ color: selected === 'wave' ? PART_COLOR.wave : 'var(--color-blue-text)' }}>
+          {selected === 'wave' ? 'Wave-based part' : 'Ray-tracing part'}
+        </span>
+        {selected === 'wave' ? (
+          <WavePartSettings
+            settings={s}
+            set={set}
+            isModified={isSettingModified}
             disabled={disabled}
-          />
-        </div>
-        {s.crossover_mode === 'schroeder' ? (
-          <RangeSlider
-            label="× Schroeder frequency"
-            modified={isSettingModified('crossover_factor')}
-            value={s.crossover_factor}
-            min={HYBRID.CROSSOVER_FACTOR_MIN}
-            max={HYBRID.CROSSOVER_FACTOR_MAX}
-            step={HYBRID.CROSSOVER_FACTOR_STEP}
-            onChange={(v) => set('crossover_factor', v)}
-            disabled={disabled}
-            defaultValue={HYBRID.CROSSOVER_FACTOR_DEFAULT}
-            markers={[
-              { value: 1, label: 'rec', tone: 'primary' },
-              ...gpuMaxMarker(gpu.factorMax, HYBRID.CROSSOVER_FACTOR_MIN, HYBRID.CROSSOVER_FACTOR_MAX),
-            ]}
-            sliderTitle={gpuTitle}
-            hoverText="1 = the Schroeder frequency. Up to 4 puts the join where the room's modes overlap strongly, at the cost of a longer wave run."
+            joined={joined}
+            waveSpacing={waveSpacing}
+            ppwMax={ppwMax}
+            gpuTitle={gpuTitle}
+            usedPpw={used?.ppw ?? null}
+            usedPrecision={used?.precision ?? null}
+            usedTitle={usedTitle}
           />
         ) : (
-          <RangeSlider
-            label="Crossover frequency"
-            unit="Hz"
-            modified={isSettingModified('crossover_hz')}
-            value={s.crossover_hz}
-            min={HYBRID.CROSSOVER_HZ_MIN}
-            max={HYBRID.CROSSOVER_HZ_MAX}
-            step={HYBRID.CROSSOVER_HZ_STEP}
-            onChange={(v) => set('crossover_hz', v)}
-            disabled={disabled}
-            defaultValue={HYBRID.CROSSOVER_HZ_DEFAULT}
-            markers={[
-              ...(recommendedHz !== null ? [{ value: recommendedHz, label: 'rec', tone: 'primary' as const }] : []),
-              ...gpuMaxMarker(gpu.crossoverHzMax, HYBRID.CROSSOVER_HZ_MIN, HYBRID.CROSSOVER_HZ_MAX),
-            ]}
-            sliderTitle={[recommendedTitle, gpuTitle].filter(Boolean).join('\n') || undefined}
-          />
-        )}
-        <p className="text-xxs text-secondary-hover">{crossoverReadout(s, info, estimate?.schroederHz ?? null)}</p>
-        {info && <p className="text-xxs text-secondary-hover">{hybridRunSummary(info)}</p>}
-        {info?.notes.map((note) => <Notice key={note} type="info" message={note} />)}
-        {mismatch && <Notice type="warning" message={mismatch} />}
-        <ToggleField
-          checked={s.level_match}
-          onChange={(v) => set('level_match', v)}
-          label="Match levels at the crossover"
-          modified={isSettingModified('level_match')}
-          disabled={disabled}
-        />
-      </div>
-
-      {/* ── Wave part ─────────────────────────────────────────────────────── */}
-      <div
-        className="card-stack--tight"
-        title={`The wave solver runs to ${HYBRID.WAVE_FMAX_MARGIN}× the crossover. Cost grows with the 4th power of the frequency.`}
-      >
-        <span className="text-xxs text-secondary-hover">Wave part (below the crossover)</span>
-        <RangeSlider
-          label="Points per wavelength"
-          modified={isSettingModified('ppw')}
-          value={s.ppw}
-          min={PFFDTD.PPW_MIN}
-          max={PFFDTD.PPW_MAX}
-          step={1}
-          onChange={(v) => set('ppw', v)}
-          disabled={disabled}
-          defaultValue={HYBRID.DEFAULT_PPW}
-          markers={gpuMaxMarker(gpu.ppwMax, PFFDTD.PPW_MIN, PFFDTD.PPW_MAX)}
-          sliderTitle={gpuTitle}
-        />
-        <PffdtdPrecisionToggle
-          precision={s.precision}
-          gridSpacing={waveSpacing}
-          onChange={(v) => set('precision', v)}
-          disabled={disabled}
-          modified={isSettingModified('precision')}
-        />
-        <PffdtdGridEstimate gridSpacing={waveSpacing} precision={s.precision} duration={s.duration} />
-        <ToggleField
-          checked={autoDuration}
-          onChange={(on) => set('duration', on ? null : PFFDTD.DEFAULT_DURATION)}
-          label="Length from the room's decay"
-          modified={isSettingModified('duration')}
-          disabled={disabled}
-        />
-        {!autoDuration && (
-          <RangeSlider
-            label="Wave IR length"
-            unit="s"
-            value={s.duration ?? PFFDTD.DEFAULT_DURATION}
-            min={PFFDTD.DURATION_MIN}
-            max={PFFDTD.DURATION_MAX}
-            step={PFFDTD.DURATION_STEP}
-            onChange={(v) => set('duration', v)}
-            disabled={disabled}
-            defaultValue={PFFDTD.DEFAULT_DURATION}
-          />
+          <RaysPartSettings settings={s} set={set} isModified={isSettingModified} disabled={disabled} />
         )}
       </div>
-
-      {/* ── Geometric part ────────────────────────────────────────────────── */}
-      <div className="card-stack--tight">
-        <span className="text-xxs text-secondary-hover">Geometric part (above the crossover)</span>
-        <RangeSlider
-          label="Image-Source order"
-          modified={isSettingModified('max_order')}
-          value={s.max_order}
-          min={PYROOMACOUSTICS_MAX_ORDER_MIN}
-          max={PYROOMACOUSTICS_MAX_ORDER_MAX}
-          step={1}
-          onChange={(v) => set('max_order', v)}
-          disabled={disabled}
-          defaultValue={PYROOMACOUSTICS_DEFAULT_MAX_ORDER}
-        />
-        <ToggleField
-          checked={s.air_absorption}
-          onChange={(v) => set('air_absorption', v)}
-          label="Air absorption"
-          modified={isSettingModified('air_absorption')}
-          disabled={disabled}
-        />
-        <ToggleField
-          checked={s.ray_tracing}
-          onChange={(v) => set('ray_tracing', v)}
-          label="Ray tracing"
-          modified={isSettingModified('ray_tracing')}
-          disabled={disabled}
-        />
-        {s.ray_tracing && (
-          <RangeSlider
-            label="Rays"
-            modified={isSettingModified('n_rays')}
-            value={s.n_rays}
-            min={PYROOMACOUSTICS_RAY_TRACING_N_RAYS_MIN}
-            max={Math.max(PYROOMACOUSTICS_RAY_TRACING_N_RAYS_MAX, s.n_rays)}
-            step={1000}
-            onChange={(v) => set('n_rays', v)}
-            disabled={disabled}
-            defaultValue={PYROOMACOUSTICS_RAY_TRACING_N_RAYS}
-            showLabels
-          />
-        )}
-        <ToggleField
-          checked={s.parallel}
-          onChange={(v) => set('parallel', v)}
-          label="Parallel processing"
-          modified={isSettingModified('parallel')}
-          disabled={disabled}
-        />
-      </div>
-
-      <GeometricEngineSettings
-        settings={s}
-        onChange={(field, value) => set(field as keyof HybridSettings, value as HybridSettings[keyof HybridSettings])}
-        isModified={(field: keyof EngineSettings) => isSettingModified(field)}
-        disabled={disabled}
-        lockEngine
-      />
-
-      <AcousticMaterialsSummary modified={isModified('materials')} />
     </div>
   );
 }

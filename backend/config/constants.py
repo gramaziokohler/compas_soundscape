@@ -726,7 +726,7 @@ HYBRID_PROGRESS_PARTS_START = 10.0
 HYBRID_PROGRESS_WAVE_END = 94.0
 HYBRID_PROGRESS_GA_WEIGHT = 0.5
 HYBRID_ROOM_SOURCE_MAX_CHARS = 120   # the card's note on where its room estimate comes from
-# Which parts a hybrid run simulates (Hybrid simulation 2 can switch one off; services/hybrid_single_part.py):
+# Which parts a hybrid run simulates (the hybrid card can switch one off; services/hybrid_single_part.py):
 # both = wave below the crossover + rays above; wave = the wave solver alone up to the crossover;
 # rays = compas_acoustics alone over the full band.
 HYBRID_PARTS_BOTH = "both"
@@ -749,14 +749,11 @@ ACOUSTIC_PATHS_MAX_ORDER = 1
 ACOUSTIC_PATHS_DECIMALS = 4
 ACOUSTIC_PATHS_MAX_PATHS_PER_PAIR = 500  # earliest arrivals kept per source-listener pair
 ACOUSTIC_PATHS_MAX_EXCLUDED_EDGES = 5000
-# Heatmap listener card: compas_acoustics EnergyMap per source at 0 dB (services/heatmap_service.py)
-HEATMAP_DIR = str(BACKEND_DIR / "temp" / "simulations" / "heatmaps")  # + /<workspace id>/heatmap_<id>.json
-HEATMAP_MAX_POINTS = 5000
-HEATMAP_DECIMALS = 2
 # Grid listeners of a compas_acoustics ray-tracing run (services/grid_heatmap_service.py): the grid
 # points go to one EnergyMap that keeps, per point and source, what renders its IR later
 # (compas_acoustics hybrid.stored). Each point's IRs render only when the point is selected or
 # activated (POST /api/pyroomacoustics/grid-point-ir, CPU-light job variant "grid_point_ir").
+GRID_HEATMAP_DECIMALS = 2  # rounding of the heatmap documents
 GRID_HEATMAP_DIR = str(BACKEND_DIR / "temp" / "simulations" / "grid_heatmaps")  # + /<simulation id>/
 # Saved with the soundscape (routers/soundscape.py): <model dir>/GRID_HEATMAP_SAVED_DIRNAME/<simulation id>/, and
 # restored to GRID_HEATMAP_DIR on load, so the heatmap and the on-demand IRs outlive the temp janitor.

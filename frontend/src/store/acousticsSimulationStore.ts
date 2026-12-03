@@ -18,7 +18,7 @@ import { create } from 'zustand';
 import { temporal } from 'zundo';
 import { devtools } from 'zustand/middleware';
 import type {
-  SimulationCardMode,
+  AcousticSimulationMode,
   SimulationConfig,
   ResonanceSimulationConfig,
   ResonanceRoom,
@@ -50,7 +50,7 @@ import { clampRoomBounds, defaultResonanceMaterials } from '@/lib/audio/utils/re
 // Simulation runs are NOT undo steps: their run state and results (written by
 // the polling jobs) are excluded from step detection and always kept live when
 // a snapshot is applied, so Ctrl+Z can never discard a finished simulation.
-// View-only card fields (expanded panels, chosen heatmap metric, isolation) are
+// View-only card fields (expanded panels, chosen gradient metric, isolation) are
 // excluded the same way. Card activation / expansion are navigation state —
 // they follow their card by id across undo instead of being restored.
 
@@ -178,7 +178,7 @@ export interface AcousticsSimulationStoreState {
    * `resonanceBounds` overrides the new ShoeBox room's initial AABB (default:
    * the model bounds). The Home stage passes bounds fitted to its sounds.
    */
-  handleAddConfig: (mode: SimulationCardMode, resonanceBounds?: ResonanceRoomBounds) => void;
+  handleAddConfig: (mode: AcousticSimulationMode, resonanceBounds?: ResonanceRoomBounds) => void;
   handleRemoveConfig: (index: number) => void;
   handleReorderConfigs: (from: number, to: number) => void;
   /** Ctrl+drag duplicate — deep-clones the config at `from` and inserts at `toInsertion`. */
@@ -287,8 +287,6 @@ export const useAcousticsSimulationStore = create<AcousticsSimulationStoreState>
               break;
 
             case 'hybrid':
-            case 'hybrid2':
-              // Hybrid simulation 2 is a hybrid card (same run, results, recovery) with the crossover-band UI
               newConfig = {
                 id,
                 display_name: name,
@@ -296,9 +294,8 @@ export const useAcousticsSimulationStore = create<AcousticsSimulationStoreState>
                 state: 'before-simulation',
                 createdAt: timestamp,
                 simulationInstanceId: `hybrid_${timestamp}`,
-                // Hybrid simulation 2 matches the parts' levels at the crossover unless the user turns it off
-                settings: mode === 'hybrid2' ? { ...defaultHybridSettings(), level_match: true } : defaultHybridSettings(),
-                ...(mode === 'hybrid2' ? { uiVersion: 2 as const } : {}),
+                // a new card matches the parts' levels at the crossover unless the user turns it off
+                settings: { ...defaultHybridSettings(), level_match: true },
                 faceToMaterialMap: new Map(),
                 isRunning: false,
                 progress: 0,

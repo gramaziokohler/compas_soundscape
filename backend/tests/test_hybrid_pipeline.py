@@ -177,7 +177,7 @@ def test_foa_bands_point_at_the_source(tmp_path):
 
 
 def test_wave_part_alone_runs_to_the_crossover(tmp_path):
-    """parts="wave" (Hybrid simulation 2 with the rays off): PFFDTD alone, up to the crossover."""
+    """parts="wave" (the hybrid card with the rays off): PFFDTD alone, up to the crossover."""
     from services.hybrid_single_part import METHOD_WAVE_ONLY
 
     result, results, entry, ir = _run(tmp_path, "mono", parts="wave", crossover_mode="manual", crossover_hz=300.0, duration=0.4)
@@ -190,7 +190,7 @@ def test_wave_part_alone_runs_to_the_crossover(tmp_path):
 
 
 def test_rays_alone_cover_the_full_band(tmp_path):
-    """parts="rays" (Hybrid simulation 2 with the wave part off): compas_acoustics alone, full band."""
+    """parts="rays" (the hybrid card with the wave part off): compas_acoustics alone, full band."""
     from services.hybrid_single_part import METHOD_RAYS_ONLY
 
     result, results, entry, ir = _run(tmp_path, "mono", parts="rays")

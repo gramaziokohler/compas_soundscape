@@ -144,7 +144,7 @@ export function RangeSlider({
   const fieldWidthCh = estimateFieldWidthCh(min, max, resolvedPrecision);
   const fillPercent = max > min ? Math.min(100, Math.max(0, ((value - min) / (max - min)) * 100)) : 0;
   const sliderStyle = {
-    // --section-accent: a card section's colour (e.g. the selected part of Hybrid simulation 2)
+    // --section-accent: a card section's colour (e.g. the selected part of the hybrid card)
     "--slider-color": color ?? (onBlueBackground ? "var(--color-on-blue)" : "var(--section-accent, var(--color-primary))"),
     "--slider-fill": `${fillPercent}%`,
   } as CSSProperties;

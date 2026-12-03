@@ -16,7 +16,7 @@ type BBox = { min: [number, number, number]; max: [number, number, number] };
 type SpacingField = 'xSpacing' | 'ySpacing' | 'zOffset';
 
 export interface SurfaceGridEditorProps {
-  /** The surface being edited (grid listener or heatmap). */
+  /** The surface being edited (a grid listener). */
   grid: GridListenerData;
   color: string;
   onComputeBounds: (objectIds: string[]) => BBox | null;
@@ -52,8 +52,7 @@ const PLACEMENT_OPTIONS = [
 /**
  * SurfaceGridEditor Component
  *
- * Defines a grid of points over a surface — shared by the Grid listener and the
- * Heatmap cards. While there is no boundary yet, the user picks how to define it:
+ * Defines a grid of points over a surface (the Grid listener card). While there is no boundary yet, the user picks how to define it:
  * "Select objects" (bounding box of picked surfaces, default) or "Draw area"
  * (polygon drawn in the viewer, points clipped to it). Once confirmed, it shows
  * the point count, a recreate button and the spacing / offset sliders.

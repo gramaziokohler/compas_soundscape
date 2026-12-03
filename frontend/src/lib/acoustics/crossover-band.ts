@@ -1,5 +1,5 @@
 /**
- * Pure helpers of the crossover band (Hybrid simulation 2): the log frequency axis, the handle's
+ * Pure helpers of the crossover band (the hybrid card): the log frequency axis, the handle's
  * snapping to the recommended crossover, the GPU limit of the wave part and the decorative curves.
  */
 
@@ -96,7 +96,7 @@ export function hybridWaveBand(
 
 /**
  * The GPU memory warning of a hybrid card's wave grid (null when it fits, is unknown, or the rays run
- * alone). Hybrid simulation 2 shows it at the top of the card and does not start a run while it is set.
+ * alone). The hybrid card shows it at the top of the card and does not start a run while it is set.
  */
 export function hybridWaveGpuWarning(
   settings: HybridSettings,

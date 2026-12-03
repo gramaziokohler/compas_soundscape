@@ -28,3 +28,10 @@ export const PATHS = {
   outDir: 'out',
   videoAssets: '../video/assets',
 };
+
+// The app on localhost calls the API at PROD_API; the recorder reroutes it to the side
+// demo backend (demo_backend.py: Cloudflare Access off, one demo identity).
+export const PROD_API = 'http://localhost:8000';
+export const DEMO_API = 'http://localhost:8010';
+export const MODEL_ID = 'd6aae1de14';
+export const MODEL_URL = `${APP_URL}/?model_id=${MODEL_ID}`;

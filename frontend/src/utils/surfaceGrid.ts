@@ -1,6 +1,6 @@
 /**
- * Pure state transitions shared by every "points over a surface" listener —
- * grid listeners and heatmaps. Each returns a NEW object (stores keep history
+ * Pure state transitions of a "points over a surface" listener (grid
+ * listeners). Each returns a NEW object (stores keep history
  * references), with its points laid out again from the boundary.
  */
 
@@ -76,7 +76,7 @@ export function duplicateItemAt<T extends { id: string; name: string }>(
   return next;
 }
 
-/** Unique id with a prefix (`grid-listener-…`, `heatmap-listener-…`). */
+/** Unique id with a prefix (e.g. `grid-listener-…`). */
 export function surfaceGridId(prefix: string): string {
   return `${prefix}${Date.now()}-${Math.random().toString(36).slice(2, 11)}`;
 }

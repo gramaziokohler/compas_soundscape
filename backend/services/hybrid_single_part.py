@@ -1,6 +1,6 @@
 """Single-part runs of the hybrid card: the wave solver alone, or the rays alone.
 
-The "Hybrid simulation 2" card can switch either part off (form field ``parts``). The job then runs
+The hybrid card can switch either part off (form field ``parts``). The job then runs
 one engine, but keeps the hybrid's planning (room, Schroeder frequency) and writes its results like
 a hybrid run: PFFDTD file names, results JSON and result payload, with the ``hybrid`` header and its
 ``parts``. So the card's import, refresh recovery and read-outs stay the same.

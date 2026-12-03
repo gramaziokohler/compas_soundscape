@@ -23,7 +23,6 @@ import { PffdtdSimulationSettings } from './PffdtdSimulationSettings';
 import { SimulationPreflightPanel, type PreflightPanelControl } from './SimulationPreflightPanel';
 import { PffdtdVoxelPreviewPanel, type VoxelPreviewControl } from './PffdtdVoxelPreviewPanel';
 import { HybridSimulationSettings } from './HybridSimulationSettings';
-import { Hybrid2SimulationSettings } from './Hybrid2SimulationSettings';
 import { isGeometricSimulation, materialColumnsType } from '@/types/acoustics';
 import type { SimulationConfig, PyroomAcousticsSimulationConfig } from '@/types/acoustics';
 import type { AcousticMaterial } from '@/types/materials';
@@ -49,11 +48,11 @@ interface SimulationSetupContentProps {
   /** Voxel preview wiring (PFFDTD cards). */
   voxelPreview?: VoxelPreviewControl;
   /**
-   * Hybrid simulation 2: the body of its Check or Run step. When given, it replaces the
+   * Hybrid card: the body of its Check or Run step. When given, it replaces the
    * settings; the headless material section stays mounted so the materials keep showing.
    */
   stepBody?: React.ReactNode;
-  /** Hybrid simulation 2 on its Results / Run step: only the headless material section is mounted. */
+  /** Hybrid card on its Results / Run step: only the headless material section is mounted. */
   bodyHidden?: boolean;
 }
 
@@ -79,7 +78,6 @@ export function SimulationSetupContent({
 }: SimulationSetupContentProps) {
   // the settings, panels and previews give way to a step's body, or to nothing (bodyHidden)
   const replaced = bodyHidden || !!stepBody;
-  const isHybrid2 = config.type === 'hybrid' && config.uiVersion === 2;
   // Extract persisted Speckle state from config
   const initialAssignments = (config as any).speckleMaterialAssignments as Record<string, string> | undefined;
   const initialLayerName = (config as any).speckleLayerName as string | null | undefined;
@@ -106,7 +104,7 @@ export function SimulationSetupContent({
         onIsolationChange={onIsolationChange}
       />
 
-      {/* Hybrid simulation 2, Check step: the geometry check in place of the settings */}
+      {/* Hybrid card, Check step: the geometry check in place of the settings */}
       {!bodyHidden && stepBody}
 
       {/* Pyroomacoustics Settings */}
@@ -126,13 +124,7 @@ export function SimulationSetupContent({
       )}
 
       {/* Hybrid (wave below the crossover, rays above) settings */}
-      {!replaced && config.type === 'hybrid' && isHybrid2 && (
-        <Hybrid2SimulationSettings
-          config={config}
-          onUpdateConfig={(updates) => onUpdateConfig(updates as Partial<SimulationConfig>)}
-        />
-      )}
-      {!replaced && config.type === 'hybrid' && !isHybrid2 && (
+      {!replaced && config.type === 'hybrid' && (
         <HybridSimulationSettings
           config={config}
           onUpdateConfig={(updates) => onUpdateConfig(updates as Partial<SimulationConfig>)}
@@ -140,8 +132,8 @@ export function SimulationSetupContent({
       )}
 
       {/* Pre-simulation geometry check: the exact mesh the engine will use */}
-      {/* (Hybrid simulation 2 shows it as its own step: stepBody) */}
-      {preflight && isGeometricSimulation(config) && !isHybrid2 && (
+      {/* (the hybrid card shows it as its own step: stepBody) */}
+      {preflight && isGeometricSimulation(config) && config.type !== 'hybrid' && (
         <SimulationPreflightPanel
           configId={config.id}
           engine="pyroomacoustics"

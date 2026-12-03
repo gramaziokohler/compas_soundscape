@@ -1,5 +1,5 @@
 /**
- * Hybrid2CheckPanel — the Check step of "Hybrid simulation 2": the geometry check, laid out from
+ * HybridCheckPanel — the Check step of the hybrid card: the geometry check, laid out from
  * the verdict down to the details.
  *
  * 1. Status: running (progress, Cancel), not checked yet, or the verdict (ready / warnings to review
@@ -29,7 +29,7 @@ import { PreflightPreviewControls } from './PreflightPreviewControls';
 import type { PreflightPanelControl } from './SimulationPreflightPanel';
 import type { PreflightStats } from '@/types/simulationPreflight';
 
-interface Hybrid2CheckPanelProps extends PreflightPanelControl {
+interface HybridCheckPanelProps extends PreflightPanelControl {
   configId: string;
   /** A "Start simulation" button at the end (a completed card has no footer button). */
   onStart?: () => void;
@@ -76,7 +76,7 @@ function statsDetails(stats: PreflightStats): string[] {
   return rows;
 }
 
-export function Hybrid2CheckPanel({
+export function HybridCheckPanel({
   configId,
   currentSignature,
   onRun,
@@ -87,7 +87,7 @@ export function Hybrid2CheckPanel({
   onStart,
   startDisabled = false,
   startDisabledReason,
-}: Hybrid2CheckPanelProps) {
+}: HybridCheckPanelProps) {
   const entry = useSimulationPreflightStore((s) => s.entries[configId]);
   const previewConfigId = useSimulationPreflightStore((s) => s.previewConfigId);
   const setPreviewConfig = useSimulationPreflightStore((s) => s.setPreviewConfig);
