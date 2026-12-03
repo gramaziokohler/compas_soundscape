@@ -29,7 +29,20 @@ The operational scripts live **outside this repo**, in `C:\compas\`. Their full 
 Nothing is deployed by hand. Every `DeployPollSeconds`, the supervisor:
 
 1. Runs `git fetch`. If `origin/master` moved, it runs `git pull`.
-2. Runs `npm run build` if `frontend/` changed.
+2. **Checks frontend deps by content.** It hashes `frontend/package.json` + `pnpm-lock.yaml` and
+   compares the result with `logs\frontend-deps.sha256`. If they differ, it stops the frontend, runs
+   `corepack pnpm@<PnpmVersion> install --frozen-lockfile` with the user's pnpm store
+   (`PnpmStoreDir`; SYSTEM's own store would make pnpm purge `node_modules`), restores the
+   lockfile pnpm rewrites (`git checkout -- frontend/pnpm-lock.yaml`), and writes the stamp only on
+   success; the change then counts as a frontend change. On failure it writes
+   `logs\frontend-deps.failed`, starts the old frontend again, skips the build and restarts nothing;
+   it retries only when the hash changes or on `compas deps`. Log: `logs\frontend-install.log`.
+   A new npm dependency therefore needs no manual step. `PnpmVersion` (10.34.9) matches the pnpm that
+   built production's `node_modules` (`node_modules\.modules.yaml`); settings in `config.psd1`
+   (`CorepackCmd`, `PnpmVersion`, `PnpmStoreDir`, `CorepackHome`). The frontend is down from the stop
+   to the restart (about 90 s).
+   Then it runs `npm run build` if `frontend/` changed. A failed build is not caught: the frontend is
+   restarted anyway, so check `frontend-build.log` after a deploy that changed the frontend.
 3. **Checks Python deps by content.** It filters `requirements.txt` by dropping the
    the requirements file, hashes the result, and compares it with
    `logs\requirements.sha256`. If they differ, it runs `pip install -r` on the filtered file and
@@ -38,7 +51,7 @@ Nothing is deployed by hand. Every `DeployPollSeconds`, the supervisor:
 4. **Keeps PFFDTD in sync.** It updates the `compas-pffdtd` env when `environment.yml` changed, and
    rebuilds the CUDA engine when the `c_cuda/` sources, the arch or the CUDA version changed. Both
    checks compare content hashes in `logs\pffdtd-*.stamp`.
-6. Restarts the API, the frontend and nginx if the frontend changed, then the workers (GPU, CPU,
+5. Restarts the API, the frontend and nginx if the frontend changed, then the workers (GPU, CPU,
    SA3, PFFDTD).
 
 Step 4 moves loaded `.exe` files aside before building (Windows allows renaming them, not
