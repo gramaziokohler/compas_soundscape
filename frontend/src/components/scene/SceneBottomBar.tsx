@@ -13,6 +13,7 @@ import { SceneVolumeButton } from '@/components/scene/SceneVolumeButton';
 import { SceneRenderStyleButton } from '@/components/scene/SceneRenderStyleButton';
 import { BugReportButton } from '@/components/scene/BugReportButton';
 import { ModelPill } from '@/components/scene/model-version/ModelPill';
+import { BetaBadge } from '@/components/scene/BetaBadge';
 import { useSceneWorkflowStore, useUIStore, useWorkspaceStore, useTransportTimeStore, useShareViewStore, selectTransportWholeSeconds, selectHasSaveTarget, selectIsReadOnlyWorkspace, selectHasNewerSave } from '@/store';
 import { useHomeStageHasWork } from '@/hooks/useHomeStageHasWork';
 import { CircleHelp, Headphones } from 'lucide-react';
@@ -92,7 +93,7 @@ export interface SceneBottomBarProps {
  *
  * Full-width frosted control strip docked to the bottom edge. Groups every
  * scene-level control by intent:
- *   left   — app: report a bug (Detailed mode), home, undo/redo, save (shown
+ *   left   — app: report a bug (Detailed mode), home + "beta" superscript, undo/redo, save (shown
  *            greyed with a "view only" hint in someone else's workspace)
  *   center — playback of the selected scene: play/pause, stop, time, timeline,
  *            plus snap / zoom / export while the DAW is expanded (portaled by DAWDock);
@@ -159,6 +160,7 @@ export function SceneBottomBar(props: SceneBottomBarProps) {
           // Share view: the wordmark only — the app home is behind a login.
           <>
             <span className="scene-bottom-bar__brand scene-bottom-bar__brand--static">{APP_BRAND}</span>
+            <BetaBadge />
             <span className="bar-headphones-hint" role="note" title={SHARE_VIEW.HEADPHONES_HINT_TITLE}>
               <span className="bar-headphones-hint__icon" aria-hidden="true">
                 <Headphones size={ICON} strokeWidth={2.25} />
@@ -186,6 +188,7 @@ export function SceneBottomBar(props: SceneBottomBarProps) {
         >
           {APP_BRAND}
         </button>
+        <BetaBadge />
         <div className="scene-bottom-bar__sep" />
         <UndoRedoToolbar />
         {isViewerReady && onSaveSoundscape && (!enableAutoSave || isReadOnly) && (

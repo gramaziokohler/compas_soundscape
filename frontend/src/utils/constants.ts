@@ -478,6 +478,13 @@ export const NOTIFICATIONS = {
 /** App wordmark (bottom-bar home button; the share view's static brand). */
 export const APP_BRAND = 'Sound is blue';
 
+/** "beta" superscript on the bottom-bar wordmark (components/scene/BetaBadge.tsx). */
+export const BETA_BADGE = {
+  LABEL: 'beta',
+  TITLE: 'Sound is blue is in beta',
+  MESSAGE: 'Updates land often and may reload the page without warning.',
+} as const;
+
 // Public read-only share view (/share/<share_id>) — backend routers/share.py.
 export const SHARE_VIEW = {
   /** Route segment of the share page (app/share/[shareId]). */
