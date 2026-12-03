@@ -9,7 +9,7 @@
  */
 
 import * as THREE from 'three';
-// @ts-expect-error — earcut lacks type declarations; used as transitive dependency via Three.js
+// @ts-expect-error — earcut ships no type declarations
 import earcut from 'earcut';
 
 /**

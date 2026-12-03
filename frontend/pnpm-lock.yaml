@@ -20,6 +20,9 @@ importers:
       dotenv:
         specifier: ^17.2.4
         version: 17.4.1
+      earcut:
+        specifier: ^3.0.1
+        version: 3.0.1
       fuse.js:
         specifier: ^7.5.0
         version: 7.5.0

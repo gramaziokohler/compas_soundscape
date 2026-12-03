@@ -171,6 +171,9 @@ scripts/*
 !scripts/sync_claude_rules.py
 !scripts/gen_code_map.py
 !scripts/rebuild_ca_integration.py
+!scripts/list_client_diagnostics.py
+!scripts/fix_mojibake.py
+!scripts/ambisonic_bridge/
 scripts/loadtest/results/
 
 .ruff_cache
