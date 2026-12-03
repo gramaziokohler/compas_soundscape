@@ -5,128 +5,57 @@ alwaysApply: true
 
 # Global Rules — compas_soundscape
 
-## Backend Architecture Law
+These complement `AGENTS.md` (machines, gates, tiers, git flow, hard rules) and do not repeat it.
 
-Layer order is strict: **routers → services → utils**
+## Backend layers
 
-- **Routers**: validate input (Pydantic schemas from `models/schemas.py`), read session ID, dispatch to service, return response. No business logic.
-- **Services**: own all business logic, ML calls, and external API calls.
-- **Utils**: stateless pure helpers. No service imports, no FastAPI imports.
+Order is strict: **routers → services → utils**.
+- **Routers** validate input (schemas from `models/schemas.py`), read the session/workspace id, dispatch to a
+  service, return. No business logic.
+- **Services** own business logic, ML calls and external APIs. **Utils** are stateless helpers: no service or
+  FastAPI imports.
+- **Dependency injection:** services are created in `main.py` and handed to routers through
+  `init_<name>_router(service)`, stored in a module-level `_service` global. Never instantiate a service inside
+  a router or util.
+- Every literal (number, path, timeout, model parameter) lives in `config/constants.py`; every request/response
+  type in `models/schemas.py`.
+- Request handlers write files only under `backend/temp/` (transient; the janitor deletes them after 24 h),
+  scoped by workspace id, e.g. `temp/static/sounds/generated/<session_id>/`, `temp/simulations/<job_id>.json`,
+  `temp/uploads/`. Anything a user must find again later belongs under `backend/data/`.
 
-### Dependency Injection
+## Frontend
 
-Services are instantiated in `main.py` and injected into routers via module-level globals:
+- Stores from the `@/store` barrel only; never import a store file directly. Adding a store: `zustand-stores.mdc`.
+- Backend calls: typed methods on `apiService` in `services/api.ts` (`fetchWithErrorHandling()`,
+  `credentials: 'include'`); never raw `fetch` in components or hooks.
+- Colours only from CSS custom properties in `app/globals.css` (Tailwind classes like `text-primary` map to them
+  through `@theme inline`). No hex, rgba or named colours in components or `constants.ts`. Three.js / Canvas
+  colour patterns: `ui-conventions.mdc`.
+- Card spacing is token-driven (`--card-space-*`, `--card-gap-*`, `.card-shell`, `.card-stack*`, `.card-field*`,
+  `.card-label`, `.card-collapse-body`); the Card owns its inset, so no ad-hoc `space-y-*`/`mb-*`/`px-*` inside.
+- TypeScript strict, no `any`; a type assertion only at a verified system boundary, with a comment. Path alias
+  `@/*` → `src/*`; no relative import climbing more than one level. Domain types in `src/types/<domain>.ts`,
+  re-exported from `src/types/index.ts`.
 
-```python
-# main.py
-llm_service = LLMService(client)
-generation.init_generation_router(llm_service)
+## File encoding (UTF-8 without BOM)
 
-# routers/generation.py
-_llm_service = None
-def init_generation_router(service):
-    global _llm_service
-    _llm_service = service
-```
+Commit `63496ba` once rewrote `utils/constants.ts` as UTF-8 read as cp1252, turning every `…`, `—`, `→`, `é` and
+emoji into 2–4 garbage characters starting with `â`/`Ã`/`ð`.
+- Never rewrite source through Windows PowerShell 5.1 text cmdlets without `-Encoding utf8` (and `-Raw`); prefer
+  the Edit/Write tools. Python: always `open(path, encoding="utf-8")`.
+- Some files are committed with CRLF: a script edit must keep the original line endings (write bytes /
+  `newline=""`), or the diff balloons to the whole file.
+- After a scripted bulk edit, grep for mojibake: `[âÃÂð][\x{80}-\x{BF}\x{152}-\x{2122}]` (ripgrep) must match
+  nothing. Repair with `python scripts/fix_mojibake.py <file>...`, then check `git diff --stat`.
 
-Never instantiate services inside routers or utils.
+## Debugging discipline (any unexpected behaviour)
 
-### Constants & Schemas
-
-- ALL backend magic numbers and paths → `backend/config/constants.py`. Never hardcode literals in routers or services.
-- ALL Pydantic request/response types → `backend/models/schemas.py`.
-
-### Session & File Persistence
-
-- Session ID available as `request.state.session_id` (injected by `middleware/session.py`)
-- ALL generated files must be scoped under `backend/temp/`:
-  - Generated audio: `temp/static/sounds/generated/<session_id>/`
-  - Uploaded IRs: `temp/static/impulse_responses/`
-  - Simulation results + progress: `temp/simulations/<job_id>.json`
-  - Staged uploads: `temp/uploads/`
-- Never write files outside `temp/` from a request handler.
-
-### Heavy Jobs — Never Block
-
-See `task-queue.mdc` for detail. Short version: **never** call ML inference, an LLM API, or acoustic
-simulation synchronously inside a request handler. Always enqueue via `services/job_store.py.enqueue()`
-and return `{job_id, position, total}` immediately.
-
----
-
-## Frontend Architecture Law
-
-### State Management
-
-- Always import stores from `@/store` (barrel at `frontend/src/store/index.ts`).
-- Never import a store file directly (e.g. `from '@/store/soundscapeStore'`).
-- See `zustand-stores.mdc` for how to add or modify stores.
-
-### API Calls
-
-- All backend calls use `fetchWithErrorHandling()` from `frontend/src/services/api.ts`.
-- Always include `credentials: 'include'` (session cookie auth).
-- Add typed methods to the `apiService` object — never call raw `fetch` for backend routes.
-
-### Styling
-
-- Colors via CSS custom properties from `frontend/src/app/globals.css` only.
-- Never write hex, rgba, or named colors in component files or `constants.ts`.
-- Tailwind classes (`text-primary`, `bg-secondary-light`, `shadow-md`) work via `@theme inline` in `globals.css`.
-- Card vertical spacing is token-driven (`--card-space-*` / `--card-gap-*` + `.card-shell`,
-  `.card-stack*`, `.card-field*`, `.card-label`, `.card-collapse-body` in `globals.css`). Never add
-  ad-hoc `space-y-*`/`mb-*`/`px-*` spacing to card content — Card owns the inset.
-- See `ui-conventions.mdc` for Three.js / Canvas 2D color patterns and the Card rhythm tokens.
-
-### TypeScript
-
-- Strict mode. `pnpm build` (from `frontend/`) must pass with 0 errors before any commit.
-- No `any`. Use type assertions only at verified system boundaries with an explanatory comment.
-- Path alias: always `@/*` → `src/*`. Avoid relative `../../` imports more than one level up.
-- Domain types in `src/types/<domain>.ts`, exported from `src/types/index.ts`.
-
----
-
-## File Encoding (UTF-8 only)
-
-All source files are UTF-8 without BOM (`.editorconfig` `charset = utf-8`). Commit `63496ba`
-rewrote `utils/constants.ts` as UTF-8-read-as-cp1252, so every `…`, `—`, `→`, `é` and emoji in
-the UI turned into 2–4 character garbage starting with `â` / `Ã` / `ð` (e.g. the Speckle upload
-status messages). Examples are described rather than pasted here so this file passes its own grep.
-
-- **Never rewrite source files through Windows PowerShell 5.1 text cmdlets without an encoding.**
-  `Get-Content`/`Set-Content`/`Add-Content` default to the ANSI codepage (cp1252). Use the Edit/Write
-  tools, or pass `-Encoding utf8` to both the read and the write (and `-Raw` to keep line endings).
-  Same for Python: always `open(path, encoding="utf-8")`, never the platform default.
-- **After any scripted bulk edit, grep for mojibake** before committing:
-  `[âÃÂð][\x{80}-\x{BF}\x{152}-\x{2122}]` (ripgrep) — should match nothing.
-- **To repair a corrupted file**, run `python scripts/fix_mojibake.py <file>...`. It only reverses
-  runs that decode cleanly, so correct characters added later are left alone. Don't retype the
-  characters by hand, and check `git diff --stat` shows the same line count afterwards.
-
----
-
-## Debugging Discipline
-
-Applies to any unexpected-behavior bug (state sync, timing/race conditions, stale values) — not
-just persistence.
-
-1. **Instrument before you fix.** Add targeted logs at the write site, the read site, and every
-   place the value is set — *before* writing fix code. A speculative fix (delay, reorder, extra
-   gate) that isn't grounded in a log trace burns a round trip whether or not it happens to work.
-2. **Verify the actual source of truth before wiring anything to it.** Before adding persistence,
-   a sync effect, or a fix to a store field/prop/context value, grep the consuming component to
-   confirm it actually reads from that source — not a local `useState` or a different field.
-   With 24 stores plus local state coexisting, assuming the "obvious" owner is correct is the
-   most common trap in this codebase.
-3. **Fix the root cause, not the observed symptom.** A `setTimeout`/delay/reorder that makes a
-   symptom disappear means you haven't found the cause yet. When a value changes unexpectedly,
-   grep for *every* setter/caller of it — not just the one you noticed — before calling it fixed.
-4. **For timing bugs, check structure before adding timing patches.** Check Suspense boundaries,
-   effect ordering, and mount order first. A structural fix (e.g. moving code outside a Suspense
-   boundary) is more likely correct than an ad hoc delay, and often resolves several symptoms at
-   once instead of one.
-5. **Gate mount-time side effects that write shared state.** Any effect that fires on mount and
-   writes to shared/persisted state (auto-save, auto-advance, sync effects) must be gated behind
-   a ref/flag that starts `false` and flips `true` only after init/restore completes — otherwise
-   it can clobber a value just restored from storage, props, or the server.
+1. **Instrument before you fix:** `[dbg:*]` logs at the write site, the read site and every setter, before any fix.
+   A delay, reorder or extra gate not grounded in a log trace is a guess.
+2. **Verify the source of truth:** grep the consumer to confirm what it actually reads (store field, local
+   `useState`, a different field) before wiring persistence or a sync to it. With ~45 stores plus local state,
+   the "obvious" owner is often wrong.
+3. **Fix the root cause:** if a value changes unexpectedly, grep every setter/caller, not just the first found.
+4. **Timing bugs: structure first** — Suspense boundaries, effect order, mount order — before any delay.
+5. **Gate mount-time writes to shared state** (auto-save, auto-advance, sync effects) behind a ref that flips
+   only after init/restore completes, so they cannot clobber a restored value.

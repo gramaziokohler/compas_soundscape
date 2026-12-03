@@ -9,7 +9,7 @@ Routine UI, layout, styling, routing, and component work ends when the code is w
 Do not start the backend/frontend, open a browser, take screenshots, or run Playwright
 as a post-edit checklist.
 
-Start the app (`run-app`) and use the browser (`ui-verify`, Playwright, chrome-devtools)
+Start the app (`run-app` skill) and use a browser (the built-in browser pane, Playwright, chrome-devtools)
 only when:
 
 - the user asked to run / open / verify the app, or
