@@ -1,0 +1,5 @@
+# Install with pip in a plain venv (NOT conda): the Windows pip wheel of
+# sounddevice >= 0.5.1 bundles the ASIO-enabled PortAudio DLL.
+sounddevice>=0.5.1
+numpy>=1.24
+websockets>=13.0
