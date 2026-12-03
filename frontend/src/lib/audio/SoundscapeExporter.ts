@@ -9,14 +9,14 @@
  * - binaural: 2-channel HRTF binaural with linked-stereo limiter
  * - foa:      4-channel 1st order raw ambisonics (no limiter)
  * - toa:      16-channel 3rd order raw ambisonics (no limiter)
- * - stems:    one dry 24-bit mono WAV per track (zip), full timeline, no distance
+ * - stems:    one dry 16-bit mono FLAC per track (zip), full timeline, no distance
  *
  * Supported audio modes:
  * - Anechoic:     AmbisonicMonoEncoder → ambisonic mix → format decoder
  * - AmbisonicIR:  AmbisonicConvolver (IR) → ambisonic mix → format decoder
  * - Resonance:    Google Resonance Audio scene → format output tap
  *
- * All exports use 24-bit PCM WAV encoding.
+ * Mix exports use 24-bit PCM WAV. Dry tracks are 16-bit FLAC.
  */
 
 import type {
@@ -38,7 +38,7 @@ import { computeMuteSolo } from './utils/mute-solo';
 import { applyOmniToEncoder, toOmniFilter } from './utils/global-source';
 import { groupDryStems, resolveClipEntityPosition, type StemEntityRef } from './utils/stem-groups';
 import { zipFiles } from './utils/zip-files';
-import { AUDIO_CONTROL, GLOBAL_SOURCE } from '@/utils/constants';
+import { AUDIO_CONTROL, DRY_STEM_EXPORT, GLOBAL_SOURCE } from '@/utils/constants';
 import { dbfsToLinear } from '@/utils/utils';
 import { assignSourceRooms, isolateResonanceDirectPath } from './utils/resonance-rooms';
 import type { ResonanceExportRoom } from '@/types/audio';
@@ -236,7 +236,7 @@ interface WrittenStem {
 }
 
 /**
- * One 24-bit mono WAV per track, each exactly the timeline long. Silence before
+ * One 16-bit mono FLAC per track, each exactly the timeline long. Silence before
  * a clip is its start time. No distance, no room, no ambisonic encoding.
  * Trims, fades and per-clip pitch and level are in the file. The track slider
  * is not: `volume` in the manifest is the linear gain for Three.js
@@ -309,13 +309,14 @@ async function exportDryStems(
         fade,
       );
       const rendered = await offline.startRendering();
-      const wav = new Uint8Array(await audioBufferToWavBlob24(rendered).arrayBuffer());
+      const { encodeMonoFlac16 } = await import('./utils/flac-encode');
+      const flac = await encodeMonoFlac16(rendered);
 
       fileOrder += 1;
       const place = stem.position
         ? `__${stem.position.map((v) => v.toFixed(3)).join('_')}`
         : '';
-      const file = `tracks/${String(fileOrder).padStart(2, '0')}-${safeStemName(sound.displayName)}${place}.wav`;
+      const file = `tracks/${String(fileOrder).padStart(2, '0')}-${safeStemName(sound.displayName)}${place}.flac`;
       written.push({
         soundId: sound.id,
         displayName: sound.displayName,
@@ -323,7 +324,7 @@ async function exportDryStems(
         position: stem.position,
         global,
       });
-      stemFiles.push({ name: file, data: wav });
+      stemFiles.push({ name: file, data: flac });
       onProgress?.(Math.min(0.9, fileOrder / Math.max(activeSounds.length, 1)));
     }
   }
@@ -351,13 +352,15 @@ async function exportDryStems(
     units: 'meters',
     coordinate_system: 'right-handed, Z-up. +Z is up. Yaw 0 looks along (0, -1, 0).',
     sample_rate: config.sampleRate,
-    bit_depth: 24,
+    format: 'flac',
+    bit_depth: DRY_STEM_EXPORT.BIT_DEPTH,
+    flac_compression_level: DRY_STEM_EXPORT.FLAC_COMPRESSION_LEVEL,
     channels: 1,
     duration_s: durationMs / 1000,
     duration_samples: totalSamples,
     master_volume: Math.round((config.masterVolume ?? 1) * 1e6) / 1e6,
     distance: { model: 'inverse', ref_distance: 1, rolloff_factor: 1 },
-    notes: 'Dry mono stems of one timeline. Sample 0 is the start and every file has duration_samples samples. Silence is the schedule. Trims, fades and per-clip pitch and level are in the file. volume is the track slider as a linear gain for Three.js Audio.setVolume (1 = slider at the calibration anchor, 2 = +6 dB). master_volume is the scene slider, a GainNode after the listener. Distance is not in the file. For global false, use PositionalAudio with the distance block (gain = ref_distance / max(ref_distance, distance)). For global true, play at volume with no distance; position is where it sits when Global is turned off, and then the same distance block applies.',
+    notes: `Dry mono stems of one timeline, ${DRY_STEM_EXPORT.BIT_DEPTH}-bit FLAC at compression level ${DRY_STEM_EXPORT.FLAC_COMPRESSION_LEVEL}. Decoding a file yields duration_samples samples at sample_rate. Sample 0 is the start and there is no encoder delay. Silence is the schedule. Trims, fades and per-clip pitch and level are in the file. volume is the track slider as a linear gain for Three.js Audio.setVolume (1 = slider at the calibration anchor, 2 = +6 dB). master_volume is the scene slider, a GainNode after the listener. Distance is not in the file. For global false, use PositionalAudio with the distance block (gain = ref_distance / max(ref_distance, distance)). For global true, play at volume with no distance; position is where it sits when Global is turned off, and then the same distance block applies.`,
     sources,
   };
 

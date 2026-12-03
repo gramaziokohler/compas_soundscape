@@ -1670,6 +1670,14 @@ export const AUDIO_CONTROL = {
   }
 } as const;
 
+/** Dry-track download: 16-bit FLAC at the encoder's highest compression. */
+export const DRY_STEM_EXPORT = {
+  BIT_DEPTH: 16,
+  FLAC_COMPRESSION_LEVEL: 8,
+  /** Samples encoded between yields so a long timeline does not freeze the page. */
+  ENCODE_CHUNK_SAMPLES: 48_000,
+} as const;
+
 // ============================================================================
 // Foley FX Editor
 // ============================================================================
