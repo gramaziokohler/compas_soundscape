@@ -178,7 +178,9 @@ CPU queue and land in `backend/data/directivities/<user_hash>/`.
 ## 1. Environment file (repo root `.env`)
 
 The backend and the workers load `.env.local` (overrides) then `.env` from the
-repo root. Create/keep them there. Recognized keys (values never printed here):
+repo root. Both are gitignored: on a new machine copy the tracked template
+`.env.example` to `.env`, then put keys and tokens in `.env` or `.env.local`, never in
+`.env.example`. Recognized keys (values never printed here):
 
 | Variable | Purpose | Required? |
 | -------- | ------- | --------- |

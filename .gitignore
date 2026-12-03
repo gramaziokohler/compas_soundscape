@@ -104,7 +104,8 @@ celerybeat-schedule
 # SageMath parsed files
 *.sage.py
 
-# dotenv
+# dotenv: .env and .env.local hold local settings and secrets; .env.example is the tracked template
+.env
 .env.local
 
 # virtualenv

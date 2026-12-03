@@ -22,7 +22,7 @@ The operational scripts live **outside this repo**, in `C:\compas\`. Their full 
 | Supervisor | Scheduled task `CompasSupervisor` (SYSTEM, at boot) → `compas-supervisor.ps1` |
 | Request path | Cloudflare Access → tunnel → nginx :80 → `/api/*` FastAPI :8000, `/` Next :3000 |
 | Logs | `C:\compas\logs\`: `supervisor.log`, `<Service>.out.log` / `.err.log`, `frontend-build.log`, `pip-install.log`, `pyroomacoustics-build.log`, `pffdtd-build.log`, `pffdtd-setup.log`, `health-state.json`, `*.stamp` / `*.failed` |
-| App config | repo-root `.env` / `.env.local` (`CF_ACCESS_*`, API keys) |
+| App config | repo-root `.env.local` only (`CF_ACCESS_*`, API keys, `SPECKLE_TOKEN`); untracked, so a pull never touches it. `.env.example` is the tracked template without values; production has no `.env` |
 
 ## How a deploy happens
 
