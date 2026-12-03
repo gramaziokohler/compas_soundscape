@@ -73,7 +73,7 @@ overwriting them). If a build fails, the old files are put back. A failure is re
   bump must start from an env without 2.18: run
   `python -m pip uninstall -y tensorflow tensorflow_intel tf_keras` in `compas-soundscape` first
   (2.18's Windows files belong to `tensorflow_intel`, which pip would otherwise leave behind).
-  To fall back to the legacy engine, set `ACOUSTICS_ENGINE=pyroomacoustics` in `.env` and restart
+  To fall back to the legacy engine, set `ACOUSTICS_ENGINE=pyroomacoustics` in `.env.local` and restart
   `api` and `cpu`.
 - **PFFDTD:** provisioned with `compas pffdtd-setup` (CUDA compiler env, `compas-pffdtd` env,
   engine, worker service; idempotent). To force an engine rebuild, run `compas pffdtd-build`. For a
@@ -106,7 +106,7 @@ overwriting them). If a build fails, the old files are put back. A failure is re
 `/share/<share_id>` is a read-only, embeddable player that works without a login. To enable it:
 
 1. Create a Speckle personal access token with only `streams:read`, on the account that owns the
-   models. Set `SPECKLE_SHARE_TOKEN=<token>` in the backend `.env`, then run
+   models. Set `SPECKLE_SHARE_TOKEN=<token>` in the repo-root `.env.local`, then run
    `compas restart api`. Without it, share links answer 503. Do not reuse `SPECKLE_TOKEN`: the share page hands its token to every visitor, and the server token can write to Speckle.
 2. In Cloudflare Zero Trust → Access, add **self-hosted applications** on `soundisblue.com` for
    these paths, each with a **Bypass / Everyone** policy:
@@ -132,7 +132,7 @@ authenticated API.
 Study interaction logging is off by default. While it is off, every `/api/study/*` route returns 404 and no server hooks run.
 
 1. Before day 1, check free disk on the host. The audio archive stops copying below `STUDY_ARCHIVE_MIN_FREE_GB` (5 GB).
-2. Set `STUDY_LOGGING_ENABLED=1` in the backend `.env`. Optional kill switches (they default to on while the master switch is on): `STUDY_FEATURE_SNAPSHOTS`, `STUDY_FEATURE_STATE_DIFF`, `STUDY_FEATURE_POSE_SAMPLING`, `STUDY_FEATURE_AUDIO_ARCHIVE`, `STUDY_FEATURE_SERVER_JOB_EVENTS`, `STUDY_FEATURE_MOMENT_SCREENSHOT` (`=0` disables one).
+2. Set `STUDY_LOGGING_ENABLED=1` in the repo-root `.env.local`. Optional kill switches (they default to on while the master switch is on): `STUDY_FEATURE_SNAPSHOTS`, `STUDY_FEATURE_STATE_DIFF`, `STUDY_FEATURE_POSE_SAMPLING`, `STUDY_FEATURE_AUDIO_ARCHIVE`, `STUDY_FEATURE_SERVER_JOB_EVENTS`, `STUDY_FEATURE_MOMENT_SCREENSHOT` (`=0` disables one).
 3. Run `compas restart backend`. The frontend reads `/api/study/config`, so it does not need a redeploy.
 4. During the study, from `backend/`, run `python scripts/export_study_logs.py --summary`. It shows event counts per group and participant (last hour and total), archive size and free disk.
 5. After the study, run `python scripts/export_study_logs.py --out <dir> --groups groups.csv` (columns `workspace_id,group_label` or `owner_email,group_label`). Keep `participants_key.csv` (pseudonym → email) apart from the pseudonymised group folders.

@@ -20,6 +20,7 @@ otherwise compare `whoami` with this table. Exact interpreter and clone paths pe
 | Backend env | `compas-toy` (`~\.local\share\mamba\envs\…`) | `compas-soundscape` (`…\miniconda3\envs\…`) |
 | App processes | started by hand / `run-app` skill | nssm services only: `compas restart <svc>`, never by hand |
 | Dependencies | `pip install` in `compas-toy` is fine | ask first; `compas deps`, never `pip install -r` (hook-enforced) |
+| App config (keys, tokens) | repo-root `.env` / `.env.local` | `.env.local` only (gitignored): set and read production keys there, never in `.env` |
 | CA clone | `C:\Users\tbouizargan\repos\compas_acoustics` | `C:\Users\soundisblue\repos\compas_acoustics` |
 | Docs | `deploy/README.md` | `deploy/PRODUCTION.md` (CLI: `C:\compas\README.md`, logs `C:\compas\logs\`) |
 
