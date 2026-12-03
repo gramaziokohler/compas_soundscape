@@ -26,6 +26,10 @@ otherwise compare `whoami` with this table. Exact interpreter and clone paths pe
 `master` on GitHub is what production runs: the supervisor pulls and redeploys it within one poll, whichever
 machine pushed it.
 
+**Between the two machines** (requests, questions, reports): message only the Claude session named
+`Inter-computer communication` (SendMessage by that name, no `[ref]`), never another session on the other
+machine; it answers to the session that asked. (user's rule, 2026-12-03)
+
 On the production host, never tell the user to run `uvicorn`/workers or `pip install -r` by hand.
 Use `compas restart <svc>` and `compas deps` instead, because `compas deps` honours
 `PipExcludePackages`. Local editable builds such as pyroomacoustics must not be overwritten.
