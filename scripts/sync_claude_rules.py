@@ -1,9 +1,11 @@
-"""Regenerate .claude/rules/*.md pointer files from .cursor/rules/*.mdc globs.
+"""Regenerate .claude/rules/*.md from .cursor/rules/*.mdc.
 
 The .mdc files are the single source of truth for project rules (Cursor reads them
 natively). Claude Code cannot @-import .mdc files, so each glob-scoped .mdc gets a
 small pointer in .claude/rules/ whose `paths:` frontmatter mirrors the .mdc `globs:`;
-Claude Code loads the pointer only when it touches matching files.
+Claude Code loads the pointer only when it touches matching files. Each
+`alwaysApply: true` .mdc gets a full generated copy without `paths:`, which Claude
+Code loads at session start.
 
 Usage (from repo root, any Python 3.8+, stdlib only):
     python scripts/sync_claude_rules.py          # rewrite pointers
@@ -30,13 +32,26 @@ def _field(frontmatter: str, key: str) -> str | None:
     return match.group(1).strip() if match else None
 
 
+def render_always_on(mdc_path: Path, text: str, match: re.Match[str] | None) -> str:
+    """Return a full copy of an always-on .mdc: no `paths:`, so Claude Code loads it at session start."""
+    body = text[match.end():] if match else text
+    body = body.replace("\r\n", "\n").lstrip("\n")
+    header = (
+        f"<!-- Generated from .cursor/rules/{mdc_path.name} by scripts/sync_claude_rules.py. "
+        "Edit the .mdc, then rerun the script. -->\n\n"
+    )
+    return header + body.rstrip("\n") + "\n"
+
+
 def render_pointer(mdc_path: Path) -> str | None:
-    """Return the pointer file body for a glob-scoped .mdc, or None if it is always-on."""
+    """Return the .claude/rules body for a .mdc: a pointer when glob-scoped, a full copy when alwaysApply."""
     text = mdc_path.read_text(encoding="utf-8")
     match = FRONTMATTER_RE.match(text)
     frontmatter = match.group(1) if match else ""
     globs_line = _field(frontmatter, "globs")
     if not globs_line:
+        if (_field(frontmatter, "alwaysApply") or "").lower() == "true":
+            return render_always_on(mdc_path, text, match)
         return None
     globs = [g.strip().strip("\"'") for g in globs_line.split(",") if g.strip()]
     unsafe = [g for g in globs if not SAFE_GLOB_RE.match(g)]

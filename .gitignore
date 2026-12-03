@@ -24,8 +24,18 @@ wheels/
 .installed.cfg
 *.egg
 
+# Claude Code: share the project config, keep machine-local state out
 .claude/*
 !.claude/rules/
+!.claude/skills/
+!.claude/output-styles/
+!.claude/settings.json
+!.claude/devflow.json
+
+# Local runtime leftovers (Redis snapshot, ad-hoc dumps)
+dump.rdb
+/session.json
+*.b64
 
 # Temp files
 temp/
@@ -158,6 +168,7 @@ docs/api/generated/
 scripts/*
 !scripts/loadtest/
 !scripts/sync_claude_rules.py
+!scripts/gen_code_map.py
 !scripts/rebuild_ca_integration.py
 scripts/loadtest/results/
 
@@ -191,5 +202,11 @@ demo/video/assets/events*.json
 demo/video/renders/
 demo/video/.hyperframes/
 
-#benchmark results
-docs/
+#benchmark results (docs/ stays ignored by default; agent-system docs are tracked)
+docs/*
+!docs/onboarding.md
+!docs/agents/
+!docs/prompts/
+!docs/plans/
+!docs/decisions/
+!docs/reports/

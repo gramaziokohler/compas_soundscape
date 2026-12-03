@@ -1,0 +1,95 @@
+{
+  "$comment": "Read by the devflow plugin (bouiz/claude-toolkit) hooks and skills. Machine paths are the single source for interpreter/clone locations: never guess them in commands.",
+  "machines": {
+    "dev-pc": {
+      "match": { "user": "tbouizargan" },
+      "role": "dev",
+      "summary": "dev PC: GPU + PFFDTD CUDA engine built; run the app by hand (deploy/README.md); CS master push deploys elsewhere",
+      "paths": {
+        "python-backend": "C:/Users/tbouizargan/.local/share/mamba/envs/compas-toy/python.exe",
+        "python-sa3": "C:/Users/tbouizargan/.local/share/mamba/envs/compas-sa3/python.exe",
+        "python-pffdtd": "C:/Users/tbouizargan/.local/share/mamba/envs/compas-pffdtd/python.exe",
+        "python-ca": "C:/Users/tbouizargan/.local/share/mamba/envs/compas-acoustics-bouiz/python.exe",
+        "caClone": "C:/Users/tbouizargan/repos/compas_acoustics",
+        "redisCli": "C:/Program Files/Memurai/memurai-cli.exe"
+      }
+    },
+    "prod": {
+      "match": { "user": "soundisblue" },
+      "role": "prod+dev",
+      "summary": "PRODUCTION host soundisblue.com: services via nssm + `compas` CLI (deploy/PRODUCTION.md); never run uvicorn/workers by hand, never `pip install -r`; also used for agent dev",
+      "paths": {
+        "python-backend": "TODO: <miniconda3>/envs/compas-soundscape/python.exe (C:\\compas\\config.psd1 PythonExe)",
+        "python-sa3": "TODO: config.psd1 Sa3PythonExe",
+        "python-pffdtd": "TODO: config.psd1 PffdtdPythonExe",
+        "python-ca": "TODO: compas-acoustics-bouiz python.exe",
+        "caClone": "C:/Users/soundisblue/repos/compas_acoustics"
+      }
+    }
+  },
+  "services": {
+    "$comment": "Local servers and ports agents may need. Add a row when a new one is verified (devflow:rules-upkeep).",
+    "backend": { "port": 8000, "health": "http://localhost:8000/api/speckle/models", "start": "run-app skill" },
+    "frontend": { "port": 3000, "health": "http://localhost:3000", "start": "run-app skill", "firstCompileSeconds": 20 },
+    "redis": { "port": 6379, "health": "memurai-cli ping → PONG" },
+    "nginx-prod": { "port": 80, "machine": "prod", "note": "/api/* → :8000, / → :3000; behind Cloudflare Access" }
+  },
+  "ruleFiles": {
+    "$comment": "Edits to these always ask the user (devflow guard-rules hook). Generated files (.claude/rules/*.md, docs/agents/MAP.md) are written by scripts, not edited.",
+    "ask": [
+      "AGENTS.md",
+      "CLAUDE.md",
+      ".cursor/rules/**",
+      ".claude/rules/**",
+      ".claude/skills/**",
+      ".claude/output-styles/**",
+      ".claude/settings.json",
+      ".claude/devflow.json",
+      "opencode.json"
+    ]
+  },
+  "git": {
+    "protectedBranches": ["master", "main"],
+    "deployNote": "Pushing or merging into compas_soundscape master deploys to production (soundisblue.com) within one supervisor poll."
+  },
+  "gates": {
+    "typecheck": {
+      "cwd": "frontend",
+      "cmd": "node",
+      "args": ["node_modules/typescript/bin/tsc", "--noEmit", "--pretty", "false"],
+      "globs": ["frontend/src/**/*.ts", "frontend/src/**/*.tsx"],
+      "timeoutSeconds": 120
+    },
+    "pyLint": {
+      "pythonKey": "python-backend",
+      "cwd": "backend",
+      "args": ["--select", "F,E9", "--output-format", "concise"]
+    }
+  },
+  "editChecks": {
+    "mojibakeIgnore": [".cursor/rules/global.mdc", "scripts/fix_mojibake.py", "**/*.test.ts"],
+    "forbid": [
+      {
+        "globs": ["frontend/src/components/**", "frontend/src/utils/constants.ts", "frontend/src/app/**/*.tsx"],
+        "regex": "['\"`]#[0-9a-fA-F]{3,8}['\"`]|\\[#[0-9a-fA-F]{3,8}\\]|\\brgba?\\s*\\(",
+        "message": "colour literal: use a CSS token from frontend/src/app/globals.css (ui-conventions.mdc)."
+      },
+      {
+        "globs": ["frontend/src/components/**", "frontend/src/hooks/**", "frontend/src/app/**"],
+        "regex": "(^|[^.\\w])fetch\\s*\\(",
+        "message": "raw fetch: add a method to apiService in frontend/src/services/api.ts (fetchWithErrorHandling)."
+      },
+      {
+        "globs": ["frontend/src/**/*.ts", "frontend/src/**/*.tsx"],
+        "regex": ":\\s*any\\b|\\bas any\\b|<any>",
+        "message": "`any` is not allowed (TypeScript strict rule). Type it, or narrow `unknown` at the boundary."
+      },
+      {
+        "globs": ["frontend/src/components/**", "frontend/src/hooks/**", "frontend/src/app/**", "frontend/src/lib/**"],
+        "regex": "from\\s+['\"]@/store/[A-Za-z]",
+        "message": "import stores from the '@/store' barrel, not the store file."
+      }
+    ]
+  },
+  "docs": { "plans": "docs/plans" }
+}

@@ -7,12 +7,24 @@ generation (TangoFlux / AudioLDM2), spatial room acoustics simulation (pyroomaco
 sound library search (Freesound / BBC), LLM-driven workflow orchestration (Gemini), and
 ambisonic / binaural spatial audio rendering.
 
-## Deployment Docs: which file to use
+## Machines: which computer is this?
 
-| Talking about… | Use |
-| --- | --- |
-| Running the app locally, dev setup, a new dev machine | `deploy/README.md` |
-| The always-on server (soundisblue.com), Windows services, auto-deploy, the `compas` CLI, prod logs in `C:\compas\logs\` | `deploy/PRODUCTION.md` (CLI reference: `C:\compas\README.md`) |
+Agents work on two Windows machines. Claude Code prints the current one at session start (devflow hook);
+otherwise compare `whoami` with this table. Exact interpreter and clone paths per machine live in
+`.claude/devflow.json` (`machines.<name>.paths`): use them, never guess a conda/mamba path.
+
+| | Dev PC | Production host |
+| --- | --- | --- |
+| OS user | `tbouizargan` | `soundisblue` |
+| Purpose | development, GPU tests (PFFDTD CUDA engine built) | serves soundisblue.com 24/7; also used for agent development |
+| Backend env | `compas-toy` (`~\.local\share\mamba\envs\…`) | `compas-soundscape` (`…\miniconda3\envs\…`) |
+| App processes | started by hand / `run-app` skill | nssm services only: `compas restart <svc>`, never by hand |
+| Dependencies | `pip install` in `compas-toy` is fine | ask first; `compas deps`, never `pip install -r` (hook-enforced) |
+| CA clone | `C:\Users\tbouizargan\repos\compas_acoustics` | `C:\Users\soundisblue\repos\compas_acoustics` |
+| Docs | `deploy/README.md` | `deploy/PRODUCTION.md` (CLI: `C:\compas\README.md`, logs `C:\compas\logs\`) |
+
+`master` on GitHub is what production runs: the supervisor pulls and redeploys it within one poll, whichever
+machine pushed it.
 
 On the production host, never tell the user to run `uvicorn`/workers or `pip install -r` by hand.
 Use `compas restart <svc>` and `compas deps` instead, because `compas deps` honours
@@ -25,51 +37,88 @@ check that the service's imports still load, record the dependency where that en
 (`requirements.txt`, or `deploy/README.md` / `deploy/PRODUCTION.md` for the isolated envs), and
 restart the affected service with `compas restart <svc>`.
 
-## Run Commands (local dev — see `deploy/README.md`)
+## Gates and tests (verified on the dev PC, 2026-12-03)
 
-The backend env is `compas-toy` on dev machines and `compas-soundscape` on the production host.
+`$PY` = the machine's `python-backend` from `.claude/devflow.json`. Run from the folder shown, with absolute
+paths (a `cd frontend` issued from `backend/` lands in `backend/frontend`).
 
-```bash
-# Redis must be up first (Memurai or redis-windows) — see deploy/README.md
-redis-cli ping   # → PONG
+| Changed | Command (folder) | Time | Required |
+| --- | --- | --- | --- |
+| any `.ts/.tsx` | `node node_modules/typescript/bin/tsc --noEmit` (`frontend/`) | ~6 s | always; the devflow Stop hook runs it automatically after a turn that edited TS |
+| frontend logic (`lib/`, `store/`, `utils/`, `services/`) | `./node_modules/.bin/vitest run <files or --changed>` (`frontend/`) | full: 58 files / 382 tests, ~18 s | Standard/Strict tier |
+| any `.py` | `"$PY" -m ruff check --select F,E9 <files>` (`backend/`) | <1 s | always; the devflow post-edit hook runs it per file |
+| backend logic | `"$PY" -m pytest tests/<file>.py -q` (`backend/`) | full: 475 tests | Standard/Strict tier; full suite before publish of Strict work |
+| dependencies, `next.config`, build config | `pnpm build` (`frontend/`) | minutes | only then |
+| compas_acoustics | the `devflow:ca-workflow` check suite | — | every CA commit |
 
-# Backend (from repo root), to run the app
-mamba activate compas-toy
-cd backend && uvicorn main:app --reload --log-config log_config.json
+Pitfalls seen in past runs (each cost a failed command):
+- Bare `python` is a system Python 3.9 on the dev PC and has no ruff; `ruff`, `redis-cli` and `pnpm` may not be on
+  an agent's PATH. Use `$PY -m ruff`, `C:\Program Files\Memurai\memurai-cli.exe ping`, `node_modules/.bin/*`.
+- ESLint is not installed: do not run `pnpm lint`, `eslint` or `next lint`.
+- `backend/tests` is a package (`__init__.py`) because a wheel in compas-toy installs a top-level `tests` that
+  shadowed it; `tests/conftest.py` forces UTF-8 for child processes like the production workers do. Keep both.
+- CS tests run whatever branch the CA clone has checked out (editable install): ImportErrors such as
+  `cannot import name … from compas_acoustics` mean the clone is not on `engine-integration`.
+- A pytest-xdist hang (execnet) or a `temp/pffdtd_sims/hybrid_mono` FileNotFoundError while another session
+  runs tests: rerun that file alone, serially, before suspecting the code.
+- `mamba run -n <env> python -c "<multi-line>"` breaks under Windows quoting: write a scratch script and run
+  it with the env's `python.exe`.
 
-# Worker processes (one terminal each; required for GPU/CPU/SA3/PFFDTD job queues)
-cd backend
-python -m workers.worker_main --role gpu --slots 1 --worker-id gpu-1     # ×2 for two GPU lanes
-python -m workers.worker_main --role cpu --slots 4 --worker-id cpu-1
-# PFFDTD GPU wave solver: worker runs in compas-toy and calls the isolated compas-pffdtd
-# env + CUDA engine (setup and build: deploy/README.md §0.2)
-python -m workers.worker_main --role pffdtd --slots 1 --worker-id pffdtd-1
-# Stable Audio 3 (stable-audio-3-small-sfx, the default TTA model) MUST run in the
-# isolated compas-sa3 env (torch 2.7.1 / transformers 5 for T5Gemma; incompatible
-# with compas-toy). Full env setup on a new machine: deploy/README.md §0.1. One-time:
-#   mamba activate compas-sa3 && pip install redis python-dotenv scipy librosa
-mamba activate compas-sa3 && python -m workers.worker_main --role sa3 --slots 1 --worker-id sa3-1
+**Test data:** a real scene for checks that need one (not by default): Speckle model `d6aae1de14`
+(project `b1dcc731a1`), opened as `http://localhost:3000/?model_id=d6aae1de14`, with its saved soundscape,
+simulations, grid heatmaps and IRs under `backend/data/soundscapes/<dev workspace>/d6aae1de14/`.
 
-# Frontend (from repo root), to run the app
-cd frontend && pnpm dev
+## Run the app
 
-# TypeScript strict gate — must pass before any commit
-pnpm exec tsc --noEmit
-# or, after heavy frontend changes or new library installation:
-pnpm build
+- **Dev PC:** the `run-app` skill (Claude) or `deploy/README.md` (people, Cursor). Order: Redis (Memurai) →
+  backend `uvicorn main:app --reload --log-config log_config.json` from `backend/` in `compas-toy` → frontend
+  `pnpm dev` in `frontend/` → workers only when jobs are needed: `python -m workers.worker_main --role
+  gpu|cpu|pffdtd --slots N --worker-id <id>` in `compas-toy`; `--role sa3` only in the isolated `compas-sa3` env
+  (torch 2.7.1 / transformers 5; setup `deploy/README.md` §0.1). PFFDTD calls the `compas-pffdtd` env (§0.2).
+- **Production host:** never by hand: `compas restart <svc>`, logs in `C:\compas\logs\` (`deploy/PRODUCTION.md`).
+- **Ruff:** gate only with `--select F,E9`. The template `[tool.ruff]` config in `pyproject.toml` was never applied
+  (~1,900 backend issues), so a bare `ruff check` is noise and its I001 suggestions are not the repo's style.
+  Never `--fix` whole folders. Installed from `requirements-dev.txt`.
 
-# Python lint gate on the backend files you changed (ruff, from requirements-dev.txt), from backend/
-python -m ruff check --select F,E9 <changed .py files>
-```
+## How agents work here (Claude Code: devflow plugin from the private `bouiz/claude-toolkit`)
 
-**Ruff:** installed from `requirements-dev.txt` (`python -m pip install -r requirements-dev.txt` in
-`compas-toy`; already in `compas-soundscape` on the production host). Gate new and changed files
-with `--select F,E9` (pyflakes + syntax errors: unused or undefined names, redefinitions). The
-`[tool.ruff]` config in `pyproject.toml` (E, F, isort `force-single-line`) comes from the project
-template and was never applied: the backend has ~1,900 issues under it (~1,370 under `F`), so a bare
-`ruff check` is noise and its I001 suggestions are not the repo's style. Never `--fix` whole folders.
-On the production host, an agent's shell may have no `pnpm` on PATH: run the frontend's local
-binaries instead (`frontend\node_modules\.bin\tsc.cmd --noEmit`, `...\vitest.cmd run <files>`).
+**Strictness tiers** — the rules every change follows depend on where it lands:
+
+| Tier | Paths | Before "done" |
+| --- | --- | --- |
+| Strict | compas_acoustics; `backend/services/*acoustic*`, `*pffdtd*`, `hybrid*`, `simulation*`; `job_store.py`, `io_jobs.py`, `workers/`; persistence (`soundscape.py`, `metadata_store.py`, `soundscape-serializer.ts`, persisted stores); `middleware/`; `deploy/`; share view (`/share`, `api/public`) | plan first; failing test before the fix; full area suite; `/code-review` before publish; Problem/Solution/Validation commit body |
+| Standard | other `backend/`; `frontend/src/lib`, `store/`, `services/`, `hooks/`, `utils/` | tests for new logic; gates |
+| Flexible | `frontend/src/components/**`, styling, copy, layout | type gate + token/`any`/fetch hooks; no tests unless there is logic; iterate fast; no app/browser unless asked |
+
+**Request type → skill** (they also load on their own): bug → `devflow:bugfix`; new feature → `devflow:feature`;
+restructure/cleanup → `devflow:refactor`; question → `devflow:investigate`; "commit/push/publish/hotfix" →
+`devflow:publish`; report/export → `devflow:report`; clear measurable objective → `devflow:goal` (proposes the
+`/goal` line); compas_acoustics → `devflow:ca-workflow`; finishing anything → `devflow:verify`.
+
+**Big tasks use cheaper subagents.** A task touching more than 3 files or 2 areas: the main session plans and
+integrates; `devflow:explorer` (haiku) reads, `devflow:implementer` (sonnet) executes one step each from a
+self-contained brief, `devflow:test-runner` (haiku) runs checks and returns failures only, `devflow:docs-writer`
+(sonnet) writes documents (all effort high). Follow `devflow:delegate`. This instruction is the user's standing
+request to use subagents for such tasks.
+
+**Git** — branch + PR + squash: "commit" commits on a branch (`feat/ fix/ ui/ chore/ docs/ perf/`, never on
+`master` except a hotfix); "push" pushes the branch and opens/updates a draft PR; "publish" squash-merges the PR
+into `master`, which **deploys to production**; "hotfix" is the only direct commit to `master`. Titles
+`Area: statement`. Pull with rebase. The devflow hook asks before any push/commit/merge on `master` and denies
+force-pushes and `--no-verify`.
+
+**Plans and decisions:** multi-session work keeps a plan in `docs/plans/<date>-<slug>.md` (`status: active`,
+listed at session start); decisions with alternatives get an ADR in `docs/decisions/`; reports go to
+`docs/reports/` with a fresh Validation appendix. Code map: `docs/agents/MAP.md` (regenerate with
+`python scripts/gen_code_map.py`). Human onboarding: `docs/onboarding.md`.
+
+**Keeping rules current:** an agent may update a rule only for a fact it verified in this session (new local
+server or port, a command that works where the documented one fails, a moved path, a recurring pitfall), with the
+smallest diff, in the right file (machine paths and ports → `.claude/devflow.json`; commands and pitfalls → § Gates
+and tests; domain rules → the matching `.mdc`, then `python scripts/sync_claude_rules.py`). Never without the
+user's words: hard rules, tiers, git flow, production, security, deleting a rule, output-style tone. Claude Code
+enforces this with `devflow:rules-upkeep` and a hook that asks before every rules edit; Cursor and other agents
+propose the edit and wait for the user's OK.
 
 ## Where Things Live (conventions the directory tree won't show)
 
@@ -88,70 +137,23 @@ binaries instead (`frontend\node_modules\.bin\tsc.cmd --noEmit`, `...\vitest.cmd
 - Transient output goes under `backend/temp/` (gitignored); durable data under `backend/data/`
   (`app.db`, `soundscapes/`, `directivities/<user_hash>/`).
 
-## compas_acoustics (CA) checkout — exactly one
+## compas_acoustics (CA) — Strict tier, full workflow in the `devflow:ca-workflow` skill
 
-CA engine work happens in the fork `bouiz/compas_acoustics` (remote `origin`; `upstream` =
-gramaziokohler, never push or open PRs there without asking). There is **one** local clone:
-`C:\Users\soundisblue\repos\compas_acoustics`, normally on branch `engine-integration`.
-
-- **`engine-integration` is generated, never developed on.** It is upstream `main` + a merge of
-  every open PR branch (`feat/*`, `fix/*`, `chore/*`: one theme each, based on upstream `main`) +
-  the fork-only commits on top of the last merge (`environment.yml`, glue that needs two PRs at
-  once). `scripts/rebuild_ca_integration.py` rebuilds it; branches upstream has merged are skipped.
-- **Environments:**
-
-  | Env | Holds CA as | Used for |
-  | --- | --- | --- |
-  | `compas-acoustics-bouiz` | the clone, editable, dev + docs extras (`environment.yml`, Python 3.12) | every CA check below |
-  | `compas-toy` (dev app) | the clone, editable, `--no-deps` (deploy/README.md) | the app and CS tests: they run what the clone has checked out |
-  | `compas-soundscape` (production) | the commit pinned in `requirements.txt` | never install CA there by hand |
-
-  No other CA env. To check older Pythons as CI does (3.9/3.10 lack pyFDN, spharpy and
-  multislope), make a throwaway env and delete it afterwards.
-- **Workflow for a CA change:**
-  1. `git fetch upstream`, then `git switch -c feat/<topic> upstream/main`. To fix an open PR, switch
-     to its branch instead. Stack on another PR branch only when the change needs it.
-  2. Commit in upstream's style: title `Area: statement`, body Problem / Solution / Validation,
-     one `CHANGELOG.md` line under Unreleased. Tests that need pyFDN/spharpy/multislope skip without
-     them (`pytest.importorskip`), or Python 3.9/3.10 CI fails.
-  3. Run the checks below in `compas-acoustics-bouiz`, then push the branch to `origin` (the fork).
-     Opening or updating a PR to `upstream` needs the user's go-ahead; give them a compare link.
-  4. New branch: add it to `PR_BRANCHES` in `scripts/rebuild_ca_integration.py` (stacked branches
-     after their base). Run `python scripts/rebuild_ca_integration.py`, run the checks on
-     `integration/rebuild`, then `--publish` (force-pushes `engine-integration`, tags the old tip
-     `archive/engine-integration-<sha>`). On a conflict it stops: resolve, `git commit --no-edit`,
-     rerun with `--resume`.
-  5. In CS, pin the new `engine-integration` commit in `requirements.txt`, run the CS tests that
-     import `compas_acoustics` (`backend/tests/`, `compas-toy`), commit. Pushing `master` deploys it:
-     production reinstalls CA on the requirements hash change, no manual `compas deps`.
-  - **"Push" or "publish" from the user always includes the pin.** Whenever the user asks to push or
-    publish CA work, finish with step 5 in the same go: pin `requirements.txt` to the newest
-    `origin/engine-integration` commit (full SHA, after `git fetch origin`) and commit that in CS, even
-    when the push was only a PR branch and `engine-integration` did not move (then the pin is already
-    current: say so). Pushing CS `master` stays a separate go-ahead, since it deploys to production.
-  - A fork-only change (never meant for upstream) is the one thing committed directly on top of
-    `engine-integration`; each rebuild replays it. Push it with step 4's `--publish`.
-- **No `git worktree add`, no second clone** (`compas_acoustics_dev`/`_orient` were folded back on
-  2026-11-14). Switch branches in this clone and come back to `engine-integration`, so the app
-  (editable) runs the integrated code.
-- Results and test reports live under `examples/results/` (gitignored, never delete):
-  `reference/<commit>/` regression recordings + `record_*.log`, `geometry/*.pkl` prepared-geometry
-  comparisons. Before discarding any CA checkout or branch, copy its `examples/results/` here.
-- **Before committing a CA change**, run all of these from the CA clone (env `compas-acoustics-bouiz`):
-
-  ```bash
-  invoke lint            # ruff check
-  invoke check           # docs consistency, coding style, ...
-  invoke format          # then git status must show no change (CI's format check)
-  invoke test            # full pytest suite
-  invoke testdocs        # docstring examples
-  invoke testcodeblocks  # doc code blocks (currently collects 0)
-  invoke docs            # MkDocs build into dist/docs; needs docs/_images/fingerprints.json from the Rhino capture
-  ```
-
-  If the Grasshopper plugin changed, also run `dotnet test src/compas_acoustics_ghcsharp/CompasAcoustics.sln`.
-- Push with gh's credential helper:
-  `git -c credential.helper= -c "credential.helper=!'/c/Program Files/GitHub CLI/gh.exe' auth git-credential" push`.
+The essentials (Cursor and other agents without the skill: follow these):
+- Fork `bouiz/compas_acoustics` is `origin`; `upstream` = gramaziokohler: never push there or open/update an
+  upstream PR without the user's go-ahead. One clone per machine (paths in the Machines table), normally on
+  `engine-integration`. No `git worktree add`, no second clone.
+- `engine-integration` is GENERATED by `scripts/rebuild_ca_integration.py` (upstream `main` + every open PR
+  branch + fork-only commits); never develop on it. PR branches (`feat/ fix/ chore/`) start from `upstream/main`.
+- Run the rebuild script and every CA check with the `compas-acoustics-bouiz` interpreter (bare `python` is 3.9).
+  Checks before each CA commit, from the clone: `invoke lint`, `check`, `format` (then a clean `git status`),
+  `test`, `testdocs`, `testcodeblocks` (0 collected is expected), `docs`; plus
+  `dotnet test src/compas_acoustics_ghcsharp/CompasAcoustics.sln` when the Grasshopper plugin changed.
+- "Push"/"publish" of CA work always ends with the pin: CS `requirements.txt` → full SHA of
+  `origin/engine-integration`, CS tests that import `compas_acoustics`, CS commit. Pushing CS `master` is a
+  separate go-ahead (it deploys).
+- `examples/results/` in the clone (regression recordings, prepared geometry) is gitignored and must never be
+  deleted; copy it before discarding a branch.
 
 ## Global Hard Rules
 
