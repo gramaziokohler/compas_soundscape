@@ -59,11 +59,13 @@ paths (a `cd frontend` issued from `backend/` lands in `backend/frontend`).
 | docs, rules, glossary, `globals.css` tokens | `"$PY" scripts/check_doc_paths.py`, `"$PY" scripts/check_css_tokens.py`, `"$PY" scripts/gen_code_map.py --check`, `"$PY" scripts/sync_claude_rules.py --check` (repo root) | <5 s | must exit 0 |
 | compas_acoustics | the `devflow:ca-workflow` check suite | — | every CA commit |
 
-CI (`.github/workflows/pr-checks.yml`) reruns tsc, vitest, the ruff hard-error lint and the backend pytest suite
-(CPU torch; GPU / soundisblue-pffdtd tests skip) on every PR into `master`, each job only when its area changed
-(`frontend/`; `backend/`, plus `requirements*.txt` for pytest; any change to `pr-checks.yml`
-runs all). Its three jobs are required checks (branch protection; a skipped job counts as passed), so a red PR
-cannot be merged; admins can still push a hotfix directly. The local gates above still come first: CI is the
+CI (`.github/workflows/pr-checks.yml`) reruns every gate above on each PR into `master`: tsc, vitest and knip
+(frontend job); ruff, vulture and the API-surface check (backend lint job, which also runs on `frontend/src`
+changes because the surface check reads both sides); the backend pytest suite (CPU torch; GPU /
+soundisblue-pffdtd tests skip); and the agent-doc checks (code map, rule pointers, doc paths, CSS tokens). Each
+job runs only when its area changed; any change to `pr-checks.yml` runs all. The frontend, backend lint and
+pytest jobs are required checks (branch protection; a skipped job counts as passed), so a red PR cannot be
+merged; the agent-docs job is not required yet. Admins can still push a hotfix directly. The local gates above still come first: CI is the
 backstop, not the test loop.
 
 Pitfalls seen in past runs (each cost a failed command):

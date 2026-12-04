@@ -2,7 +2,7 @@
 
 from typing import Optional
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 from pydantic import BaseModel
 
 from services.metadata_store import metadata_store
@@ -28,10 +28,6 @@ class CurrentUser(BaseModel):
     workspace_id: Optional[str] = None
 
 
-class DisplayNameUpdate(BaseModel):
-    display_name: str
-
-
 @router.get("/me", response_model=CurrentUser)
 async def get_me(request: Request) -> CurrentUser:
     """Return the verified identity for the current session.
@@ -47,18 +43,6 @@ async def get_me(request: Request) -> CurrentUser:
         display_name=(user or {}).get("display_name"),
         workspace_id=getattr(request.state, "workspace_id", None),
     )
-
-
-@router.post("/me/display-name", response_model=CurrentUser)
-async def set_display_name(payload: DisplayNameUpdate, request: Request) -> CurrentUser:
-    user_hash = getattr(request.state, "user_hash", None)
-    if not user_hash:
-        raise HTTPException(status_code=400, detail="No identity for this session")
-    name = payload.display_name.strip()
-    if not name:
-        raise HTTPException(status_code=400, detail="display_name must not be empty")
-    metadata_store.set_display_name(user_hash, name[:64])
-    return await get_me(request)
 
 
 @router.get("/workspaces")
