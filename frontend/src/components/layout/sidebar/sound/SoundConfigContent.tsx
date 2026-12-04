@@ -1,5 +1,7 @@
 'use client';
 
+/** Pre-generation sound card content that picks the mode component (text, speech, upload, library, catalog, sample) by config type. */
+
 import type { SoundGenerationConfig, LibrarySearchResult, CatalogSoundSelection } from '@/types';
 import { TextToAudioMode } from './TextToAudioMode';
 import { TextToSpeechMode } from './TextToSpeechMode';

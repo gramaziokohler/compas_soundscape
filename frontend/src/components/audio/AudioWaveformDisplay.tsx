@@ -1,5 +1,7 @@
 'use client';
 
+/** Canvas waveform of an audio buffer with channel labels, zoom and pan, and optional clear and download buttons. */
+
 import { useEffect, useRef } from 'react';
 import {
   extractWaveformData,

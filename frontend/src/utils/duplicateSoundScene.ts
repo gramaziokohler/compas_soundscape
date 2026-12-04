@@ -1,3 +1,5 @@
+/** Duplicates a Simple-mode sound scene with its sound cards, generated events and DAW edits as one undo step. */
+
 import { apiService } from '@/services/api';
 import {
   beginUndoInteraction,

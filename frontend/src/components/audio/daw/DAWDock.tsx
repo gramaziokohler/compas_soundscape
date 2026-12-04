@@ -1,5 +1,7 @@
 'use client';
 
+/** DAW timeline dock that lays out the ruler, track heads and clip lanes and wires clip selection, drag, trim and menus. */
+
 import { useCanEdit } from '@/hooks/useCanEdit';
 import { Fragment, useLayoutEffect, useRef, useState, useCallback, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';

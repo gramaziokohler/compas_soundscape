@@ -1,5 +1,7 @@
 "use client";
 
+/** Next.js root error boundary that renders its own html and body when the root layout fails. */
+
 import "./globals.css";
 import { AppErrorPanel } from "@/components/ui/AppErrorPanel";
 

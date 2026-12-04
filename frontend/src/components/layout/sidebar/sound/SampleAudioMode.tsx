@@ -1,5 +1,7 @@
 'use client';
 
+/** Sound card configuration UI that shows a pre-loaded sample audio with its waveform player. */
+
 import type { SoundGenerationConfig } from '@/types';
 import { DEFAULT_DBFS } from '@/utils/constants';
 import { WaveSurferPlayer } from '@/components/audio/WaveSurferPlayer';

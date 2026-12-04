@@ -5,6 +5,8 @@
 # Arrays are flat and per-face so the viewer can build one BufferGeometry and
 # recolour it without re-fetching when the view mode / filters change.
 
+"""Serializes a prepared simulation mesh and its preflight analysis into the JSON payload for the frontend preview."""
+
 from __future__ import annotations
 
 import numpy as np

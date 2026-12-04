@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook computing the source levels of the active sound scene's sounds, with mute and solo applied live. */
+
 import { useMemo } from 'react';
 import { useAudioControlsStore, useSoundscapeStore, useUIStore } from '@/store';
 import { sourceLevelsOf } from '@/lib/acoustics/source-levels';

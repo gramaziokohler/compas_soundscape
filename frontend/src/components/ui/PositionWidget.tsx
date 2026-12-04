@@ -1,5 +1,7 @@
 "use client";
 
+/** Row of three number fields that edit an x, y, z world position. */
+
 import { NumberField } from "@/components/ui/NumberField";
 import { estimatePrefixedNumberFieldWidth } from "@/components/ui/numberFieldSizing";
 

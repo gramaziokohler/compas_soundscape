@@ -1,6 +1,8 @@
 # backend/services/pyroomacoustics_service.py
 # Pyroomacoustics Acoustic Simulation Service
 
+"""Static helpers around pyroomacoustics: receiver placement, mesh welding, ray tracing, unit-scale checks, material database."""
+
 import numpy as np
 import pyroomacoustics as pra
 import matplotlib

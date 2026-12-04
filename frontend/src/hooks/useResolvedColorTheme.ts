@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning the resolved light or dark UI color theme, updating on preference and system scheme changes. */
+
 import { useEffect, useState } from 'react';
 import {
   getResolvedColorTheme,

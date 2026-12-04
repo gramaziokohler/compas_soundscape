@@ -1,5 +1,7 @@
 'use client';
 
+/** Share-view collapsible recap of a generated simulation card's solve time and the settings the run used. */
+
 import { useMemo } from 'react';
 import { runResultsEngine, useRunSolveTime } from '@/hooks/useRunResults';
 import { SettingsSummary } from '@/components/ui/SettingsSummary';

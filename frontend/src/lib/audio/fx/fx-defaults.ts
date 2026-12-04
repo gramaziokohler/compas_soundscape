@@ -1,3 +1,5 @@
+/** Default parameters and factories for FX chain instances, with copy and sanitize helpers. */
+
 import type {
   CleanParams,
   CompressorParams,

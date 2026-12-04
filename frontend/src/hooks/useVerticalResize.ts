@@ -1,3 +1,5 @@
+/** Hook that adds drag-to-resize of a vertical split between a top and bottom section as a height ratio. */
+
 import { useState, useRef, useCallback, useEffect } from 'react';
 
 interface UseVerticalResizeOptions {

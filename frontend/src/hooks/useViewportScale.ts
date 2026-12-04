@@ -1,3 +1,5 @@
+/** Hook that tracks the CSS-pixel viewport, returns a fluid sizing Scale and publishes viewport size as CSS variables. */
+
 import { useEffect, useState } from 'react';
 import { buildScale, getViewport, setViewport, type Scale } from '@/utils/scale';
 

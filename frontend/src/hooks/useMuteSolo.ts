@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook exposing the mute and solo state of the active sound scene's tracks for the DAW and sound cards. */
+
 import { useMemo } from 'react';
 import { useAudioControlsStore, useSoundscapeStore, useUIStore } from '@/store';
 import {

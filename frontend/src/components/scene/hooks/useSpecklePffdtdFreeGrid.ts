@@ -1,3 +1,5 @@
+/** Hook that shows the wave-based card's free-positioning candidate grid in the scene, highlighting playing points. */
+
 import { useEffect, useMemo, useRef } from 'react';
 import { useAcousticsSimulationStore, usePffdtdFreeStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

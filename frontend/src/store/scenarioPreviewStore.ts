@@ -1,3 +1,5 @@
+/** Transient store holding the expanded scenario's object ids and parcours stops for the 3D preview. */
+
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 

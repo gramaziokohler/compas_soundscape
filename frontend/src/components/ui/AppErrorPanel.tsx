@@ -1,5 +1,7 @@
 "use client";
 
+/** Full-page fallback for render errors outside the 3D scene that reports the error and offers retry or reload. */
+
 import { useEffect } from "react";
 import { RefreshCw } from "lucide-react";
 import { reportSceneRenderError } from "@/lib/diagnostics/crash-reporter";

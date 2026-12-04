@@ -1,5 +1,7 @@
 "use client";
 
+/** Labelled horizontal range slider with an editable value field, double-click reset and batched-undo hooks. */
+
 import { useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { NumberField } from "./NumberField";

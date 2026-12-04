@@ -1,5 +1,7 @@
 'use client';
 
+/** Bottom-bar help button that opens a popover listing keyboard shortcuts and mouse gestures. */
+
 import { useCallback, useRef } from 'react';
 import { BarButton } from '@/components/ui/BarButton';
 import { useDismissOnOutside } from '@/hooks/useDismissOnOutside';

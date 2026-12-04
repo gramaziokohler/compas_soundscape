@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that detects when the first-person view has turned away from the listener's saved orientation and can restore it. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { FPS_CONTROLS_HINT } from '@/utils/constants';

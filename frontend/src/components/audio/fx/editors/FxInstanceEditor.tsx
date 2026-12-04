@@ -1,5 +1,7 @@
 'use client';
 
+/** Switch that renders the parameter editor matching an FX instance's type (EQ, Stable Audio, sliders for the rest). */
+
 import { useMemo, useState } from 'react';
 import type { CleanParams, CompressorParams, DelayParams, DriveParams, FxChain, FxInstance, GainParams, GateParams, LimiterParams, NoiseReductionParams, PitchParams, StableAudioParams, TrimSilenceParams } from '@/lib/audio/fx/fx-types';
 import { stableAudioModeFor } from '@/lib/audio/fx/fx-types';

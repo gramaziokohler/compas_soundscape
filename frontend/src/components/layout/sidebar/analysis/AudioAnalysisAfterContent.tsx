@@ -1,5 +1,7 @@
 'use client';
 
+/** After-generation UI of the audio-analysis card with the detection waveform, detected-sound list and noise-reduction toggle. */
+
 import { useState } from 'react';
 import type { AnalysisResult } from '@/types/analysis';
 import { SEDWaveformPlayer } from '@/components/audio/SEDWaveformPlayer';

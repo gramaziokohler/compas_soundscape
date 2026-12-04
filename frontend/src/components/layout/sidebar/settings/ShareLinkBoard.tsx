@@ -1,5 +1,7 @@
 "use client";
 
+/** Three-column board in Share settings for linking scenes, simulations and listeners with drawn connection lines. */
+
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { linkKey, linkMemberCount, useShareConfigStore, type ShareLinkEnd } from "@/store";

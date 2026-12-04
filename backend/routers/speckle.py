@@ -1,6 +1,8 @@
 # backend/routers/speckle.py
 # Speckle Project & Model Browsing Endpoints
 
+"""Router for Speckle model browsing: model list, latest-version readiness, version history, version impact, ingestion status."""
+
 import logging
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool

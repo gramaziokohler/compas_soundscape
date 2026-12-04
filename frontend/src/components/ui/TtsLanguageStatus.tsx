@@ -1,5 +1,7 @@
 'use client';
 
+/** Status panel under the TTS language field showing the resolved voices or an offer to create a custom voice. */
+
 import { useEffect, useState } from 'react';
 import { Notice } from '@/components/ui/Notice';
 import { Spinner } from '@/components/ui/Spinner';

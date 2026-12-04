@@ -1,5 +1,7 @@
 'use client';
 
+/** Controls of a Resonance Audio simulation card for its rooms, materials and positions. */
+
 import React, { useMemo } from 'react';
 import { ResonanceAudioMaterialUI } from '@/components/acoustics/ResonanceAudioMaterialUI';
 import { ToggleField } from '@/components/ui/ToggleField';

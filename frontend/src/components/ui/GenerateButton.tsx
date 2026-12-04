@@ -1,5 +1,7 @@
 'use client';
 
+/** Run, stop and progress control at the bottom of a card that shows idle, generating and done states. */
+
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Play, Sparkles } from 'lucide-react';
 import { OptionalShortcutTooltip, ariaKeyShortcuts } from '@/components/ui/ShortcutTooltip';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Modal to save the Home sandbox as a named local project or reload a saved one. */
+
 import React, { useEffect, useState, useCallback } from 'react';
 import { apiService } from '@/services/api';
 import { Spinner } from '@/components/ui/Spinner';

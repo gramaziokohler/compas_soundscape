@@ -1,3 +1,5 @@
+/** Hook that turns the first-person listener's view toward a sound focused from a card or DAW track. */
+
 import { useEffect } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useUIStore } from '@/store';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that makes a panel a draggable, resizable floating window with its geometry persisted in localStorage. */
+
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { FLOATING_WINDOW } from '@/utils/constants';
 

@@ -8,6 +8,8 @@
 # never count as a change. The result is scoped to the acoustic region and also
 # checks where listeners / free sounds now sit relative to the new geometry.
 
+"""Service that compares two Speckle model versions object by object and reports what changed and what it impacts."""
+
 from __future__ import annotations
 
 import logging

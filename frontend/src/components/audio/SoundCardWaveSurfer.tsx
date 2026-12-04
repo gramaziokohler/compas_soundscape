@@ -1,5 +1,7 @@
 'use client';
 
+/** Waveform player on a sound card with draggable trim handles, FX toggle and editor shortcut, synced to the preview registry. */
+
 import { useEffect, useState, useCallback, useRef } from 'react';
 import type WaveSurfer from 'wavesurfer.js';
 import { useAudioControlsStore } from '@/store/audioControlsStore';

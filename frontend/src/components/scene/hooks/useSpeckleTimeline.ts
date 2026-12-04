@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that builds the DAW timeline sounds from the soundscape and handles timeline show, refresh and WAV export. */
+
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useAcousticsSimulationStore, useAudioControlsStore, useSoundscapeStore, useUIStore } from '@/store';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Off, Subtle and Strong chips on a sound card setting how much each occurrence varies in pitch and level. */
+
 import { CardChipGroup } from '@/components/ui/CardChipGroup';
 import { useAudioControlsStore } from '@/store';
 import { isVariedCategory } from '@/lib/audio/utils/clip-variation';

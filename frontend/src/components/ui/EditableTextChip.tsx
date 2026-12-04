@@ -1,5 +1,7 @@
 'use client';
 
+/** Chip showing a free-text value that turns into a text input on click. */
+
 import { useState, type KeyboardEvent } from 'react';
 
 export interface EditableTextChipProps {

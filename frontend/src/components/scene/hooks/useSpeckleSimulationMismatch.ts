@@ -1,3 +1,5 @@
+/** Hook that colours sound spheres and receivers red when moved away from their simulation-time positions. */
+
 import { useEffect } from 'react';
 import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

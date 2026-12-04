@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning whether a ray-traced run would map grid listeners, which changes the simulation card's options. */
+
 import { useGridListenersStore } from '@/store';
 
 /**

@@ -1,5 +1,7 @@
 'use client';
 
+/** Centered pop-up with a dimmed backdrop that hosts the file upload and Speckle model browser. */
+
 import React, { useEffect } from 'react';
 import { SceneEmptyState } from '@/components/scene/SceneEmptyState';
 import { useBackdropDismiss } from '@/hooks/useBackdropDismiss';

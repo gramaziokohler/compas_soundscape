@@ -1,3 +1,5 @@
+/** Captures a JPEG screenshot of the whole app for bug reports and research-study moments. */
+
 import { toJpeg } from 'html-to-image';
 import { BUG_REPORT } from '@/utils/constants';
 

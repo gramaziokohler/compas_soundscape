@@ -1,3 +1,5 @@
+/** Hook that attaches a transform gizmo to the expanded Resonance card's bounding box for moving and resizing the room. */
+
 import { useEffect } from 'react';
 import * as THREE from 'three';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';

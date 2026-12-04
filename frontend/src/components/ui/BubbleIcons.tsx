@@ -1,5 +1,7 @@
 "use client";
 
+/** Line pictograms for Simple-mode bubbles, such as simulation types and waveform rings. */
+
 import { SIMPLE_MODE } from "@/utils/constants";
 
 /**

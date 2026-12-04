@@ -1,5 +1,7 @@
 "use client";
 
+/** Connector line drawn between a bubble and the panel it expanded into, plus the DOM id helpers for both ends. */
+
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { SIMPLE_MODE } from "@/utils/constants";

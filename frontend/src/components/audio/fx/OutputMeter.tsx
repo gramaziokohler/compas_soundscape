@@ -1,5 +1,7 @@
 'use client';
 
+/** Two vertical stereo bars showing the post-FX output level in dBFS with the clipped part in red. */
+
 import { useEffect, useRef, useState } from 'react';
 import { SOUND_FX } from '@/utils/constants';
 

@@ -1,3 +1,5 @@
+/** Hook that installs the app-wide keyboard shortcuts, mounted once in page.tsx. */
+
 import { useEffect } from 'react';
 import { isShareViewActive } from '@/store/shareViewStore';
 import { getShortcutTarget, resolvePlaybackTarget } from '@/lib/shortcuts/shortcut-targets';

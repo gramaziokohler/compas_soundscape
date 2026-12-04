@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning the ids of simulations or listeners linked to the powered sound scene in the share view. */
+
 import { useMemo } from 'react';
 import { linkKey, linkedListenerIds, useShareViewStore } from '@/store';
 import { useActiveSceneId } from '@/hooks/useActiveSceneId';

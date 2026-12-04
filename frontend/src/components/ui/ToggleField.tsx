@@ -1,5 +1,7 @@
 "use client";
 
+/** Toggle-switch field with a label and optional badge, used in card settings. */
+
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { ModifiedMark } from "@/components/ui/ModifiedMark";

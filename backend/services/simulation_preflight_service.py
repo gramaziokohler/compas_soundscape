@@ -8,6 +8,8 @@
 # compas_acoustics output mode, and a pyroomacoustics build without
 # two-sided walls.
 
+"""Service that turns a prepared simulation mesh into user-facing preflight issues, with engine-specific checks added."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field

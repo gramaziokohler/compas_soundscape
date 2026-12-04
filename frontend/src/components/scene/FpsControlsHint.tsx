@@ -1,5 +1,7 @@
 'use client';
 
+/** Share-view strip listing the first-person controls, shown until closed and then shrunk into the exit button. */
+
 import { useEffect, useRef, useState } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { MouseIcon } from '@/components/ui/MouseIcon';

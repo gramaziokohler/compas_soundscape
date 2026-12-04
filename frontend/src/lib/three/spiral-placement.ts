@@ -1,3 +1,5 @@
+/** Generates spiral positions around a camera-front point for placing new sounds. */
+
 import * as THREE from 'three';
 import { SPIRAL_PLACEMENT } from '@/utils/constants';
 

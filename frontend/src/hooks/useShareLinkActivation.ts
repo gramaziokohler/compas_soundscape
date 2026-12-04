@@ -1,3 +1,5 @@
+/** Hook that powers the linked simulations and listeners when a visitor picks a scene in the share view. */
+
 import { useEffect, useRef } from 'react';
 import {
   linkKey,

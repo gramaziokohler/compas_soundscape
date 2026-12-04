@@ -1,3 +1,5 @@
+/** Hook returning false in the public read-only share view, used to gate every editing control. */
+
 import { useShareViewStore, selectIsShareView } from '@/store';
 
 /**

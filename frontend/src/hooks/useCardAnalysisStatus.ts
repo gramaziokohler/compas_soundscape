@@ -1,3 +1,5 @@
+/** Hook returning the live analysis state (analyzing flag, status, progress) of a single card. */
+
 import { useAnalysisStore } from '@/store';
 import type { CardAnalysisStatus } from '@/types/analysis';
 

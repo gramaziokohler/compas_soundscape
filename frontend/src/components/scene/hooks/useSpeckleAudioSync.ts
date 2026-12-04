@@ -1,3 +1,5 @@
+/** Hook that applies sound volumes, mute/solo and global-source settings from the stores to the audio orchestrator. */
+
 import { useEffect } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useAudioControlsStore } from '@/store/audioControlsStore';

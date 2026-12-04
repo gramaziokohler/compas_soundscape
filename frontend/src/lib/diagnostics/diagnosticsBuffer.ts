@@ -1,3 +1,5 @@
+/** In-memory ring buffers of recent console errors, uncaught errors and failed API requests for bug reports. */
+
 import { BUG_REPORT } from '@/utils/constants';
 import type { BugReportFailedRequest, BugReportLogEntry, BugReportLogLevel } from '@/types';
 

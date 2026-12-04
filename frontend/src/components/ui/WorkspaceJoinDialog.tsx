@@ -1,5 +1,7 @@
 'use client';
 
+/** Dialog shown after accepting a model invite that lets the user open the shared soundscape or their own. */
+
 import { useEffect } from 'react';
 import { UI_BORDER_RADIUS } from '@/utils/constants';
 

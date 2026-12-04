@@ -1,3 +1,5 @@
+"""Path helpers for per-workspace soundscape, audio and generated-sound directories, plus audio file lookup."""
+
 from pathlib import Path
 
 from config.constants import BACKEND_DIR

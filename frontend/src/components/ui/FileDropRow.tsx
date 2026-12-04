@@ -1,5 +1,7 @@
 "use client";
 
+/** Compact file picker row with drag-and-drop, accepted-extension hint and an upload spinner. */
+
 import { useRef, useState } from "react";
 import { Spinner } from "@/components/ui/Spinner";
 

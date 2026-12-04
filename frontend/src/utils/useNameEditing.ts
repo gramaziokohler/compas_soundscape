@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook for inline name editing: start on double-click, save on Enter or blur, cancel on Escape. */
+
 import { useState, useCallback, type KeyboardEvent, type ChangeEvent } from 'react';
 
 /**

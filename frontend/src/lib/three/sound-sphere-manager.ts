@@ -1,3 +1,5 @@
+/** Manager that creates, places, updates and draws sound source spheres with labels in the 3D scene. */
+
 import * as THREE from "three";
 import { triangulate } from "@/utils/utils";
 import { API_BASE_URL, SOUND_SPHERE, DARK_MODE, OBJECT_LABEL, OCCLUSION_GHOST } from "@/utils/constants";

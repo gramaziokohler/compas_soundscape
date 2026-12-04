@@ -1,3 +1,5 @@
+/** Hook that wires the audio coordinator's click, selection and drag callbacks to the stores and scene handlers. */
+
 import { useEffect } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useUIStore } from '@/store/uiStore';

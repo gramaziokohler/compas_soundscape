@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that slowly spins the Home stage camera until the user orbits manually. */
+
 import { useEffect, useRef } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { rotateCameraAzimuth } from '@/lib/three/placeholder-room-manager';

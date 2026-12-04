@@ -1,5 +1,7 @@
 'use client';
 
+/** Resizable right sidebar hosting the acoustics and listeners sections, rendered as floating bubbles in Simple mode. */
+
 import { useState, useCallback, useEffect, useLayoutEffect, useRef } from 'react';
 import { UI_RIGHT_SIDEBAR, UI_SIDEBAR_RESIZE, UI_SIDEBAR_TOGGLE, SCENE_BOTTOM_BAR } from '@/utils/constants';
 import { readCssPx, clampToViewportWidth } from '@/utils/scale';

@@ -1,5 +1,7 @@
 "use client";
 
+/** Horizontal row of plain-text options where the selected one gets a primary border, used for short option lists. */
+
 interface TextSelectOption {
   value: string;
   label: string;

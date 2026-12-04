@@ -1,3 +1,5 @@
+/** Hook that adds drag-to-resize of a side panel's width with min and max limits. */
+
 import { useState, useRef, useCallback, useEffect, useLayoutEffect } from 'react';
 
 interface UseSidebarResizeOptions {

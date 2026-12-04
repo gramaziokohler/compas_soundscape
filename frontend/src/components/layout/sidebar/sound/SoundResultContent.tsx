@@ -1,5 +1,7 @@
 'use client';
 
+/** Post-generation sound card content with the waveform player, position, volume, mute and variation controls. */
+
 import { useState } from 'react';
 import type { SoundEvent } from '@/types';
 import { DEFAULT_DBFS } from '@/utils/constants';

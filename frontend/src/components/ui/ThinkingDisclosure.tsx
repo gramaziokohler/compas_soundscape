@@ -1,5 +1,7 @@
 'use client';
 
+/** Collapsible "Show thinking" box that streams an AI step's full thinking text and follows new output. */
+
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { SIMPLE_MODE } from '@/utils/constants';

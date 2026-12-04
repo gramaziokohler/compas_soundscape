@@ -1,5 +1,7 @@
 'use client';
 
+/** One-time popup beside the FPS listener bubble that explains the locked position and first-person controls. */
+
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
 import { Icon } from '@/components/ui/Icon';
 import { MouseIcon } from '@/components/ui/MouseIcon';

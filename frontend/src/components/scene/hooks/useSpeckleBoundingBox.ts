@@ -1,3 +1,5 @@
+/** Hook that draws a bounding box in the scene for each visible Resonance (ShoeBox) simulation card. */
+
 import { useEffect } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useAcousticsSimulationStore, useUIStore } from '@/store';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning the bounding box of the acoustic region, falling back to the whole model bounds. */
+
 import { useMemo } from 'react';
 import { useAcousticLayerStore, useFileUploadStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

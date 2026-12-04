@@ -1,5 +1,7 @@
 "use client";
 
+/** Portaled menu with submenu, radio, toggle, stepper and text rows that flips to stay inside the viewport. */
+
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { clampToViewport, flipAboveIfOverflow, getViewport } from "@/utils/scale";

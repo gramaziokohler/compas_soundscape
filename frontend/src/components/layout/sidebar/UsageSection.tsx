@@ -1,5 +1,7 @@
 'use client';
 
+/** Sidebar section listing the usage cards (text context and scenario) with their config and result content. */
+
 import React, { useMemo, useCallback, useEffect, useRef, useState } from 'react';
 import { RefreshCw, Eye } from 'lucide-react';
 import { useCanEdit } from '@/hooks/useCanEdit';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Right-click menu of the 3D scene with actions for the clicked model objects, sound sphere or listener. */
+
 import { useMemo } from 'react';
 import * as THREE from 'three';
 import {

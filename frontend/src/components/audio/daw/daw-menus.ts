@@ -1,3 +1,5 @@
+/** Builders for the DAW track and clip right-click menu items rendered by NestedMenu. */
+
 import type { ReactNode } from 'react';
 import type { NestedMenuItem } from '@/components/ui/NestedMenu';
 

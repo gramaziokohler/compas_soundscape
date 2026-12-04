@@ -1,5 +1,7 @@
 'use client';
 
+/** Hover and focus tooltip that shows an action name, its shortcut keycaps and an optional hint line. */
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { ShortcutKeys } from '@/components/ui/ShortcutKeys';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Bottom-bar button that opens the bug report popover, or the study feedback popover while the study runs. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Bookmark, Bug } from 'lucide-react';

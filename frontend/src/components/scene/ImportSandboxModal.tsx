@@ -1,5 +1,7 @@
 'use client';
 
+/** Modal shown when a model opens from a non-empty Home stage: import, save as project, start fresh or cancel. */
+
 import React, { useEffect, useState } from 'react';
 import { UI_BORDER_RADIUS } from '@/utils/constants';
 

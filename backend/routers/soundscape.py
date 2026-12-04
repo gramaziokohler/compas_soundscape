@@ -1,6 +1,8 @@
 # backend/routers/soundscape.py
 # Soundscape Data Persistence Endpoints (Local-First Save/Load)
 
+"""Router that saves, loads, lists, deletes and sends soundscapes (scene data, audio, IRs, results) per workspace and model."""
+
 import asyncio
 import json
 import os

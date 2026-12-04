@@ -1,5 +1,7 @@
 'use client';
 
+/** Impulse-response preview content and the pinned, draggable, resizable panel with IR and frequency-response modes. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, X } from 'lucide-react';

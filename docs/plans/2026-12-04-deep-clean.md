@@ -1,5 +1,5 @@
 ---
-status: active
+status: done (PR 8 not started; record: docs/decisions/2026-12-deep-clean.md)
 date: 2026-12-04
 baseline: tsc 0 errors, vitest 58 files / 370 tests, pytest 478 passed / 3 skipped, ruff F,E9 1362 (102 without vendored and scratch files)
 recovery-tag: pre-cleanup-2026-12

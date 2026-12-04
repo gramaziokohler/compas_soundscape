@@ -1,3 +1,5 @@
+/** Manager that creates, places, updates and draws single listener (receiver) meshes in the 3D scene. */
+
 import * as THREE from "three";
 import { SpeckleStandardMaterial } from "@speckle/viewer";
 import { disposeMesh } from "@/lib/three/mesh-cleanup";

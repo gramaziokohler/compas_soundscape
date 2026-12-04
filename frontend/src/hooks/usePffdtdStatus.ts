@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning whether the wave (PFFDTD) solver is available, from one status request shared by all callers. */
+
 import { useEffect, useState } from 'react';
 import { apiService } from '@/services/api';
 import type { PffdtdStatus } from '@/types/pffdtd';

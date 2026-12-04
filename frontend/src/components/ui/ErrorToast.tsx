@@ -1,5 +1,7 @@
 "use client";
 
+/** Top-right stack of error, warning and info toasts fed by the errors store. */
+
 import { useErrorsStore } from '@/store';
 import { UI_CARD, UI_SHADOWS, UI_TRANSITIONS } from '@/utils/constants';
 import { CardButton, CloseIcon } from './Card';

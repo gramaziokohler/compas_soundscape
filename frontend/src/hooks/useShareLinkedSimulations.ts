@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning the simulations a share-view visitor can pick for the powered scene and switching off unlisted active ones. */
+
 import { useEffect } from 'react';
 import { useAcousticsSimulationStore } from '@/store';
 import { useActiveSceneId } from '@/hooks/useActiveSceneId';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Row of pill chips for quick tags or a single choice, used by the study Moment panel and design-intent card. */
+
 export interface ChipToggleGroupProps {
   /** Chip labels (also used as values). */
   options: readonly string[];

@@ -1,5 +1,7 @@
 'use client';
 
+/** Canvas plot of an impulse response's smoothed log-frequency magnitude, sized like the waveform display. */
+
 import { useEffect, useMemo, useRef } from 'react';
 import { computeFrequencyResponse, formatFrequency } from '@/lib/audio/utils/frequency-response';
 import { getChannelNames } from '@/lib/audio/utils/waveform-utils';

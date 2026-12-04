@@ -1,3 +1,5 @@
+/** Bounded path-level diff between two store snapshots, used by the research-study edit log. */
+
 import { STUDY_LOG } from '@/utils/constants';
 import { isPlainObject, toStudyJson } from '@/lib/study/sanitize';
 import type { StudyJson } from '@/types/study';

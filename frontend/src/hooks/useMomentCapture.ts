@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that captures a listening-study moment (context, snapshot, screenshot) with a note and tags, then saves it. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiService } from '@/services/api';
 import { captureAppScreenshot } from '@/lib/diagnostics/captureScreenshot';

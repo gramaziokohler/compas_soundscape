@@ -1,3 +1,5 @@
+/** Hook holding the owner-side state of a model's public share link, with create, regenerate and revoke actions. */
+
 import { useCallback, useEffect, useState } from 'react';
 import { apiService } from '@/services/api';
 import { notifyError } from '@/store';

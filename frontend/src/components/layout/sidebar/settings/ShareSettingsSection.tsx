@@ -1,5 +1,7 @@
 "use client";
 
+/** Share settings section choosing which scenes, simulations and listeners the public share link exposes, with link and embed code. */
+
 import { useMemo, useState } from "react";
 import { Check, Code2, Link2, RefreshCw, Unlink } from "lucide-react";
 import { Checkbox } from "@/components/ui/Checkbox";

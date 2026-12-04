@@ -1,5 +1,7 @@
 'use client';
 
+/** Header badge of a simulation card whose acoustic region changed since its model version, listing the changes on hover. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useModelVersionStore, versionLabel } from '@/store';

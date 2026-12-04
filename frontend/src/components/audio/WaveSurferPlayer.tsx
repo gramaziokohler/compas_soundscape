@@ -1,5 +1,7 @@
 'use client';
 
+/** Reusable WaveSurfer.js waveform component with optional spectrogram, silhouette rendering and output-device routing. */
+
 import { useRef, useEffect, useState, useCallback } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import Spectrogram from 'wavesurfer.js/dist/plugins/spectrogram.esm.js';

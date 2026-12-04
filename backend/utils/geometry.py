@@ -1,6 +1,8 @@
 # backend/utils/geometry.py
 # Stateless geometry helpers for the acoustic simulation pipeline.
 
+"""Helpers that normalize Speckle object ids and map per-object values to mesh faces for simulations."""
+
 from typing import Any, Callable, Iterable, Optional
 
 

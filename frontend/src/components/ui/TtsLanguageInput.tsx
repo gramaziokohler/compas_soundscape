@@ -1,5 +1,7 @@
 'use client';
 
+/** Free-text text-to-speech language field with voice-library suggestions and backend validation on commit. */
+
 import { useEffect, useRef, type CSSProperties, type Ref } from 'react';
 import { TtsLanguageStatus } from '@/components/ui/TtsLanguageStatus';
 import { useTtsLanguageResolver } from '@/hooks/useTtsLanguageResolver';

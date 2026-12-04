@@ -1,5 +1,7 @@
 'use client';
 
+/** Right-click menu of a card, with a Rename row, custom items and flyout submenus. */
+
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import type { CustomMenuItem } from '@/types/card';

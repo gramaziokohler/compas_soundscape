@@ -1,3 +1,5 @@
+/** Helpers that keep the newest recovered simulation job per card and decide whether a finished result applies. */
+
 import type { FinishedSimulation, JobRecord } from '@/types';
 
 /**

@@ -1,5 +1,7 @@
 'use client';
 
+/** Bottom-bar undo and redo buttons wired to the global history. */
+
 import { useSyncExternalStore } from 'react';
 import { globalUndo, globalRedo, subscribeUndoRedo, getUndoRedoSnapshot } from '@/store';
 import { BarButton } from '@/components/ui/BarButton';

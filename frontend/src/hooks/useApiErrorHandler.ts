@@ -1,3 +1,5 @@
+/** Hook returning a handler that turns API errors into messages in the errors store (toast notifications). */
+
 import { useCallback } from 'react';
 import { useErrorsStore } from '@/store';
 

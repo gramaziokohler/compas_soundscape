@@ -1,5 +1,7 @@
 "use client";
 
+/** Compact tri-state checkbox (checked, unchecked, indeterminate) rendered as an accessible button. */
+
 import { Check, Minus } from "lucide-react";
 
 export interface CheckboxProps {

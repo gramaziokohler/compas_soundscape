@@ -1,5 +1,7 @@
 "use client";
 
+/** Panel a Simple-mode bubble expands into, with an editable title, power toggle, reduce and confirmed remove. */
+
 import { useEffect, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Power } from "lucide-react";
 import { DeleteConfirmButton } from "@/components/ui/DeleteConfirmButton";

@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that resolves a typed text-to-speech language or accent to a voice and creates custom voices on demand. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiService } from '@/services/api';
 import type { TtsDialectsResponse, TtsLanguageMatch } from '@/types/ttsLanguage';

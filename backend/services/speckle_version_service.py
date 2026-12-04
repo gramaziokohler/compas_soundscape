@@ -8,6 +8,8 @@
 # bundle. This module collapses that into one entry per user-visible version:
 # the loadable copy's id, carrying the bundle's author / source / file name.
 
+"""Collapses a Speckle model's raw versions into one entry per user-visible version, with author, source and file name."""
+
 from __future__ import annotations
 
 import logging

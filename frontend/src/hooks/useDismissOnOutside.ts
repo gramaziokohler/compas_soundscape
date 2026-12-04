@@ -1,3 +1,5 @@
+/** Hook that closes an open popover on a pointer-down outside its element or on Escape. */
+
 import { useEffect, type RefObject } from 'react';
 
 /**

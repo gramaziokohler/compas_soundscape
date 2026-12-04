@@ -1,5 +1,7 @@
 'use client';
 
+/** Validation bar shown while a polygon area is being drawn in the viewer, with Validate and Cancel. */
+
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { useAreaDrawingStore } from '@/store';
 import { AREA_DRAWING } from '@/utils/constants';

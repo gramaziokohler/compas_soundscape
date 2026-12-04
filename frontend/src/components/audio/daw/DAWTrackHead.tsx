@@ -1,5 +1,7 @@
 'use client';
 
+/** Sticky left header of a DAW track with name, mute, solo, volume slider and the track menu trigger. */
+
 import { useCanEdit } from '@/hooks/useCanEdit';
 import { useCallback, useRef, memo } from 'react';
 import { RangeSlider } from '@/components/ui/RangeSlider';

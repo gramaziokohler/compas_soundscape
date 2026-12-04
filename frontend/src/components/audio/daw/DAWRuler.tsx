@@ -1,5 +1,7 @@
 'use client';
 
+/** DAW time ruler with adaptive tick labels, click-to-seek, loop region and timeline duration field. */
+
 import { useCanEdit } from '@/hooks/useCanEdit';
 import { useCallback, useRef, useState } from 'react';
 import { NumberField } from '@/components/ui/NumberField';

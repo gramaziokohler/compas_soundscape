@@ -1,5 +1,7 @@
 'use client';
 
+/** Scene prompt box with editable option chips, image attachments and send, used to create or edit a Simple-mode scene. */
+
 import {
   useEffect,
   useRef,

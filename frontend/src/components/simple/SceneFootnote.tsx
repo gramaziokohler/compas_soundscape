@@ -1,5 +1,7 @@
 'use client';
 
+/** Editable footnote at the bottom of a scene panel with inline links, read-only in the share view. */
+
 import {
   useCallback, useLayoutEffect, useRef, useState,
   type ChangeEvent, type FocusEvent, type KeyboardEvent, type MouseEvent,

@@ -1,5 +1,7 @@
 "use client";
 
+/** Vertical slider with an editable value field and optional caption, used for volume and level controls. */
+
 import { useEffect, useRef, useState } from "react";
 import { NumberField } from "./NumberField";
 import { decimalsFromStep, estimateFieldWidthCh } from "./numberFieldSizing";

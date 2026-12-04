@@ -1,5 +1,7 @@
 "use client";
 
+/** Round Simple-mode bubble with icon, status ring, progress, power toggle and a hover label. */
+
 import { type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { Power } from "lucide-react";
 import { SIMPLE_MODE } from "@/utils/constants";

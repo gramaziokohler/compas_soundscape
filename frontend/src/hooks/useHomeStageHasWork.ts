@@ -1,5 +1,7 @@
 'use client';
 
+/** Helper that reports whether the domain stores hold any user work, so the empty Home stage counts as edited. */
+
 import {
   useSoundscapeStore,
   useReceiversStore,

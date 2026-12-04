@@ -1,3 +1,5 @@
+/** Builds filesystem-safe sound file names and downloads a sound file from its URL. */
+
 import { API_BASE_URL } from '@/utils/constants';
 
 const DEFAULT_SOUND_FILENAME = 'sound';

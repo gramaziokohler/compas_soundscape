@@ -1,3 +1,5 @@
+/** Drag-and-drop file picker area that shows the chosen file or an uploading spinner. */
+
 import { useState, useEffect, useRef } from 'react';
 import { Spinner } from '@/components/ui/Spinner';
 

@@ -1,5 +1,7 @@
 "use client";
 
+/** Store for the active workspace, its members, invites and presence heartbeat, with read-only role selectors. */
+
 import { create } from "zustand";
 import { devtools } from "zustand/middleware";
 import { apiService, type WorkspaceDetail, type WorkspaceInvite, type WorkspaceSummary } from "@/services/api";

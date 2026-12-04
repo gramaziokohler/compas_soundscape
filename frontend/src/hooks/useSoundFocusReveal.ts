@@ -1,3 +1,5 @@
+/** Hook that moves or opens the Simple-mode scene panel to follow the focused sound. */
+
 import { useEffect, useRef } from 'react';
 import { useSoundscapeStore, useUIStore } from '@/store';
 import type { SoundScene } from '@/types/sceneWorkflow';

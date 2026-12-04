@@ -1,5 +1,7 @@
 'use client';
 
+/** Portaled action menu opened at a viewport point, with icon rows, shortcut keycaps and separators. */
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import type { LucideIcon } from 'lucide-react';

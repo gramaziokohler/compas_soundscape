@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that publishes the empty Home sandbox stage bounds for the ground grid, far plane and reset zoom. */
+
 import { useEffect } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useUIStore } from '@/store';

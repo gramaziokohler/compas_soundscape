@@ -1,5 +1,7 @@
 'use client';
 
+/** Floating panel that hosts the ObjectExplorer tree together with its acoustic-layer controls. */
+
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { ObjectExplorer } from '@/components/layout/ObjectExplorer';

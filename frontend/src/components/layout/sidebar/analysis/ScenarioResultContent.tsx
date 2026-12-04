@@ -1,5 +1,7 @@
 'use client';
 
+/** List of the sound events of a generated scenario with selection toggles, plus the show-parcours toggle. */
+
 import type { FoleyResult, FoleySoundEvent, FoleyScenario } from '@/types/analysis';
 import { useSpeckleStore, useUIStore } from '@/store';
 import { ToggleField } from '@/components/ui/ToggleField';

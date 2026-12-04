@@ -1,3 +1,5 @@
+/** Shows only the given listeners for simulation and hides every other single and grid listener. */
+
 import { useGridListenersStore, useReceiversStore } from '@/store';
 
 /**

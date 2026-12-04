@@ -1,5 +1,7 @@
 "use client";
 
+/** Icon button for the scene bottom bar with optional label, active and warning tints, count badge and shortcut tooltip. */
+
 import type { MouseEvent, ReactNode } from "react";
 import { NOTIFICATIONS, type ShortcutId } from "@/utils/constants";
 import { OptionalShortcutTooltip, ariaKeyShortcuts } from "@/components/ui/ShortcutTooltip";

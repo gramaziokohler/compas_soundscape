@@ -1,3 +1,5 @@
+/** Hook that connects the area drawing manager to the stores for polygons drawn for analysis cards and grid listeners. */
+
 import { useEffect } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import {

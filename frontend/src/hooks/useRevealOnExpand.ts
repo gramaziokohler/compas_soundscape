@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that scrolls the ancestors of an expanding card region so its newly shown bottom stays in view. */
+
 import { useEffect, type RefObject } from 'react';
 import { CARD_REVEAL } from '@/utils/constants';
 

@@ -1,5 +1,7 @@
 'use client';
 
+/** Parameter editor for a Stable Audio FX instance (steps, guidance, strength, extend length) with a generate action. */
+
 import { useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight, Sparkles } from 'lucide-react';
 import { notifyError, pauseStore, commitStore, useSoundFxStore } from '@/store';

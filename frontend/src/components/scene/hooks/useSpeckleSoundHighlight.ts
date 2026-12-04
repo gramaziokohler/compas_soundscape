@@ -1,3 +1,5 @@
+/** Hook that tints sound spheres for the focused, selected or hovered sound and resets their base colours. */
+
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

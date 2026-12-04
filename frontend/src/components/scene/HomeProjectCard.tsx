@@ -1,5 +1,7 @@
 'use client';
 
+/** Load-model list card for a saved local Home project, with a kebab menu to delete it. */
+
 import React, { useState } from 'react';
 import { apiService } from '@/services/api';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';

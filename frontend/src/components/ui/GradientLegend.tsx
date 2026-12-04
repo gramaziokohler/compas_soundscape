@@ -1,5 +1,7 @@
 'use client';
 
+/** Colour bar of a gradient map with editable min and max bounds, used by the simulation result card. */
+
 import { NumberField } from '@/components/ui/NumberField';
 import { estimateFieldWidthCh } from '@/components/ui/numberFieldSizing';
 import { GradientMapManager } from '@/lib/three/gradient-map-manager';

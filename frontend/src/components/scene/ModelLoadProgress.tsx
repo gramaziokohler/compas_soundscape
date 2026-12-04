@@ -1,5 +1,7 @@
 "use client";
 
+/** Phased progress readout (phase label, overall percent, item counts, elapsed time) for opening an existing model. */
+
 import { useEffect, useState } from 'react';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { MODEL_LOAD_PHASE_LABELS, MODEL_LOAD_PROGRESS } from '@/utils/constants';

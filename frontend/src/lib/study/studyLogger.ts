@@ -1,3 +1,5 @@
+/** Singleton research-study event logger that queues sanitized events and flushes them to the backend in batches. */
+
 import { apiService } from '@/services/api';
 import { STUDY_LOG } from '@/utils/constants';
 import { toStudyPayload } from '@/lib/study/sanitize';

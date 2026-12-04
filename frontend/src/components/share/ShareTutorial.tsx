@@ -1,5 +1,7 @@
 'use client';
 
+/** Share-view step-by-step tutorial tip positioned beside its anchor element with previous and next controls. */
+
 import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { ChevronLeft, ChevronRight, Power } from 'lucide-react';
 import { Icon } from '@/components/ui/Icon';

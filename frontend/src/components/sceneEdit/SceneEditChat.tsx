@@ -1,5 +1,7 @@
 'use client';
 
+/** Persistent per-scene chat panel that sends edit requests for a generated sound scene and lists the replies. */
+
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useSceneEditChat } from '@/hooks/useSceneEditChat';

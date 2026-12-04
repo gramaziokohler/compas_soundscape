@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning whether the app runs on macOS, resolved after mount to avoid hydration mismatches. */
+
 import { useEffect, useState } from 'react';
 import { detectMac } from '@/utils/platform';
 

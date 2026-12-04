@@ -1,3 +1,5 @@
+/** Encodes PCM and mono AudioBuffer data to FLAC in the browser with libflac.js, for stem export. */
+
 import { Encoder } from 'libflacjs/lib/encoder';
 import { DRY_STEM_EXPORT } from '@/utils/constants';
 

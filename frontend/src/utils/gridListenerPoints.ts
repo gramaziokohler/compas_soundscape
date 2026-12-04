@@ -1,3 +1,5 @@
+/** Parses grid listener point ids of the form gridId-index and tells grid points apart from single receivers. */
+
 import { GRID_LISTENER_CONFIG } from '@/utils/constants';
 
 /**

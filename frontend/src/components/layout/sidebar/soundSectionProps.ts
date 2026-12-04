@@ -1,3 +1,5 @@
+/** Builds SoundGenerationSection props from the page-level Sidebar props, shared by the expert sidebar and Simple mode. */
+
 import type { SidebarProps, SoundGenerationSectionProps } from '@/types/components';
 
 /**

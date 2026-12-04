@@ -1,4 +1,6 @@
-﻿import { useState, useCallback, useEffect, useMemo } from "react";
+/** Hook that loads a sound catalog's categories and sounds and provides category browsing with fuzzy search. */
+
+import { useState, useCallback, useEffect, useMemo } from "react";
 import Fuse from "fuse.js";
 
 export interface CatalogCategory {

@@ -1,5 +1,7 @@
 'use client';
 
+/** Range slider for one FX parameter that batches a drag into a single undo entry in the soundFx store. */
+
 import { RangeSlider } from '@/components/ui/RangeSlider';
 import { useBatchedSlider } from '@/hooks/useBatchedSlider';
 

@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that watches for a newer Speckle version of the open model and reloads the page onto it once loadable. */
+
 import { useCallback, useEffect, useRef } from 'react';
 import { apiService } from '@/services/api';
 import { useUIStore, useModelVersionStore } from '@/store';

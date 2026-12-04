@@ -1,5 +1,7 @@
 'use client';
 
+/** One chat bubble of the scene edit chat: a user request, or an assistant reply with applied changes, warnings and live phase. */
+
 import type { SceneChatMessage, SceneEditTurn } from '@/types/sceneEdit';
 import { Badge } from '@/components/ui/Badge';
 import { ThinkingDisclosure } from '@/components/ui/ThinkingDisclosure';

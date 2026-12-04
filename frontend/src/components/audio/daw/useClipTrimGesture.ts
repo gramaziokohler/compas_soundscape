@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook handling edge-drag trimming of a single DAW clip with a live preview committed on pointer-up. */
+
 import { useCallback, useRef, useState } from 'react';
 import { useAudioControlsStore } from '@/store/audioControlsStore';
 import { useSoundscapeStore } from '@/store/soundscapeStore';

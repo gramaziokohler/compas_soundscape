@@ -1,3 +1,5 @@
+/** Clones research-study payloads into size-capped plain JSON at enqueue time, without ever throwing. */
+
 import { STUDY_LOG } from '@/utils/constants';
 import type { StudyJson, StudyPayload } from '@/types/study';
 

@@ -1,5 +1,7 @@
 "use client";
 
+/** Thin determinate progress bar with a primary fill on a muted track. */
+
 interface ProgressBarProps {
   /** Completed fraction, 0–1 (clamped). */
   value: number;

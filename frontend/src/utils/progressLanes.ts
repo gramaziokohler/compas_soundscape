@@ -1,3 +1,5 @@
+/** Parses a job's progress_lanes partial into typed progress rows and formats their elapsed time. */
+
 import type { ProgressLane } from '@/types';
 
 /**

@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning the scene_id of the powered sound scene shown in 3D and the DAW, or null when none is on. */
+
 import { useAnalysisStore, useUIStore } from '@/store';
 
 /**

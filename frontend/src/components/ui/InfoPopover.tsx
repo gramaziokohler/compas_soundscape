@@ -1,5 +1,7 @@
 'use client';
 
+/** Small "i" trigger that opens a viewport-clamped portaled popover with explanatory text or custom content. */
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { clampToViewport } from '@/utils/scale';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook handling pointer drag, snap and group move or duplicate of DAW clips. */
+
 import { useCallback, useRef, useState } from 'react';
 import { useAudioControlsStore, type ClipTrimCopy } from '@/store/audioControlsStore';
 import { useSoundscapeStore } from '@/store/soundscapeStore';

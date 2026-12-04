@@ -1,4 +1,6 @@
-﻿import { useEffect, useRef } from 'react';
+/** Hook that draws the labelled ground grid under the model, or the fixed empty grid on the Home stage. */
+
+import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useUIStore } from '@/store';

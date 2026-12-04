@@ -1,5 +1,7 @@
 'use client';
 
+/** Floating panel for reviewing what a new model version changed for acoustic surfaces, simulations, listeners and sounds. */
+
 import { useEffect, useMemo, useState } from 'react';
 import {
   useAcousticsSimulationStore,

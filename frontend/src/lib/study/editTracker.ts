@@ -1,3 +1,5 @@
+/** Logs every undoable edit, undo and redo from the global undo registry as research-study state-change events. */
+
 import { STUDY_LOG } from '@/utils/constants';
 import { logStudyEvent } from '@/lib/study/studyLogger';
 import { diffStudyState } from '@/lib/study/stateDiff';

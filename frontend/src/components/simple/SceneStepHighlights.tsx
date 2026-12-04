@@ -1,5 +1,7 @@
 'use client';
 
+/** Chip controls on scene workflow steps that toggle 3D highlights of analysis groups or scenario events and expand their details. */
+
 import { useEffect, useState, type ReactNode } from 'react';
 import { useAnalysisStore, useSceneHighlightStore, useSpeckleStore } from '@/store';
 import { getAnalysisGroupColor } from '@/utils/utils';

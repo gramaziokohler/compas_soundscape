@@ -1,5 +1,7 @@
 'use client';
 
+/** Clip menu section with pitch and level sliders plus re-roll and reset for one occurrence's variation. */
+
 import { useState } from 'react';
 import type { ClipVariation } from '@/types/audio';
 import { CLIP_VARIATION } from '@/utils/constants';

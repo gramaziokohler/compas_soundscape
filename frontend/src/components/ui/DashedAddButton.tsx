@@ -1,5 +1,7 @@
 'use client';
 
+/** Dashed "+" add button with an optional label, shared by card UIs. */
+
 import type { CSSProperties, ReactNode } from 'react';
 
 export interface DashedAddButtonProps {

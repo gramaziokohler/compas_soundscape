@@ -1,5 +1,7 @@
 'use client';
 
+/** Strip at the top of the viewer that announces a loaded or newly published model version and offers review or load. */
+
 import { useModelVersionStore, findModelVersion, versionLabel } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useLiveVersionImpact } from '@/hooks/useVersionImpact';

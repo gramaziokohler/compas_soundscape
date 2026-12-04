@@ -1,3 +1,5 @@
+/** Logs research-study listening sessions (start, pose, stop) with the rendering setup used. */
+
 import { STUDY_LOG } from '@/utils/constants';
 import { isStudyFeatureEnabled, isStudyLoggingEnabled, logStudyEvent, newStudyId } from '@/lib/study/studyLogger';
 import { captureStudySnapshot } from '@/lib/study/snapshot';

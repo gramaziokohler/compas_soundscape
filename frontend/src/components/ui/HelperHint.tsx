@@ -1,5 +1,7 @@
 "use client";
 
+/** Transient hint at the bottom-right of the 3D viewer that fades out on its own. */
+
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { UI_HELPER_HINT, UI_SCENE_BUTTON, UI_RIGHT_SIDEBAR } from "@/utils/constants";

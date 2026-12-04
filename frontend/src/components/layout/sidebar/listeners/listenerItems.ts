@@ -1,3 +1,5 @@
+/** Unified listener card item type covering single and grid listeners. */
+
 import type { ReceiverData, GridListenerData } from '@/types/receiver';
 
 // Unified listener card item (single + grid) satisfying CardBaseConfig

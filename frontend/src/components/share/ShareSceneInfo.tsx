@@ -1,5 +1,7 @@
 'use client';
 
+/** Share-view bottom-left text showing the active scene's name and footnote, then one-line navigation help. */
+
 import { useLayoutEffect, useRef } from 'react';
 import { MouseIcon } from '@/components/ui/MouseIcon';
 import { FootnoteText } from '@/components/simple/SceneFootnote';

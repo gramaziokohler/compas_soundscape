@@ -7,6 +7,8 @@
 # a recentring offset (pra stores wall corners in float32, so georeferenced
 # coordinates far from the origin lose millimetre precision).
 
+"""Builds a pyroomacoustics Room from a prepared SimulationMesh, mapping wall materials to per-band absorption and scattering."""
+
 from __future__ import annotations
 
 import numpy as np

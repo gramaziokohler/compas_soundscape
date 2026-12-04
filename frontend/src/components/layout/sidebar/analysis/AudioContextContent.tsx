@@ -1,5 +1,7 @@
 'use client';
 
+/** Pre-analysis configuration UI of the audio-analysis card with file upload and a preview player for sound event detection. */
+
 import { useState, useEffect } from 'react';
 import type { AudioAnalysisConfig } from '@/types/analysis';
 import { FileUploadArea } from '@/components/controls/FileUploadArea';

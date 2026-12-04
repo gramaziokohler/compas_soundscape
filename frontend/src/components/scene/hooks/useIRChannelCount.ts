@@ -1,3 +1,5 @@
+/** Hook returning the channel count of the audio orchestrator's current impulse response, refreshed on graph changes. */
+
 import { useEffect, useState } from 'react';
 import type { AudioOrchestrator } from '@/lib/audio/AudioOrchestrator';
 

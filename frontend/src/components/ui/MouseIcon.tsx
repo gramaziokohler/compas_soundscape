@@ -1,5 +1,7 @@
 'use client';
 
+/** Small mouse glyph that fills the left button, right button or wheel, shown beside key chips. */
+
 import { Icon } from '@/components/ui/Icon';
 import type { MouseControl } from '@/utils/constants';
 

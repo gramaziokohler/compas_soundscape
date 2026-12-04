@@ -1,5 +1,7 @@
 "use client";
 
+/** Tiny SVG history line for meters, coloured by level. */
+
 import type { MeterLevel } from "@/types";
 
 export interface SparklineProps {

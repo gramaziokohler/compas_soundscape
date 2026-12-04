@@ -1,6 +1,8 @@
 # backend/services/llm_service.py
 # LLM Service for text generation and prompts
 
+"""LLM service that builds prompts and runs the model-analysis, scenarist, foley, speech and orchestration agents."""
+
 import asyncio
 import base64
 import json

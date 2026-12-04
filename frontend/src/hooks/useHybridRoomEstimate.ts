@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook estimating the room's Eyring reverberation from the acoustic region box and material absorption for hybrid runs. */
+
 import { useMemo } from 'react';
 import { useAcousticMaterialStore } from '@/store';
 import { useAcousticRegionBounds } from '@/hooks/useAcousticRegionBounds';

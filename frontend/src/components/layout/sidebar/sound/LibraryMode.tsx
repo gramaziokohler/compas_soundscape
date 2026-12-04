@@ -1,5 +1,7 @@
 'use client';
 
+/** Sound card configuration UI for searching and selecting sounds from the BBC Sound Effects library. */
+
 import type { SoundGenerationConfig, LibrarySearchResult } from '@/types';
 import { pauseStore, commitStore, globalUndo, globalRedo } from '@/store';
 import { Badge } from '@/components/ui/Badge';

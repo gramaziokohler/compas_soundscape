@@ -1,5 +1,7 @@
 'use client';
 
+/** Popover form for reporting a problem, with a description field and checkboxes for what to attach. */
+
 import { useEffect, useMemo, useRef, type CSSProperties, type KeyboardEvent } from 'react';
 import { Check, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/Checkbox';

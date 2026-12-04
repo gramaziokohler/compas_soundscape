@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning the largest wave-solve frequency-times-resolution product that fits the available GPU memory. */
+
 import { useMemo } from 'react';
 import { useAcousticRegionBounds } from '@/hooks/useAcousticRegionBounds';
 import { usePffdtdGpuMemory } from '@/hooks/usePffdtdGpuMemory';

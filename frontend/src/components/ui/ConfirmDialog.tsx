@@ -1,5 +1,7 @@
 "use client";
 
+/** Inline confirm and cancel box with danger, default and warning variants and an optional content slot. */
+
 import type { ReactNode } from "react";
 import { UI_BORDER_RADIUS } from "@/utils/constants";
 

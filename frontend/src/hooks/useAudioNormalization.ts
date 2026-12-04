@@ -1,3 +1,5 @@
+/** Hook that stores the global IR-normalization flag and mirrors it onto the audio orchestrator. */
+
 import { useCallback, useEffect } from 'react';
 import type { AudioOrchestrator } from '@/lib/audio/AudioOrchestrator';
 import { useAudioControlsStore } from '@/store';

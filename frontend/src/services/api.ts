@@ -1,3 +1,5 @@
+/** Typed client for every backend call: the apiService methods built on fetchWithErrorHandling, plus job and token types. */
+
 import { effectiveEngineSettings, engineFormFields, hasGridPairs, type EngineCapabilities } from '@/lib/acoustics/geometric-engine';
 import type { HybridSettings } from '@/types/acoustics';
 import { hybridFormFields, type HybridRoom } from '@/lib/acoustics/hybrid';

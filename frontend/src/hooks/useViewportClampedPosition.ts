@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that keeps a fixed-position popup fully on screen by shifting it away from the viewport edges. */
+
 import { useLayoutEffect, useState, type RefObject } from 'react';
 import { clampToViewport, flipAboveIfOverflow } from '@/utils/scale';
 import { POPUP_MENU } from '@/utils/constants';

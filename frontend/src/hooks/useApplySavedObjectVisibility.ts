@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that restores the Object Explorer hide, isolate and exclude view saved on a scene or simulation card when it is powered on. */
+
 import { useEffect, useRef } from 'react';
 import {
   runWithoutUndo,

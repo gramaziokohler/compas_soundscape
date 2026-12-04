@@ -11,6 +11,8 @@
 # ``SimulationMeshService.prepare`` with the same inputs, so what the user
 # inspects is exactly what is simulated (it is deterministic: fixed RNG seed).
 
+"""Service that prepares the simulation mesh (weld, orient, classify, merge) by mapping app settings onto compas_acoustics."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

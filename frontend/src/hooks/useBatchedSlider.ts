@@ -1,3 +1,5 @@
+/** Hook that wraps a slider drag so only its start and end values become a single undo step. */
+
 import { useCallback } from 'react';
 import { pauseStore, commitStore } from '@/store';
 

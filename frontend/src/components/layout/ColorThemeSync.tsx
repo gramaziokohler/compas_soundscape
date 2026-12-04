@@ -1,5 +1,7 @@
 'use client';
 
+/** Component that keeps the html data-theme attribute in sync with the stored colour theme and the OS colour scheme. */
+
 import { useEffect, useState } from 'react';
 import { useUIStore } from '@/store';
 import {

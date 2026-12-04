@@ -1,5 +1,7 @@
 'use client';
 
+/** One effect row in the FX stack with expand, enable toggle and remove, showing its parameter editor when open. */
+
 import { ChevronDown, ChevronRight, Sparkles } from 'lucide-react';
 import { FX_TYPE_LABELS, isStableAudioFx, type FxInstance, type FxParams } from '@/lib/audio/fx/fx-types';
 import { FxInstanceEditor } from './editors/FxInstanceEditor';

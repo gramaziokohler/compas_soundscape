@@ -1,3 +1,5 @@
+"""Router for POST /api/reprocess-sounds: re-applies or removes denoising and silence trimming on saved sounds."""
+
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from services.audio_service import AudioService

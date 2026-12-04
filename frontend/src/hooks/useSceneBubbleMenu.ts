@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that builds the right-click context menu and rename props of a scene bubble. */
+
 import { useCallback, useMemo, useState, type MouseEvent } from 'react';
 import type { ContextMenuItem } from '@/components/ui/ContextMenu';
 import { useAnalysisStore } from '@/store';

@@ -1,3 +1,5 @@
+/** Hook that owns the 3D analysis-group and scenario object highlights while Simple mode is active. */
+
 import { useEffect } from 'react';
 import {
   selectFocusRun,
