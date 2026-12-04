@@ -1,8 +1,6 @@
 # backend/utils/geometry.py
 # Stateless geometry helpers for the acoustic simulation pipeline.
 
-import numpy as np
-
 from typing import Any, Callable, Iterable, Optional
 
 

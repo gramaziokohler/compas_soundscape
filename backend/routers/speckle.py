@@ -1,15 +1,10 @@
 # backend/routers/speckle.py
 # Speckle Project & Model Browsing Endpoints
 
-import os
-import base64
 import logging
-import requests as _requests
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
-from pydantic import BaseModel
 
-from config.constants import SPECKLE_SERVER_URL
 from services.speckle_service import SpeckleService
 from services.scene_transfer_service import resolve_send_target_workspace
 from services.speckle_version_service import list_model_versions
@@ -23,11 +18,6 @@ from models.schemas import (
     SpeckleProjectModelsResponse,
 )
 from utils.file_operations import list_saved_soundscape_models
-
-
-class SpeckleModelRequest(BaseModel):
-    project_id: str
-    version_id: str
 
 
 logger = logging.getLogger(__name__)
@@ -230,63 +220,3 @@ async def get_ingestion_status(ingestion_id: str):
         raise HTTPException(status_code=502, detail="Failed to query Speckle ingestion status")
 
     return status
-
-
-@router.post("/model-entities")
-async def get_model_entities(request: SpeckleModelRequest):
-    """
-    Extract entity metadata from a Speckle model version.
-
-    Returns entities in the format consumed by analyze_3dmodel():
-    [{id, name, speckle_type, layer, material, bounds}, ...]
-    """
-    _ensure_authenticated()
-
-    entities = await run_in_threadpool(
-        speckle_service.get_model_entities,
-        project_id=request.project_id,
-        version_id_or_object_id=request.version_id,
-    )
-
-    return {"entities": entities, "count": len(entities)}
-
-
-@router.post("/model-preview")
-async def get_model_preview(request: SpeckleModelRequest):
-    """
-    Fetch the default pre-rendered preview PNG from the Speckle Preview Service
-    and return it as a base64 data URI.
-    """
-    _ensure_authenticated()
-
-    # Resolve the version's preview_url from specklepy (authoritative path)
-    preview_url: str | None = None
-    try:
-        version = await run_in_threadpool(
-            speckle_service.client.version.get,
-            version_id=request.version_id,
-            project_id=request.project_id,
-        )
-        preview_url = getattr(version, "preview_url", None)
-    except Exception as exc:
-        logger.warning(f"Could not fetch version for preview URL: {exc}")
-
-    if not preview_url:
-        preview_url = (
-            f"https://{SPECKLE_SERVER_URL.rstrip('/')}"
-            f"/preview/{request.project_id}/commits/{request.version_id}"
-        )
-
-    from services.runtime_config import resolve_speckle_token
-    token = resolve_speckle_token()
-    headers = {"Authorization": f"Bearer {token}"} if token else {}
-
-    try:
-        resp = await run_in_threadpool(_requests.get, preview_url, headers=headers, timeout=30)
-        resp.raise_for_status()
-        preview_bytes = resp.content
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Speckle preview unavailable: {exc}")
-
-    preview_b64 = f"data:image/png;base64,{base64.b64encode(preview_bytes).decode()}"
-    return {"preview": preview_b64}

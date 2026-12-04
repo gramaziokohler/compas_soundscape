@@ -297,14 +297,6 @@ def _mono(settings: EngineSettings, air, diffraction: bool):
     return Mono(**kwargs)
 
 
-def resolved_tail(settings: EngineSettings) -> str:
-    """The ambisonic tail a run uses: "auto" resolved against the ray-tracing switch."""
-    tail = settings.tail or "auto"
-    if tail == "auto":
-        return "reference" if settings.ray_tracing else "eyring"
-    return tail
-
-
 def replace_settings(settings: EngineSettings, **changes) -> EngineSettings:
     return EngineSettings(**{**settings.__dict__, **changes})
 

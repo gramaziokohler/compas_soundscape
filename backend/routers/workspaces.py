@@ -105,15 +105,6 @@ def _rebind_user_sessions_to_default(user_hash: str) -> None:
         metadata_store.set_workspace_for_token_hash(sess["token_hash"], default_ws["id"])
 
 
-@router.get("")
-async def list_workspaces(request: Request) -> dict:
-    user_hash, token = _identity(request)
-    return {
-        "workspaces": metadata_store.list_workspaces_for_user(user_hash),
-        "active_workspace_id": getattr(request.state, "workspace_id", None),
-    }
-
-
 @router.post("")
 async def create_workspace(payload: WorkspaceCreate, request: Request) -> dict:
     user_hash, token = _identity(request)

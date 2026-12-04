@@ -9,12 +9,8 @@ import json
 import os
 import re
 import time
-import aiofiles
-from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import AsyncGenerator
-from fastapi import UploadFile
 from config.constants import (
     TEMP_UPLOADS_DIR, TEMP_PARENT_DIR, TEMP_LIBRARY_DIR, TEMP_SIMULATIONS_DIR,
     TEMP_STATIC_DIR, IMPULSE_RESPONSE_DIR, PYROOMACOUSTICS_RIR_DIR,
@@ -75,124 +71,6 @@ def ensure_directory(directory_path: str | Path) -> Path:
     path = Path(directory_path)
     path.mkdir(parents=True, exist_ok=True)
     return path
-
-
-@asynccontextmanager
-async def handle_upload_file(
-    file: UploadFile,
-    temp_dir: str = TEMP_UPLOADS_DIR
-) -> AsyncGenerator[Path, None]:
-    """
-    Async context manager for handling temporary uploaded files.
-
-    Automatically creates the temp directory, saves the uploaded file,
-    and cleans up after use. Use with 'async with' statement.
-
-    Args:
-        file: The uploaded file from FastAPI
-        temp_dir: Directory to store temporary files (default: TEMP_UPLOADS_DIR)
-
-    Yields:
-        Path: Path to the temporary file
-
-    Example:
-        ```python
-        async with handle_upload_file(file) as temp_path:
-            result = await process_file(temp_path)
-        # File is automatically cleaned up here
-        ```
-
-    Note:
-        The file is deleted automatically when exiting the context,
-        even if an exception occurs.
-    """
-    # Ensure temp directory exists
-    ensure_directory(temp_dir)
-
-    # Sanitize filename and create path
-    safe_filename = sanitize_filename(file.filename or "upload")
-    temp_path = Path(temp_dir) / safe_filename
-
-    try:
-        # Write uploaded file to disk asynchronously
-        async with aiofiles.open(temp_path, 'wb') as buffer:
-            content = await file.read()
-            await buffer.write(content)
-
-        # Yield the path for use
-        yield temp_path
-
-    finally:
-        # Clean up: remove temp file if it exists
-        if temp_path.exists():
-            try:
-                temp_path.unlink()
-            except OSError as e:
-                # Log but don't raise - cleanup failure shouldn't break flow
-                print(f"Warning: Failed to delete temp file {temp_path}: {e}")
-
-
-def cleanup_temp_directory(directory_path: str | Path, pattern: str = "*") -> int:
-    """
-    Clean up files in a temporary directory matching a pattern.
-
-    Args:
-        directory_path: Path to the directory to clean
-        pattern: Glob pattern for files to delete (default: "*" for all files)
-
-    Returns:
-        int: Number of files deleted
-
-    Example:
-        ```python
-        # Delete all WAV files in temp directory
-        deleted = cleanup_temp_directory(TEMP_UPLOADS_DIR, "*.wav")
-        print(f"Deleted {deleted} WAV files")
-        ```
-    """
-    path = Path(directory_path)
-    if not path.exists():
-        return 0
-
-    deleted_count = 0
-    for file_path in path.glob(pattern):
-        if file_path.is_file():
-            try:
-                file_path.unlink()
-                deleted_count += 1
-            except OSError as e:
-                print(f"Warning: Failed to delete {file_path}: {e}")
-
-    return deleted_count
-
-
-def get_safe_file_path(directory: str | Path, filename: str, extension: str = "") -> Path:
-    """
-    Generate a safe file path with sanitized filename.
-
-    Args:
-        directory: Directory where the file should be stored
-        filename: Original filename (will be sanitized)
-        extension: Optional file extension to add (include the dot, e.g., ".wav")
-
-    Returns:
-        Path: Complete file path with sanitized filename
-
-    Example:
-        ```python
-        path = get_safe_file_path("downloads", "my sound?.wav")
-        # Returns Path("downloads/my_sound_.wav")
-        ```
-    """
-    safe_name = sanitize_filename(filename)
-
-    # Add extension if provided and not already present
-    if extension and not safe_name.endswith(extension):
-        # Remove existing extension if present
-        safe_name = os.path.splitext(safe_name)[0]
-        safe_name += extension
-
-    return Path(directory) / safe_name
 
 
 def ensure_all_temp_directories() -> None:

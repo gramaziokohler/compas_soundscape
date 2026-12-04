@@ -1,13 +1,10 @@
 # backend/services/pyroomacoustics_service.py
 # Pyroomacoustics Acoustic Simulation Service
 
-import ast
 import numpy as np
 import pyroomacoustics as pra
 import matplotlib
 matplotlib.use('Agg')  # Non-interactive backend for server-side rendering
-import matplotlib.pyplot as plt
-from pathlib import Path
 from typing import Optional
 from fastapi import HTTPException
 
