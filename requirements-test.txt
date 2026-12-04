@@ -1,0 +1,9 @@
+# =============================================================================
+# Test tools for the backend suite (CI and dev machines). Not imported by the app:
+# `compas deps` does not install this file.
+#   python -m pip install -r requirements-test.txt
+# =============================================================================
+
+pytest>=9
+# tests/test_job_store.py and test_sim_scheduler.py run the job store against an in-memory Redis.
+fakeredis>=2.37
