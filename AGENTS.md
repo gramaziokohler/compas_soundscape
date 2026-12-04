@@ -237,6 +237,6 @@ The essentials (Cursor and other agents without the skill: follow these):
 
 Detailed rules for each domain live in `.cursor/rules/*.mdc` and load when you touch matching files (Cursor by
 glob, Claude Code through the `paths:` pointers in `.claude/rules/*.md`). Each file's frontmatter
-(`description`, `globs`) is the index: list the folder instead of keeping a table here. `global.mdc` and
-`run-app-when-debugging.mdc` are always loaded. Architecture by domain: `ARCHITECTURE.md` (overview) and
+(`description`, `globs`) is the index: list the folder instead of keeping a table here. `global.mdc` is
+always loaded. Architecture by domain: `ARCHITECTURE.md` (overview) and
 `docs/architecture/`.
