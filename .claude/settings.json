@@ -60,7 +60,8 @@
       "Bash(gh pr create:*)",
       "Bash(gh pr edit:*)",
       "Bash(gh pr ready:*)",
-      "Bash(gh pr comment:*)"
+      "Bash(gh pr comment:*)",
+      "mcp__ccd_pr__set_monitor"
     ],
     "ask": [
       "Bash(gh pr merge:*)",
