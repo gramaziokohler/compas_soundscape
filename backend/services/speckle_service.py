@@ -492,7 +492,7 @@ class SpeckleService:
 
             existing_model = fetch_model_by_name(model_name)
             if existing_model:
-                logger.info(f"Successfully retrieved existing model after creation failure - will create new version")
+                logger.info("Successfully retrieved existing model after creation failure - will create new version")
                 return existing_model
 
             # If we still can't find it, raise a clear error
@@ -1153,7 +1153,7 @@ class SpeckleService:
                         logger.info(f"Version found. Referenced Object ID: {ref_obj}")
                         object_id_to_receive = ref_obj
                     else:
-                        logger.warning(f"Version lookup succeeded but no referenced_object found")
+                        logger.warning("Version lookup succeeded but no referenced_object found")
                         raise Exception("No referenced_object in version")
                 else:
                     raise Exception("Version lookup returned None")

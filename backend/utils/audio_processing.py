@@ -565,7 +565,7 @@ def apply_denoising(
 
     except Exception as e:
         print(f"Error during denoising: {e}")
-        print(f"Returning original audio without denoising")
+        print("Returning original audio without denoising")
         import traceback
         traceback.print_exc()
         return audio_tensor
