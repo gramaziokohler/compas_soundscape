@@ -46,7 +46,7 @@
       ".claude/output-styles/**",
       ".claude/settings.json",
       ".claude/devflow.json",
-      "opencode.json"
+      "docs/agents/GLOSSARY.md"
     ]
   },
   "git": {

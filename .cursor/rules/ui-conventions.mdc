@@ -271,7 +271,7 @@ it inline. Every component in `ui/` must:
 5. Reference constants from `@/utils/constants.ts` for sizing, radius, spacing.
 6. Include a JSDoc comment with a `Usage:` example.
 
-When in doubt, look at existing components (`CheckboxField.tsx`, `Notice.tsx`, `ConfirmDialog.tsx`)
+When in doubt, look at existing components (`Checkbox.tsx`, `Notice.tsx`, `ConfirmDialog.tsx`)
 for the pattern.
 
 ---

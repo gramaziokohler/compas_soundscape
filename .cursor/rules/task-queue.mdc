@@ -16,7 +16,7 @@ requests, and can OOM the GPU.
 ## Architecture
 
 Single FastAPI process + Redis (`REDIS_URL`, default `redis://127.0.0.1:6379/0`) + separate
-long-lived worker processes. See `.cursor/plans/multi-user_distributed_backend_a4752c5d.plan.md`.
+long-lived worker processes.
 
 ```
 Browser ──POST /api/generate-sounds──▶ FastAPI (routers/sounds.py)
@@ -117,7 +117,7 @@ wait in one list per workspace (`simq:<ws>`, workspaces in `sim:workspaces`); a 
 the head of the workspace with the fewest running (`sim:active`, released on complete/fail/cancel/reaper and
 pruned when the hash says the job ended), at most `SIM_MAX_CONCURRENT`, a further one only with
 `SIM_START_MIN_FREE_GB` free. Then it drains jobs left in the old `queue:cpu`. The position shown is the fair
-order (`sim_scheduler.queue_position`). Benchmark behind the numbers: `docs/acoustic_job_scheduler_plan.md`.
+order (`sim_scheduler.queue_position`). Benchmark behind the numbers: `docs/decisions/2026-11-acoustic-job-scheduler.md`.
 
 ## GPU Worker — On-Demand Model, Clip-Level Yielding, Cooperative Cancel
 
@@ -192,7 +192,7 @@ through `job_store.enqueue`.
 
 | Task type | Mechanism |
 | --------- | --------- |
-| Text-to-audio (TangoFlux) | GPU worker queue (`queue:gpu`) — AudioLDM2 is NOT loaded by workers |
+| Text-to-audio (TangoFlux) | GPU worker queue (`queue:gpu`) |
 | Text-to-audio / restyle / inpaint (Stable Audio 3) | SA3 worker queue (`queue:sa3`) — isolated `soundisblue-sa3` env (`--role sa3`) |
 | LLM API call (Gemini / OpenAI / Anthropic) | in-process asyncio task (`LLM_SEMAPHORE`) |
 | Gemini TTS | in-process asyncio task (`TTS_SEMAPHORE`) + async Gemini call behind `TTS_LIMITER`; only calibration uses `run_in_threadpool` |
@@ -200,7 +200,7 @@ through `job_store.enqueue`.
 | SSE agent streams | acquire `LLM_SEMAPHORE` directly; keepalive `: ping` every `SSE_KEEPALIVE_INTERVAL_S` |
 | pyroomacoustics / SED / loop | CPU worker (child process per job) |
 | PFFDTD | PFFDTD worker (child process per job) |
-| BBC/Freesound search, reprocess, calibrate, sed-extract, Speckle listing | `await run_in_threadpool(...)` in the handler |
+| BBC search, reprocess, calibrate, sed-extract, Speckle listing | `await run_in_threadpool(...)` in the handler |
 
 ## Conventions
 

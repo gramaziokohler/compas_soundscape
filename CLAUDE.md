@@ -4,6 +4,10 @@ Global rules are in `AGENTS.md`.
 
 @AGENTS.md
 
+Product term → file and symbol (look here before grepping):
+
+@docs/agents/GLOSSARY.md
+
 ## Rules
 
 Rules live in `.cursor/rules/*.mdc` (single source of truth, also read by Cursor).

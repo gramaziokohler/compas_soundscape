@@ -220,7 +220,7 @@ const storage: PersistStorage<State> = {
 Model pill menu → "Send scenes to another model…" (`SendScenesModal`, `useSendScenesToModel`) copies
 scenes of the open model into another model / Homepage project of the **same workspace**:
 `POST /api/speckle/soundscape/{source}/send-scenes` → `services/scene_transfer_service.py`
-(merge engine `services/scene_transfer_core.py`, shared with the admin CLI `scripts/transfer_scenes.py`).
+(merge engine `services/scene_transfer_core.py`, shared with the admin CLI `backend/scripts/transfer_scenes.py`).
 
 - The backend reads the source from **disk**, so the client first runs `flushSoundscapeSave()` (page.tsx):
   wait for an in-flight save, save if the content differs from `lastSavedSignatureRef`.

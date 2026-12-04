@@ -256,7 +256,6 @@ Scale to metres: `mm=0.001, cm=0.01, ft=0.3048, in=0.0254`.
 - `POST /api/upload/finalize` `{file_id, etag, file_name, model_id?}` → `{speckle: {model_id, url, ingestion_id, version_id}, geometry}`
 - `POST /api/upload` (multipart, legacy server-side path, ≤ 100 MB) → same shape as finalize
 - `GET  /api/speckle/ingestion/{ingestion_id}` → `SpeckleIngestionStatusResponse` `{status, stage, progress_message, progress, phase, attempt, version_id, object_id, error}`
-- `POST /api/speckle/model-entities` `{project_id, version_id}` → entity list
 - `POST /api/speckle/model-screenshots` `{project_id, version_id}` → 3 base64 PNGs
 - `GET  /api/speckle/models/{model_id}/versions` → `SpeckleModelVersionsResponse` (newest first, collapsed)
 - `POST /api/speckle/version-impact` `{from_version_id, to_version_id, tolerance, region, points}` →

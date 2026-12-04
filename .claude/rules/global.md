@@ -3,6 +3,8 @@
 # Global Rules — Sound is blue
 
 These complement `AGENTS.md` (machines, gates, tiers, git flow, hard rules) and do not repeat it.
+To find where a product term lives (orchestrator, card flow, crossover, share view…), read
+`docs/agents/GLOSSARY.md` before grepping.
 
 ## Backend layers
 
