@@ -1,0 +1,6 @@
+# The gate is hard errors only (see AGENTS.md, Gates and tests). Style rules were never applied to this code.
+line-length = 179
+extend-exclude = ["pffdtd_backend", "temp", "data"]
+
+[lint]
+select = ["F", "E9"]
