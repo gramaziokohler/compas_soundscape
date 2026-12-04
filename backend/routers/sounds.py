@@ -46,6 +46,7 @@ from config.constants import (
     JOB_TYPE_SOUND,
     JOB_TYPE_SA3,
     AUDIO_MODEL_SA3,
+    AUDIO_MODEL_TANGOFLUX,
     STABLE_AUDIO_DEFAULT_STEPS,
     STABLE_AUDIO_DEFAULT_GUIDANCE,
     STABLE_AUDIO_DEFAULT_DURATION_PADDING_S,
@@ -248,6 +249,11 @@ async def generate_sounds(request: SoundGenerationRequest, req: Request):
             clips = _build_sa3_clip_plan(ml_configs, request.base_dbfs)
             job_type = JOB_TYPE_SA3
         else:
+            if audio_model != AUDIO_MODEL_TANGOFLUX:
+                # Removed or unknown models (e.g. a stale client sending "audioldm2") run as TangoFlux:
+                # normalise the name so the cache key and the job payload say what was generated.
+                print(f"Unknown audio model {audio_model!r}: generating with {AUDIO_MODEL_TANGOFLUX}")
+                audio_model = AUDIO_MODEL_TANGOFLUX
             clips = _build_clip_plan(ml_configs, request.apply_denoising, audio_model, request.base_dbfs)
             job_type = JOB_TYPE_SOUND
         if not clips:
