@@ -11,8 +11,9 @@ style differ. This style only adds code-organization habits.
 
 ## Workflow Decision Tree
 
-- **New feature/endpoint?** Update `ARCHITECTURE.md` with the new data flow; add a router + service
-  (backend) or a hook (frontend).
+- **New feature/endpoint?** Add a router + service (backend) or a hook (frontend). Touch `ARCHITECTURE.md`
+  only when the system shape changes (a new process, store or data flow); feature pitfalls go in the
+  matching scoped rule.
 - **Magic number or config value?** Move it to `backend/config/constants.py` or
   `frontend/src/utils/constants.ts`.
 - **Code repeated (2+ times or >10 lines)?** Extract it to a utility module.
