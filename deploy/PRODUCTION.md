@@ -109,6 +109,11 @@ overwriting them). If a build fails, the old files are put back. A failure is re
   `environment.yml` changes. If only comments or `name:` changed, check the env
   (`python -c "import numpy, scipy, h5py, numba, resampy"`) and write the file's SHA-256 to
   `logs\pffdtd-env.stamp`, then delete `logs\pffdtd-env.failed`. Otherwise update the env by hand.
+- **Frontend build fails with `Cannot find module …\node_modules\next\dist\bin\next` after the clone
+  folder moved:** pnpm's `node_modules` links are absolute paths to the old folder. Delete
+  `logs\frontend-deps.sha256`: the supervisor's next cycle reinstalls the frontend deps from the same store,
+  rebuilds and restarts the frontend (or run `soundisblue deps` elevated, while the supervisor is
+  disabled). `soundisblue build` exits 0 even when the build fails: check `logs\frontend-build.log`.
 - Everything else (tunnel, Access, nginx, SA3): see `C:\soundisblue\README.md` § Troubleshooting.
 
 ## Public share links

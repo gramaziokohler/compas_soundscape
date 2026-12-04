@@ -100,5 +100,21 @@ Steps 1–7 done; production runs under the new names since 13:52.
   `encode_text() got an unexpected keyword argument 'num_samples_per_prompt'` (`backend/tangoflux/model.py:319`,
   unchanged since `e4485a0`).
 
-Left: step 8 (delete the old envs and `C:\compas\` after a few days of clean running, user's go-ahead),
-step 9 (after the GitHub repo rename).
+Step 9 done (14:49–15:05). The GitHub repo is `gramaziokohler/soundisblue` (PR #27).
+- **Rename:** `C:\soundisblue\rename-clone.ps1` (elevated, transcript `logs\rename-clone-20261204-144911.log`)
+  renamed `repos\compas_soundscape` → `repos\soundisblue` (Rename-Item retried while files were still in use),
+  set `origin`, repaired the worktrees and `config.psd1` paths, reinstalled the services and restarted.
+- **Frontend down 14:51–14:59:** pnpm's `node_modules` junctions and `.modules.yaml` (`virtualStoreDir`) are
+  absolute paths, so they still pointed at `repos\compas_soundscape` and `next build` failed (`Cannot find
+  module …\node_modules\next\dist\bin\next`). The script still printed "Finished", because `soundisblue build`
+  exits 0 when the build fails. Fix: delete `logs\frontend-deps.sha256`; the supervisor's next cycle reran
+  `pnpm install --frozen-lockfile` (same store, "Recreating node_modules"), built and restarted
+  (`Deploy complete` 14:59:26). `deploy/PRODUCTION.md` § Troubleshooting has the entry.
+- **Checks:** `soundisblue status` all True; the supervisor pulls the new `origin` ("Already up to date");
+  soundisblue.com 302 to Access; `.next` rebuilt 14:58; a share link opens (page, `/api/public/share`, three
+  audio files 200). One job completed per worker role (15:03–15:06): `cpu-1:light0` (pyroomacoustics),
+  `pffdtd-1:0` (hybrid), `gpu-1` (sound), `sa3-1` (sa3).
+- **Unrelated, older:** the supervisor's Python deps step fails with `setuptools==78.1.1` not found on the
+  PyTorch index (in `pip-install.log` since 2026-11-28); nothing was missing.
+
+Left: step 8 (delete the old envs and `C:\compas\` after a few days of clean running, user's go-ahead).
