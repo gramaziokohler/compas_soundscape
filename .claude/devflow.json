@@ -51,6 +51,7 @@
   },
   "git": {
     "protectedBranches": ["master", "main"],
+    "prAssignee": "bouiz",
     "deployNote": "Pushing or merging into compas_soundscape master deploys to production (soundisblue.com) within one supervisor poll."
   },
   "gates": {

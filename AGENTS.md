@@ -118,7 +118,8 @@ In short: Fable plans Strict-tier work and runs the pre-publish review, Opus is 
 session (`.claude/settings.json` `model`), and a subagent's report is checked against its diff before "done".
 
 **Git** — branch + PR + squash: "commit" commits on a branch (`feat/ fix/ ui/ chore/ docs/ perf/`, never on
-`master` except a hotfix); "push" pushes the branch and opens/updates a draft PR; "publish" squash-merges the PR
+`master` except a hotfix); "push" pushes the branch and opens/updates a draft PR,
+assigned to `bouiz` (`gh pr create --assignee bouiz`; GitHub refuses `--reviewer` for the PR's own author); "publish" squash-merges the PR
 into `master`, which **deploys to production**; "hotfix" is the only direct commit to `master`. Titles
 `Area: statement`. Pull with rebase. The devflow hook asks before any push/commit/merge on `master` and denies
 force-pushes and `--no-verify`. After pushing a fix, the agent turns on Auto-fix for its PR, fixes red checks
