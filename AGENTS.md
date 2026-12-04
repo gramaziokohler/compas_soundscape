@@ -231,12 +231,11 @@ The essentials (Cursor and other agents without the skill: follow these):
     bypassed) may only call `/api/public/*` and Speckle. Gate every new editing control with
     `useCanEdit()`. Never expose `SPECKLE_TOKEN` or `/soundscapes/<ws>/…` paths to it. Static
     files it loads go in `frontend/public/assets/` (the only bypassed public folder). See
-    ARCHITECTURE.md § Public Share Links.
+    `.cursor/rules/share-view.mdc`.
 
 ## Scoped Rules
 
 Detailed rules for each domain live in `.cursor/rules/*.mdc` and load when you touch matching files (Cursor by
 glob, Claude Code through the `paths:` pointers in `.claude/rules/*.md`). Each file's frontmatter
 (`description`, `globs`) is the index: list the folder instead of keeping a table here. `global.mdc` is
-always loaded. Architecture by domain: `ARCHITECTURE.md` (overview) and
-`docs/architecture/`.
+always loaded. System overview: `ARCHITECTURE.md`.

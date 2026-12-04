@@ -1,0 +1,59 @@
+---
+description: Public read-only share view (/share/<id>): what an anonymous visitor may call and receive, the share filter, Cloudflare bypass paths, embedding
+globs: frontend/src/app/share/**,frontend/src/components/share/**,frontend/src/store/shareViewStore.ts,frontend/src/store/shareConfigStore.ts,frontend/src/hooks/useCanEdit.ts,frontend/src/lib/three/speckle-share-view-picking.ts,frontend/next.config.ts,backend/services/share_service.py,backend/routers/share.py,backend/routers/client_diagnostics.py,backend/services/client_diagnostics_service.py
+---
+
+# Public Share View (read-only, anonymous, embeddable)
+
+Hard rule 10 in `AGENTS.md` is the summary. Anyone can open `/share/<share_id>` without a login and embed it in
+an iframe. The visitor has no identity, so everything here is a security boundary.
+
+## What the visitor may call
+
+- Only `/api/public/*` (`PUBLIC_API_PREFIX`) and Speckle. `fetchWithErrorHandling` throws
+  `SHARE_VIEW.BLOCKED_REQUEST` for any other backend URL: never bypass it with a raw `fetch`. A new need gets
+  a route under `/api/public`, built from the filtered payload.
+- `middleware/session.py` skips identity, DB and cookies for `/api/public`, `/static` and `/soundscapes`
+  (`_SKIP_PREFIXES`). `/static` and `/soundscapes/<ws>/…` have no identity check (the workspace id is the
+  only guard): never put those URLs in a share payload.
+- Public routes: `GET /api/public/share/{id}` and its `/audio/<file>`, `/ir/<file>`, `/materials`,
+  `/results/{simulation_id}`, plus the write-only `POST /api/public/client-diagnostics` (no listing endpoint).
+- Creating, regenerating and revoking a link is owner-only (`owner_router`, `ROLE_OWNER`): one live link per
+  workspace and model (`model_shares`); a revoked or regenerated id answers 404.
+
+## What the filter sends (`share_service.filter_soundscape`)
+
+- **Allow-list for what is shared.** Scenes, simulations and listeners named in `share_config`; events,
+  IR mappings and `receiver_positions` of anything else are dropped. A share is live: it re-reads the saved
+  `soundscape.json` (cached per mtime) and never modifies it.
+- **Redact, never remove.** Non-shared scene cards and sound configs become stubs (`share_hidden`: type,
+  `scene_id`, indices, duration; no prompts) so index links (`parent_usage_original_index`,
+  `sound_config_indices`, `prompt_index`) stay valid.
+- **Deny-list for everything else.** The payload starts as `dict(data)`: any other top-level field, and
+  everything inside a shared scene card or sound config (prompts, scenario text, `editChat`), reaches
+  visitors unchanged. A new owner-private field must be stripped in `filter_soundscape`. Stripped today:
+  `directivity` / `directivities` (visitors hear sources omnidirectionally), unassigned `custom_materials`,
+  `active_simulation_index`; `share_config` is rebuilt with `sceneIds`, `simulationIds`, `listenerIds`, `links`
+  only (so `linksInEditor` never leaves).
+- **Token.** `auth_token` becomes `SPECKLE_SHARE_TOKEN`, a read-only token (`streams:read`) that anyone with
+  the link can read, because the browser loads geometry from Speckle itself. Never send `SPECKLE_TOKEN` (it
+  can write). Unset → 503.
+- **Media.** Audio and IRs only via `/api/public/share/{id}/audio|ir/<file>`, allow-listed to the filtered
+  payload (bare file names). Results JSON only for shared runs, pruned to shared listeners.
+
+## Frontend
+
+- `app/share/[shareId]/page.tsx` calls `enterShareView` during its first render, before any child mount
+  effect, then renders the normal `Home`. The share view never saves and skips workspace init and job recovery.
+- Gate every new editing control (and editing shortcuts) with `useCanEdit()`.
+- Files the player loads go in `frontend/public/assets/` (the only bypassed public folder).
+- Model objects are pickable only while the Object Explorer is open (`isModelPickingBlocked()`); keep
+  `speckle-event-bridge.ts` and `speckle-share-view-picking.ts` on that same test.
+- Share config references scenes by the stable `scene_id` (`utils/scene-id.ts`), never by `usageIndex`.
+
+## Cloudflare Access and embedding (production)
+
+- Bypass paths: `share`, `api/public`, `_next`, `assets`. Never `/soundscapes` or `/static`
+  (`deploy/PRODUCTION.md` § Public share links).
+- `next.config.ts` sets CSP `frame-ancestors` on `/share/*` from `SHARE_FRAME_ANCESTORS` (default `*`); nginx
+  must not add `X-Frame-Options` there.

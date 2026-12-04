@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 GLOSSARY = ROOT / "docs" / "agents" / "GLOSSARY.md"
-DOCS = ["AGENTS.md", "CLAUDE.md", "ARCHITECTURE.md", "docs/architecture", "docs/onboarding.md", ".cursor/rules"]
+DOCS = ["AGENTS.md", "CLAUDE.md", "ARCHITECTURE.md", "docs/onboarding.md", ".cursor/rules"]
 TOP_LEVEL = ("backend/", "frontend/", "scripts/", "docs/", "deploy/", ".github/", ".claude/", ".cursor/")
 SKIP_PREFIXES = ("backend/data", "backend/temp", "backend/backups", "frontend/node_modules", "frontend/.next")
 # Paths quoted as examples of a mistake, not as references.
