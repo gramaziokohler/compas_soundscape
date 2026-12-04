@@ -71,3 +71,34 @@ Facts reported by the production host on 2026-12-04 (read-only check):
 
 Report "production rename done" (or the blocking step) to the dev PC through the
 `Inter-computer communication` session.
+
+## Progress (2026-12-04, production host)
+
+Steps 1–7 done; production runs under the new names since 13:52.
+- **Freeze:** production was already stopped (12:22) and `CompasSupervisor` disabled.
+- **Inventory:** beyond the naming map, the scripts' internal function names and `$CompasConfig` became
+  `*-Sib*` / `$SibConfig` (user's choice), the mutex and event-log source `SoundIsBlueSupervisor`, the
+  pyroomacoustics `build\compas-stale` folder `soundisblue-stale`. The CLI is `soundisblue`, with a
+  `sib.cmd` alias. The repo path `repos\compas_soundscape` stays until step 9.
+- **Envs:** cloned to `soundisblue`, `-sa3`, `-pffdtd`, `-cuda`. The clone of `compas-soundscape` silently
+  skipped 13,287 files that SYSTEM had installed readable by SYSTEM only (even elevated); they were filled in
+  with `robocopy /B` (`deploy/PRODUCTION.md` § Troubleshooting). All imports and `pip check` pass.
+- **Scripts folder:** `C:\soundisblue\` with logs copied (`Compas*.log` → `SoundIsBlue*.log`). Backups were
+  **moved**, not copied, so the hardlinked snapshots stay deduplicated (14 snapshots).
+- **Services and tasks:** old ones removed (`compas-uninstall.ps1`, plus `CompasBackup` by hand: the uninstall
+  script leaves the backup tasks); `SoundIsBlue*` installed; `SoundIsBlueBackup` registered at 02:00.
+- **Code:** the checkout had been fast-forwarded to `40824db` by hand at 13:08 while the supervisor was
+  stopped, so its deploy steps never ran: `soundisblue build` and `soundisblue pffdtd-build` were run by hand.
+  The supervisor's `soundisblue-pffdtd` env update then failed on the conda channel ToS (only `name:` had
+  changed in `environment.yml`); the env was checked and its stamp set.
+- **Checks:** `soundisblue status` all green, API healthz ok, soundisblue.com answers behind Access, an
+  active share link opens (page and `/api/public/share`), the supervisor pulls `master` every 2 minutes.
+  One job completed per worker role (13:58–14:03: `sa3-1`, `gpu-1`, `cpu-1`, `pffdtd-1`). The
+  `SoundIsBlueBackup` task, run by hand as SYSTEM, wrote snapshot `20261204-135646` to
+  `C:\soundisblue\backups` (8.2 MB copied, 7.1 GB hardlinked).
+- **Not caused by the rename:** TangoFlux sound jobs without classifier-free guidance fail with
+  `encode_text() got an unexpected keyword argument 'num_samples_per_prompt'` (`backend/tangoflux/model.py:319`,
+  unchanged since `e4485a0`).
+
+Left: step 8 (delete the old envs and `C:\compas\` after a few days of clean running, user's go-ahead),
+step 9 (after the GitHub repo rename).

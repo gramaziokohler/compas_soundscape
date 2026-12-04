@@ -12,10 +12,10 @@ The operational scripts live **outside this repo**, in `C:\soundisblue\`. Their 
 
 | Piece | Where |
 | --- | --- |
-| Scripts | `C:\soundisblue\soundisblue.ps1` (CLI `soundisblue`), `soundisblue-lib.ps1`, `soundisblue-supervisor.ps1`, `soundisblue-install.ps1` |
+| Scripts | `C:\soundisblue\soundisblue.ps1` (CLI `soundisblue`, short alias `sib`), `soundisblue-lib.ps1`, `soundisblue-supervisor.ps1`, `soundisblue-install.ps1` |
 | Config | `C:\soundisblue\config.psd1`: paths, service names, ports, intervals, `EnableAutoDeploy`, `Pffdtd*` / `Cuda*` |
 | Backend Python env | `PythonExe` = `…\miniconda3\envs\soundisblue\python.exe` |
-| Stable Audio 3 env | `Sa3PythonExe` = `…\miniconda3\envs\soundisblue-sa3\python.exe`. `soundisblue deps` never touches it: its worker packages (`redis python-dotenv scipy librosa`, deploy/README.md §0.1) come from `Install-SoundIsBlueSa3Env` in `soundisblue-lib.ps1`. A new SA3 worker dependency is installed by hand (ask first, see AGENTS.md) and added to that function. |
+| Stable Audio 3 env | `Sa3PythonExe` = `…\miniconda3\envs\soundisblue-sa3\python.exe`. `soundisblue deps` never touches it: its worker packages (`redis python-dotenv scipy librosa`, deploy/README.md §0.1) come from `Install-SibSa3Env` in `soundisblue-lib.ps1`. A new SA3 worker dependency is installed by hand (ask first, see AGENTS.md) and added to that function. |
 | PFFDTD env | `PffdtdPythonExe` = `…\miniconda3\envs\soundisblue-pffdtd\python.exe` (from `backend/pffdtd_backend/environment.yml`). The worker runs in the backend env (`--role pffdtd`) and calls this interpreter. The services get `PFFDTD_PYTHON` from `config.psd1` through nssm, so it is **not** set in `.env`. `soundisblue deps` never touches this env. |
 | PFFDTD engine | `backend/pffdtd_backend/c_cuda/bin/*.exe`, built for `PffdtdCudaArch` = `sm_75` (RTX 2080 Ti) with `nvcc` from the `soundisblue-cuda` conda env (`cuda-nvcc` 13.3, the driver's max CUDA). There is no system CUDA toolkit, so no installer can touch the display driver. VS 2026 Build Tools provide `cl.exe`. |
 | Services | `SoundIsBlueApi`, `SoundIsBlueWorkerGpu`, `SoundIsBlueWorkerCpu`, `SoundIsBlueWorkerSa3`, `SoundIsBlueWorkerPffdtd`, `SoundIsBlueFrontend` (`next start`), `SoundIsBlueNginx` (:80), `SoundIsBlueCloudflared`, `Memurai` |
@@ -99,6 +99,16 @@ overwriting them). If a build fails, the old files are put back. A failure is re
   production; bumping the pin on `master` does: the file's hash changes, so the auto-deploy
   reinstalls CA in the same cycle as the app code that needs it, then restarts the services.
   Run `soundisblue deps` and the three restarts above only to repair an install.
+- **Copying or cloning a production env:** packages that the supervisor installed (it runs as SYSTEM)
+  can be readable by SYSTEM only, not even by an elevated Administrator. `conda create --clone` then skips
+  them without an error (2026-12-04: tensorflow, compas_acoustics, netCDF4 and others). Compare file counts
+  after a clone, and fill the gaps from an elevated shell with
+  `robocopy <old>\Lib\site-packages <new>\Lib\site-packages /E /B /XC /XN /XO /COPY:DAT`.
+- **`soundisblue-pffdtd env setup FAILED` with a conda Terms of Service message in `pffdtd-setup.log`:**
+  SYSTEM has not accepted the `repo.anaconda.com` channel ToS, so `conda env update` fails whenever
+  `environment.yml` changes. If only comments or `name:` changed, check the env
+  (`python -c "import numpy, scipy, h5py, numba, resampy"`) and write the file's SHA-256 to
+  `logs\pffdtd-env.stamp`, then delete `logs\pffdtd-env.failed`. Otherwise update the env by hand.
 - Everything else (tunnel, Access, nginx, SA3): see `C:\soundisblue\README.md` § Troubleshooting.
 
 ## Public share links
