@@ -66,8 +66,3 @@ async def active_count(redis, workspace_id: str, user_hash: Optional[str] = None
     except Exception as exc:  # noqa: BLE001
         logger.debug("presence count failed: %s", exc)
         return 1
-
-
-def active_members(redis_keys: Optional[list] = None) -> list:
-    """Reserved for a future per-member breakdown (names/roles)."""
-    return []

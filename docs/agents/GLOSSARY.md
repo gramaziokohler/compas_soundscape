@@ -1,0 +1,50 @@
+# Glossary: product term → where it lives
+
+Start here when a request uses one of these words: open the file, find the symbol, then follow imports.
+`scripts/check_doc_paths.py` fails CI when a file or symbol in this table no longer exists. Per-file map:
+`docs/agents/MAP.md`. Add a row when the user uses a term that took a search to resolve (ask first).
+
+| Term | Also called | File | Symbol |
+| --- | --- | --- | --- |
+| orchestrator (LLM) | agent workflow, Gemini orchestration | `backend/services/llm_service.py` | `async_orchestrate_agent` |
+| orchestrate endpoint | — | `backend/routers/generation.py` | `orchestrate` |
+| audio orchestrator | playback engine, audio modes | `frontend/src/lib/audio/AudioOrchestrator.ts` | `AudioOrchestrator` |
+| auralization | IR convolution, ambisonic IR mode | `frontend/src/lib/audio/modes/AmbisonicIRMode.ts` | `AmbisonicIRMode` |
+| binaural decode | Omnitone, FOA decode | `frontend/src/lib/audio/decoders/OmnitoneDecoder.ts` | `OmnitoneDecoder` |
+| card flow | wizard, sidebar steps | `frontend/src/store/cardFlowStore.ts` | `useCardFlowStore` |
+| sidebar | left panel, sections | `frontend/src/components/layout/Sidebar.tsx` | `Sidebar` |
+| soundscape store | sound configs, sound events | `frontend/src/store/soundscapeStore.ts` | `useSoundscapeStore` |
+| autosave | 3 s save | `frontend/src/app/page.tsx` | `autosaveTimerRef` |
+| save / load soundscape | soundscape.json, persistence | `backend/routers/soundscape.py` | `save_soundscape` |
+| serializer | saved scene shape | `frontend/src/utils/soundscape-serializer.ts` | — |
+| job recovery | in-flight jobs, resume after refresh | `frontend/src/hooks/useJobRecovery.ts` | `useJobRecovery` |
+| job store | queue, enqueue, Redis jobs | `backend/services/job_store.py` | `enqueue` |
+| job types | queue routing | `backend/config/constants.py` | `JOB_TYPE_QUEUE` |
+| workers | gpu / cpu / sa3 / pffdtd roles | `backend/workers/worker_main.py` | — |
+| simulation queue order | fair scheduling, position | `backend/services/sim_scheduler.py` | `queue_position` |
+| GPU arbiter | SA3 offload, wave GPU budget | `backend/services/gpu_arbiter.py` | `wave_gpu_budget` |
+| geometric engine | compas_acoustics, CA engine | `backend/services/compas_acoustics_engine.py` | `simulate_pairs` |
+| hybrid simulation | PFFDTD + geometric | `backend/services/hybrid_job.py` | `run_hybrid_simulation` |
+| crossover | hybrid split frequency | `backend/utils/hybrid_crossover.py` | `plan_crossover` |
+| wave simulation | PFFDTD, FDTD | `backend/services/pffdtd_job.py` | `run_pipeline_job` |
+| grid heatmap | grid receivers, grid pair | `backend/services/grid_heatmap_service.py` | `is_grid_pair` |
+| receivers | listeners | `frontend/src/store/receiversStore.ts` | `useReceiversStore` |
+| sound spheres | source markers in 3D | `frontend/src/lib/three/sound-sphere-manager.ts` | `SoundSphereManager` |
+| viewer | Speckle scene, 3D view | `frontend/src/components/scene/SpeckleScene.tsx` | `SpeckleScene` |
+| re-materialize | bundle version, model ready | `backend/services/speckle_service.py` | `ensure_model_ready` |
+| object explorer | tree, isolation, filtering | `frontend/src/components/layout/ObjectExplorer.tsx` | `ObjectExplorer` |
+| version impact | model version review | `backend/services/model_version_impact_service.py` | `ModelVersionImpactService` |
+| share view | public link, read-only | `frontend/src/app/share/[shareId]/page.tsx` | `SharePage` |
+| share filter | what a share exposes | `backend/services/share_service.py` | `filter_soundscape` |
+| edit gate | read-only check | `frontend/src/hooks/useCanEdit.ts` | `useCanEdit` |
+| workspace / session | identity, session id | `backend/middleware/session.py` | `SessionMiddleware` |
+| janitor | temp cleanup, 24 h | `backend/utils/file_operations.py` | `janitor_cleanup_temp` |
+| DAW | timeline, dock, clips | `frontend/src/components/audio/daw/DAWDock.tsx` | `DAWDock` |
+| scene edit chat | edit by prompt | `backend/services/scene_edit_service.py` | `SceneEditService` |
+| sound events detection | SED, YAMNet | `backend/services/sed_service.py` | `analyze_audio_file` |
+| library search | BBC sounds | `backend/services/bbc_service.py` | `search_sounds` |
+| API client | backend calls from the frontend | `frontend/src/services/api.ts` | `fetchWithErrorHandling` |
+| study logging | research log, interaction log | `frontend/src/lib/study/studyLogger.ts` | `logStudyEvent` |
+| bug report | report a problem | `backend/services/bug_report_service.py` | `BugReportService` |
+| generation signature | regenerate, settings dirty | `frontend/src/utils/generationSignature.ts` | `captureGenerationSignature` |
+| load-test identity | service token, virtual users | `backend/services/access_service.py` | `extract_loadtest_email` |

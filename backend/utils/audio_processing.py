@@ -388,9 +388,6 @@ def compute_loop_region(
     with ``start``/``end`` fractions (0-1), plus ``length_sec`` and
     ``match_score`` for the UI.
     """
-    import time as _time
-
-    t0 = _time.perf_counter()
     if audio_1d.ndim != 1:
         audio_1d = ensure_mono(audio_1d)
     audio_1d = np.asarray(audio_1d, dtype=np.float64)
@@ -464,21 +461,6 @@ def compute_loop_region_from_file(file_path: str) -> dict | None:
 
     audio_np, sample_rate = sf.read(file_path)
     return compute_loop_region(audio_np, sample_rate)
-
-
-def _get_channel_noise_profile(
-    channel_1d: np.ndarray, sample_rate: int
-) -> tuple[np.ndarray | None, int | None]:
-    """Extract a noise profile and locate the first SFX onset (thin wrapper).
-
-    See :func:`_find_all_noise_gaps` for details.
-    """
-    noise_gaps, noise_profile = _find_all_noise_gaps(channel_1d, sample_rate)
-    first_onset = None
-    if noise_gaps:
-        # The first onset lies right after the first noise gap's end
-        first_onset = noise_gaps[0][1] + int(DENOISING_ONSET_PRE_MARGIN * sample_rate)
-    return noise_profile, first_onset
 
 
 def apply_denoising(

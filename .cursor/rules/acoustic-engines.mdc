@@ -1,0 +1,239 @@
+---
+description: Geometric acoustics engines: compas_acoustics (default) vs legacy pyroomacoustics, engine settings, sound paths, edge selection, and the hybrid simulation (wave below a crossover, rays above)
+globs: backend/services/compas_acoustics_engine.py,backend/services/hybrid_job.py,backend/services/hybrid_single_part.py,backend/utils/hybrid_crossover.py,backend/utils/hybrid_wave_fit.py,backend/routers/hybrid.py,backend/routers/acoustics_engines.py,frontend/src/components/layout/sidebar/acoustics/GeometricEngineSettings.tsx,frontend/src/components/layout/sidebar/acoustics/runHybridSimulation.ts
+---
+
+# Acoustic Engines (compas_acoustics, pyroomacoustics, hybrid)
+
+Core pipeline (geometry, mesh, preflight, metrics): `acoustic-sim.mdc`. Wave solver: `acoustic-pffdtd.mdc`.
+
+### Engine: compas_acoustics (default) or legacy pyroomacoustics
+
+Step 5 above is the **legacy** engine. Since the compas_acoustics migration, the default engine is
+[compas_acoustics](https://github.com/bouiz/compas_acoustics/tree/engine-integration)
+(`ACOUSTICS_ENGINE_DEFAULT`, env `ACOUSTICS_ENGINE`). Each request may also set `engine`
+(form field / `settings.engine`). Steps 1–3 are shared; after them,
+`services/compas_acoustics_engine.simulate_pairs()` replaces step 5:
+
+- **Geometry:** `SimulationMesh` → `compas_acoustics.geometry.PreparedMesh` (same layout: the
+  preparation was ported to CA verbatim) → `RoomGeometry.from_prepared(check_inside=False)`.
+  Two-sided walls and objects standing in the air become obstacles, the other walls the boundary
+  (`compas_acoustics.geometry.obstacle_mask`). An object is a closed welded component or a loose-face
+  enclosing object wound inwards (the air surrounds it), or an open component that is mostly
+  "interior" by area. A component whose bounding box holds a source or listener is never an object.
+  Only the boundary must close (`boundary_closes`; the preflight's `model_closes` calls it). The
+  mean-free-path air volume is used when the model does not close. Everything is recentred.
+- **Materials:** pra ids, `PYROOMACOUSTICS_CUSTOM_MATERIALS`, inlined user materials and bare
+  absorptions all map onto CA's 125 Hz–8 kHz bands. A per-object scattering overrides the
+  material's; without either, scattering is 0.05.
+- **Mono** uses `ca.Mono`: ISM + ray tracing, `n_jobs = PYROOMACOUSTICS_MAX_PROCESSES` when
+  parallel, `reciprocity=True` (CA swaps the roles only when every source is omni and there are
+  more sources than listeners), and `diffraction="udfa"` when asked. A ray ends once it is
+  `ray_energy_threshold_db` below its start (the card's "Ray energy cut", default
+  `CA_RAY_ENERGY_THRESHOLD_DB_DEFAULT` = 120 dB, range 60-160), not pyroomacoustics' 70 dB: at 70 dB the
+  rays still carry the mid-band tail and end together, which bends the decay (T30 1.2-2.4 s against
+  0.8 s over seeds) and every ambisonic late field that follows the reference. 120 dB costs about 40 %
+  more ray tracing.
+- **FOA (`foa`) / HOA (`hoa` + `ambisonic_order` 2–3)** use `ca.Ambisonics`: a hybrid of an ISM
+  early part and a directional FDN tail. The mono reference and the directional histogram are one
+  ray trace, with the request's `n_rays`, seed and receiver radius (not a second trace at the mono
+  defaults). Diffraction is `udfa` or `btms`. Output is AmbiX ACN/SN3D in the listener frame
+  (forward −Y, left +X, up +Z), the same as the legacy FOA. With ray tracing off, the tail follows Eyring.
+- **Air:** CA derives the speed of sound from temperature and humidity. The request's
+  `sound_speed` becomes the temperature (343 m/s ≈ 20 °C), clamped to 0–30 °C. `air_temperature`
+  and `air_humidity` override it.
+- **Progress:** CA reports `(stage, done, of)`; `services/ca_progress.py` turns each report into a
+  bar fraction (`CA_PROGRESS_SPANS_*`) and a line ("Late reverberation (FDN) · 2/3 pairs"). The
+  hybrid's rendering stage reports its steps (`simulating: early reflections` / `late reverberation`
+  / `ambisonic encoding`) while pairs render; Mono reports bare `simulating` as it starts (no bar
+  move, `CA_PROGRESS_COUNTED_ONLY`) and `simulating i/n` per response. The names before CA b66a67e
+  (`responses`, `rendering: <step>`) stay mapped until the pin moves past it. When the pairs render in several processes, each one
+  writes its last report to `temp/simulations/ca_lanes_*/lane<k>.json`. The job reads them every
+  `CA_PROGRESS_POLL_S` into `partial.ca_progress.lanes`. The card's ▾ next to the status line shows
+  one row per process with its step and counts (`components/ui/ProgressLanes.tsx`); the collapsed
+  line stays high-level: the slowest process's phase (`CA_PROGRESS_PHASES`) and the pairs done
+  ("Rendering responses · 3/18 pairs"). CA counts rays as traced ("Ray tracing · 6,000/20,000
+  rays", a source's rays in power-of-two parts, bit-identical) and reflections as each source's
+  image search ends ("Image sources · 1,234 reflections", no total). The grid listeners' phase
+  (one EnergyMap) has its own rows, `ca_progress.GridProgress`: one per source (sources traced one
+  after another, each one's rays over all `n_jobs` processes, so there is no per-process row to
+  show), then "Image sources" and "Heatmaps"; the worker passes a done "Listeners" row first when
+  the run also rendered ordinary pairs (`before_lanes`).
+- **Level:** CA writes 1/(4πr). The adapter multiplies by `CA_TO_APP_LEVEL_SCALE` (4π), so IRs stay
+  at the app's 1/r level (legacy engine, PFFDTD, saved soundscapes, playback gains).
+- **Export:** both engines write **float32** WAVs through `_export_pair()` (the old int16 export
+  wrapped above 1.0 near a source). Every result carries `acoustic_parameters` and
+  `acoustic_parameters_bands` per pair (see Acoustic Metrics below); CA results also carry header
+  blocks `engine` and `compas_acoustics` (method, seed, air, closed, volume, notes). A pair with
+  **no sound path** (all-zero RIR: direct path and every reflection blocked) never fails the run:
+  it is exported as a silent IR without metrics, flagged `no_sound_path: true`, and the frontend
+  treats it as low energy (peak 0).
+- **Solve time:** every engine's results JSON (ray tracing, PFFDTD, hybrid) carries `solve_time_s`
+  (job start incl. the Speckle fetch → results written; `utils/run_timing.py`). Generated cards show
+  it as the footer note "Solved in 2min 14s" (`SimulationSolveTime`, `Card.footerNote`), read
+  through the shared, cached results fetch in `hooks/useRunResults.ts`; older runs show nothing.
+  The ray-tracing card's version line names the engine it runs on (`resolveEngine`):
+  `compas_acoustics <version>` (from `/api/versions`), or pyroomacoustics for the legacy engine.
+- **Routing rules** (`validate_engine_settings`): BTMS needs ambisonic output. HOA and diffraction
+  need compas_acoustics. Preflight adds `ca_hybrid_no_volume` (error) when ambisonic
+  output has no air volume, and `ca_hybrid_open_model` (warning) only when the model
+  does not close *and* the leak share is above `PREFLIGHT_LEAK_WARNING_FRACTION`
+  (openings absorb in the late field). Unwelded topology with no escaping rays is silent.
+- **Install:** `compas_acoustics` (requirements.txt, git URL), no extras: as upstream, it always
+  installs pyFDN (0.7, pinned by CA via upstream PR #22) and compas_pb (protobuf ≥ 6.31, hence TensorFlow 2.20 and
+  `protobuf>=6.31.1,<7`). spharpy needs scipy ≥ 1.17.
+
+### Engine settings, sound paths and edge selection (compas_acoustics)
+
+- **Settings** live on the card as optional `GeometricEngineSettings` (`types/acoustics.ts`):
+  `engine`, `diffraction`, `ambisonic_order`, `tail`, `n_slopes`, `ray_energy_threshold_db`, `seed`, `scattering_split`,
+  `air_temperature`, `air_humidity`, `excluded_edges`. Absent means default, so older saved cards
+  load unchanged. The card never shows `hoa`: its Simulation Mode offers SOA (9-ch) and TOA
+  (16-ch), which set `simulation_mode: "hoa"` with `ambisonic_order` 2 / 3 in one update
+  (`outputChoice` / `settingsForOutputChoice`); an `hoa` card without an order reads as SOA.
+  `lib/acoustics/geometric-engine.ts` is the single place that decides what is
+  sent (`engineFormFields`), saved (`pickGeometricEngineSettings`) and summarised. The UI is
+  `GeometricEngineSettings.tsx`, shared by the ray-tracing and hybrid cards.
+- **Capabilities:** `GET /api/acoustics/engines` says which engine is the default and what each
+  offers. `ACOUSTICS_ENGINE_DEFAULT` falls back to `pyroomacoustics` when compas_acoustics is not
+  installed. The card disables what the engine cannot run and lists what the run will adjust.
+- **Tail** (`CA_TAILS`, ambisonic output only): `auto` (ray-traced reference when ray tracing is
+  on, else Eyring), `reference`, `eyring`, `sabine` (all four the FDN, `late_field="fdn"`), and
+  `moments` (`late_field="moments"`: noise shaped by the SH energy moments of the reference Mono's
+  own rays, CA `hybrid.moments`; `generation.late_energy` says `rays` or `network`). `moments` is
+  FOA only (`CA_TAIL_MOMENTS_MAX_ORDER`): the router rejects it for `hoa`, the card disables it for
+  SOA / TOA and an SOA / TOA card that has it runs `reference`. Removed values `ray_tracing` and
+  `legacy` alias to `auto`.
+- **Sound paths are the run's own, never searched twice** (no endpoint, no job). `_simulate_group`
+  simulates inside CA's `record_paths(order)` (`compas_acoustics.path_recorder`, fork-only commit on
+  the integration): CA's `search_images` traces each searched room's visible images up to that order
+  and `diffraction_paths` keeps its paths, in this process, in CA's per-source processes
+  (`emitter_rirs` hands them back) and on the hybrid's render threads; a reciprocal run's paths come
+  back source first. `paths_from_recorder` builds each group's document and `merge_paths_docs` joins
+  the groups and CS processes. Order: `paths_order_of` = the card's `paths_max_order` ("Stored path order"),
+  else `ACOUSTIC_PATHS_MAX_ORDER` (1), capped at the run's image-source order (order 0 = direct sound); diffracted paths when `paths_diffracted`
+  (`paths_diffraction` on and the run diffracts, over the edges left on, with the run's air and source
+  pattern). At most `ACOUSTIC_PATHS_MAX_PATHS_PER_PAIR` per pair (earliest kept). A CA without
+  `record_paths` (an older pin) falls back to `run_paths` → `compute_paths`, a second search. A
+  failure is a note, never a failed run. The CA, hybrid and rays-only runs write it as `"paths"` in their
+  results JSON (model coordinates); the share route prunes it to the shared listeners
+  (`utils/acoustic_paths.filter_paths_receivers`). Frontend: `SimulationResultContent` reads it
+  (`useRunPaths`) into `acousticPathsStore.payloads`; hovering an IR row (`hoverPair`) or opening
+  its preview panel (`ImpulseResponseUpload.onIRSelect` → `selectPair`) picks the pair, hover
+  winning; `useSpeckleAcousticPaths` draws it with `lib/three/acoustic-paths-overlay.ts`
+  (`pairPaths` in `lib/acoustics/acoustic-paths.ts`). Old runs without `paths` draw nothing.
+- **Grid listeners in a ray-tracing run:** the grid points are not pairs of the run. `split_grid_pairs`
+  (pair field `receiver_kind == "grid"`) sends them to one `EnergyMap.from_scene(responses_sh_order=...)`
+  (`services/grid_heatmap_service.py`), which writes a heatmap and a store per grid; a point's IRs render on
+  demand from the store (`POST /api/pyroomacoustics/grid-point-ir`, CPU-light variant `grid_point_ir`,
+  CA `hybrid.stored.render_stored`, no room). MONO / FOA, SH-moment tail, no diffraction only
+  (`grid_settings_error`; the card enforces it). Ray tracing off: grid points stay pairs. Stored paths
+  follow the card's `paths_max_order` (`paths_order_of`). The per-grid files under
+  `GRID_HEATMAP_DIR/<sim>/` are saved with the soundscape and restored on load (`save_grids` /
+  `restore_grids`), so a point's IRs can still be rendered after the temp janitor. The card side of the
+  settings check is `useGridRunActive` (SOA / TOA, other tails, diffraction): a new engine option must be
+  allowed or blocked in both places.
+- **Edge selection:** switched-off edges are the card setting `excluded_edges`
+  (`[[x1,y1,z1,x2,y2,z2], ...]`, model coordinates), saved and undoable. Edges are matched **by
+  position** (`edge_excluded`, 2 cm, either direction, pieces of a split edge), never by index, so
+  a changed weld or merge does not shift the selection. There is no edge picker in the UI any
+  more (it lived in the removed Sound paths panel): a card keeps its saved selection, and Additional
+  settings offers to switch every edge back on.
+- **Edges come from the prepared room.** `RoomGeometry.from_prepared` finds them with CA's sector
+  detector (the air around each edge, from the walls' normals, two-sided flags and hits), so an
+  open model's corners and fused pillars diffract too; there is no "open model" preflight issue.
+  CA's `AmbiguousEdgeWarning` (faces disagreeing on the air side) becomes a note via `edge_warnings`.
+- **Edge selection uses CA's API:** `diffraction_edge_filter(excluded, offset, geometry)` calls
+  `hybrid.diffraction.set_diffraction_edges` on that geometry instance (cleared on exit); pass the
+  instance that is simulated or traced, and enter it inside `edge_warnings`. Display paths are still
+  built from `RoomGeometry.from_scene`, which `scene_geometry` swaps for the prepared room (a CA
+  internal: `tests/test_acoustic_paths.py` fails if an upgrade breaks it).
+- **Per-band metrics:** `acoustic_parameters_bands` per pair → the band rows of
+  `AcousticMetricsTable.tsx` (`lib/acoustics/band-metrics.ts`), every engine.
+- **IR import** (`impulse_response_service`): 9–15 channels are stored as second order (9
+  channels, format `soa`); they used to be padded to 16 with silent third-order channels, and
+  before that cut to 4. The IR list previews drop trailing silent orders
+  (`ir-utils.previewIRBuffer`), so older padded files still show 9 rows. An IR above full scale is
+  stored as float WAV instead of clipped 16-bit.
+
+### Hybrid simulation (wave below a crossover, rays above) — card type `hybrid`
+
+One job on the PFFDTD queue (`JOB_TYPE_PFFDTD`, payload `variant: "hybrid"`,
+`services/hybrid_job.py`), enqueued by `POST /api/hybrid/run-simulation-speckle`:
+
+1. **Crossover, planned before either part runs** (`utils/hybrid_crossover.plan_crossover`):
+   `crossover_factor ×` the Schroeder frequency `2000·√(T60/V)` of the room the card sends
+   (`room_rt60` / `room_volume` / `room_estimate_source`, from `hybridRoomForRun`: the last run's
+   `measured_rt60`, else the Eyring estimate of the acoustic layer box + assigned materials,
+   `useHybridRoomEstimate`); without one, the Eyring prediction of the prepared mesh (`plan_room`).
+   Or a manual frequency. The wave solver runs to `HYBRID_WAVE_FMAX_MARGIN` (1.5) × the crossover
+   (headroom; no user cap), for `HYBRID_WAVE_DURATION_T60_FACTOR` × that T60 unless set. Limits
+   40–2000 Hz, fallback 200 Hz when the room is unknown.
+2. **Both parts at once:** the wave part (`pffdtd_job._run_from_geometry` to that fmax, GPU) runs on
+   a daemon thread while the geometric part (compas_acoustics, CPU processes, mono or FOA; no HOA)
+   runs on the job's thread. The geometric IRs' own T60 (median reliable T30, 500 Hz – 1 kHz) is
+   reported as `measured_rt60` / `measured_schroeder_hz` for the next run's plan.
+3. **Join:** each pair with a **4th-order Linkwitz-Riley** crossover (`combine`): causal (no
+   pre-ringing before the direct sound), branches in phase, flat sum for coherent parts.
+- **Progress** (`services/progress_lanes.HybridProgress`): collapsed line "Geometric 45% · Wave
+  20%", the bar at the parts' mean; the ▾ rows are the geometric part's (`CPU · …`, one per
+  compas_acoustics process) and the wave part's (`GPU · S1`, … one per source run, from the
+  pipeline's `SOUNDISBLUE_RUN` lines: building the grid / preparing / GPU solve % · ETA /
+  post-processing / done). A plain wave card shows the same per-source rows.
+
+- **Preconditions the join relies on** (checked by `tests/test_hybrid_pipeline.py`): same sample
+  rate, same time origin (both keep the propagation delay), same level (free field at 1 m).
+  `overlap_mismatch_db` (wave minus rays in the crossover octave) is reported per pair; the card
+  warns above 4 dB. `level_match` scales the wave part to the rays there (±6 dB), off by default.
+- **One FOA frame for every engine:** the listener frame (front = world −Y, left = world +X,
+  up = +Z), the frame playback rotates. PFFDTD's pressure-gradient encoding works on the world
+  axes, so every FOA IR it writes (pair WAVs and free-grid point WAVs) goes through
+  `pffdtd_backend/listener_frame.world_to_listener_foa`; the hybrid job joins the two parts as-is.
+  Source directivity composition (`free_runs.py`, `directional.py`) stays on the world axes.
+- **Results** use the PFFDTD file names, results JSON and `/api/pffdtd/get-result-file`, plus a
+  `hybrid` header (crossover, Schroeder frequency, T60, volume, notes) and a per-pair `hybrid`
+  block. The frontend tracks the run as a `pffdtd` in-flight job (`runHybridSimulation.ts`), so
+  refresh recovery is shared; the crossover comes back as `hybridInfo` on the card.
+- Frontend: `lib/acoustics/hybrid.ts` (defaults, plan, form fields, read-outs). Type guards
+  `isEngineSimulation` / `isGeometricSimulation` replace the `type === 'pyroomacoustics' || type === 'pffdtd'` checks: use them for any new card logic.
+- **The card's UI** (one hybrid card, "Hybrid simulation"; the original single-form card and the
+  `uiVersion` / `ui_version` flag were removed, so older saved hybrid cards open in this UI):
+  - **Setup** (`HybridSimulationSettings.tsx`): mode dropdown, material chips
+    (`AcousticMaterialChips.tsx`: absorption colour + object count), the wave grid's GPU memory
+    warning (`hybridWaveGpuWarning`; it disables the run), then the part checkboxes and
+    `CrossoverBand.tsx` (log band 20 Hz–20 kHz, draggable crossover, dashed lines for the
+    recommended crossover and the GPU max; helpers in `lib/acoustics/crossover-band.ts`). Dragging
+    onto the recommended line, or clicking its "rec" label, sets Schroeder × 1; clicking "GPU max"
+    moves the handle to the highest frequency that fits (`floorCrossover`); anywhere else is a
+    manual frequency; double-clicking the band opens a number field for it. The crossover is set
+    on the band only (no mode dropdown); the line under it reads "Crossover frequency: 155 Hz
+    (solved up to 233 Hz)." The selected part's settings (`HybridPartSettings.tsx`; the wave part
+    shows every control, the rays keep their "Additional settings") are tinted with its colour
+    (`--section-accent` on the section; explicit `ToggleField color` / `CardSelect accentColor` for
+    the wave part); precision is a dropdown (`PffdtdPrecisionToggle asSelect`). New cards match the
+    parts' levels at the crossover (`level_match: true`). The run's notes take the colour of the
+    part they are about (`notePart`). Switching parts keeps the sidebar's scroll offset.
+  - **Steps** (`HybridSteps.tsx`, transient `hybridSteps` in AcousticsSection): Setup → Check →
+    Run → Results. Setup's button is "Check geometry" (opens Check, runs the preflight unless one
+    is current); Check (`HybridCheckPanel.tsx`: verdict, figures, issues, 3D preview, details)
+    starts the run; the start is disabled while the check runs. Opening Check turns the preview's
+    see-through surfaces on (`setGhost(true)`). Check and Run replace the settings
+    through `SimulationSetupContent stepBody` (`bodyHidden` on Results), so the headless material
+    section stays mounted.
+  - **Run**: progress, expanded process rows and Stop inside the card (`Card runProgressInBody`
+    hides the footer bar while expanded). Setup and Check stay open during a run (settings stay
+    editable); the Run tab spins, and when the generation signature differs from the one the run
+    started with, Run offers a re-run (cancel + run).
+  - **Results**: on-blue step bar, no settings section or Regenerate; Setup / Check open on the
+    completed card (inside `.card-settings-inset`). When the settings changed, the Setup tab has a
+    reset (the generation revert patch) and Results a "Re-run simulation" with a confirmation:
+    run now (Run) or check the geometry first (Check).
+  - The Object Explorer drops the scattering column when the rays are off (`materialColumnsType`).
+- **Parts** (`settings.parts`, form field `parts`, `HYBRID_PARTS`): `both` (default, the join),
+  `wave` (PFFDTD alone up to the crossover itself, no margin; the band above is "not simulated") or
+  `rays` (compas_acoustics alone, full band). `services/hybrid_single_part.py` runs them and writes
+  the hybrid's file names, results JSON and payload with `hybrid.parts`; the rays-only run still
+  reports `measured_rt60` for the next plan. Rays alone need no GPU: they are enqueued as the
+  pyroomacoustics job variant `hybrid_rays` (`HYBRID_RAYS_VARIANT`, a `SIMULATION_VARIANTS`
+  entry), so a CPU worker's simulation slot runs them, not `queue:pffdtd`. GPU max on the band:
+  `maxProduct / PPW`, divided by `WAVE_FMAX_MARGIN` only when both parts run (`bandGpuMaxHz`).

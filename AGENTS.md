@@ -49,16 +49,19 @@ paths (a `cd frontend` issued from `backend/` lands in `backend/frontend`).
 
 | Changed | Command (folder) | Time | Required |
 | --- | --- | --- | --- |
-| any `.ts/.tsx` | `node node_modules/typescript/bin/tsc --noEmit` (`frontend/`) | ~6 s | always; the devflow Stop hook runs it automatically after a turn that edited TS |
-| frontend logic (`lib/`, `store/`, `utils/`, `services/`) | `./node_modules/.bin/vitest run <files or --changed>` (`frontend/`) | full: 58 files / 382 tests, ~18 s | Standard/Strict tier |
-| any `.py` | `"$PY" -m ruff check --select F,E9 <files>` (`backend/`) | <1 s | always; the devflow post-edit hook runs it per file |
-| backend logic | `"$PY" -m pytest tests/<file>.py -q` (`backend/`) | full: 475 tests | Standard/Strict tier; full suite before publish of Strict work |
+| any `.ts/.tsx` | `node node_modules/typescript/bin/tsc --noEmit` (`frontend/`); unused locals and parameters are errors | ~6 s | always; the devflow Stop hook runs it automatically after a turn that edited TS |
+| frontend logic (`lib/`, `store/`, `utils/`, `services/`) | `./node_modules/.bin/vitest run <files or --changed>` (`frontend/`) | full: 58 files / 370 tests, ~12 s | Standard/Strict tier |
+| frontend files, exports, dependencies added or removed | `./node_modules/.bin/knip --no-progress` (`frontend/`; config `knip.json`) | ~15 s | must exit 0: unused code is deleted, not left |
+| any `.py` | `"$PY" -m ruff check <files>` (`backend/`; `backend/ruff.toml` selects `F,E9`) | <1 s | always; the devflow post-edit hook runs it per file |
+| backend logic | `"$PY" -m pytest tests/<file>.py -q` (`backend/`; config `backend/pytest.ini`) | full: 478 passed, ~7 min | Standard/Strict tier; full suite before publish of Strict work |
 | dependencies, `next.config`, build config | `pnpm build` (`frontend/`) | minutes | only then |
+| backend functions, routes, constants added or removed | `"$PY" -m vulture . vulture_allowlist.py --exclude "*/pffdtd_backend/*,*/temp/*,*/data/*" --min-confidence 80` (`backend/`) and `"$PY" scripts/check_api_surface.py` (repo root) | ~10 s | must exit 0; a route needs a frontend caller or a named external caller |
+| docs, rules, glossary, `globals.css` tokens | `"$PY" scripts/check_doc_paths.py`, `"$PY" scripts/check_css_tokens.py`, `"$PY" scripts/gen_code_map.py --check`, `"$PY" scripts/sync_claude_rules.py --check` (repo root) | <5 s | must exit 0 |
 | compas_acoustics | the `devflow:ca-workflow` check suite | — | every CA commit |
 
 CI (`.github/workflows/pr-checks.yml`) reruns tsc, vitest, the ruff hard-error lint and the backend pytest suite
 (CPU torch; GPU / soundisblue-pffdtd tests skip) on every PR into `master`, each job only when its area changed
-(`frontend/`; `backend/`, plus `requirements*.txt` and `pyproject.toml` for pytest; any change to `pr-checks.yml`
+(`frontend/`; `backend/`, plus `requirements*.txt` for pytest; any change to `pr-checks.yml`
 runs all). Its three jobs are required checks (branch protection; a skipped job counts as passed), so a red PR
 cannot be merged; admins can still push a hotfix directly. The local gates above still come first: CI is the
 backstop, not the test loop.
@@ -88,9 +91,9 @@ simulations, grid heatmaps and IRs under `backend/data/soundscapes/<dev workspac
   gpu|cpu|pffdtd --slots N --worker-id <id>` in `soundisblue`; `--role sa3` only in the isolated `soundisblue-sa3` env
   (torch 2.7.1 / transformers 5; setup `deploy/README.md` §0.1). PFFDTD calls the `soundisblue-pffdtd` env (§0.2).
 - **Production host:** never by hand: `soundisblue restart <svc>`, logs in `C:\soundisblue\logs\` (`deploy/PRODUCTION.md`).
-- **Ruff:** gate only with `--select F,E9`. The template `[tool.ruff]` config in `pyproject.toml` was never applied
-  (~1,900 backend issues), so a bare `ruff check` is noise and its I001 suggestions are not the repo's style.
-  Never `--fix` whole folders. Installed from `requirements-dev.txt`.
+- **Ruff:** `backend/ruff.toml` selects hard errors only (`F,E9`) and skips vendored code, so `ruff check` run in
+  `backend/` is the gate. Style rules were never applied to this code: do not add `--select` groups or follow import
+  sorting suggestions. Never `--fix` whole folders. Installed from `requirements-dev.txt`.
 
 ## How agents work here (Claude Code: devflow plugin from the private `bouiz/claude-toolkit`)
 
@@ -130,6 +133,16 @@ check is green, which is the user's cue to merge. (user's rule, 2026-12-04)
 listed at session start); decisions with alternatives get an ADR in `docs/decisions/`; reports go to
 `docs/reports/` with a fresh Validation appendix. Code map: `docs/agents/MAP.md` (regenerate with
 `python scripts/gen_code_map.py`). Human onboarding: `docs/onboarding.md`.
+
+**Finding code:** product terms map to a file and symbol in `docs/agents/GLOSSARY.md` (loaded every session):
+look there before grepping. When the user names a product term that is not in the glossary and it took a search
+to resolve, end the turn by asking whether to add it (term, other names, file, symbol); add the row only on a yes.
+
+**Dead code is deleted, not parked.** Used means reachable from an entry point (a route page, `main.py`,
+`workers/worker_main.py`, a script, a test) or listed in an allowlist with a reason (`frontend/knip.json`,
+`backend/vulture_allowlist.py`, `EXTERNAL_CALLERS` in `scripts/check_api_surface.py`). Removed features are
+recoverable from git (tag `pre-cleanup-2026-12`). `backend/tests/benchmarks/` is research code: do not read
+or run it unless the task is about benchmarks.
 
 **Keeping rules current:** an agent may update a rule only for a fact it verified in this session (new local
 server or port, a command that works where the documented one fails, a moved path, a recurring pitfall), with the
@@ -196,7 +209,7 @@ The essentials (Cursor and other agents without the skill: follow these):
    autosaved every 3s. UI/session state (panels, wizard step) → `localStorage` via
    Zustand `persist` (`skipHydration: true` + manual `rehydrate()`). The camera is never
    persisted: every model load/refresh frames the model like "Reset camera view". In-flight jobs (ML/LLM/sim) →
-   `sessionStorage` key `soundisblue-inflight-jobs`, resumed by `useJobRecovery`. Mechanics, pitfalls,
+   `localStorage` key `soundisblue-inflight-jobs`, resumed by `useJobRecovery`. Mechanics, pitfalls,
    and code patterns: `.cursor/rules/persistence.mdc`.
 7. **Debug systematically, not speculatively.** When behavior is unexpected, add `[dbg:*]`-prefixed
    logs at write/read/set sites *before* writing any fix — don't guess-and-check with speculative
@@ -218,27 +231,11 @@ The essentials (Cursor and other agents without the skill: follow these):
     bypassed) may only call `/api/public/*` and Speckle. Gate every new editing control with
     `useCanEdit()`. Never expose `SPECKLE_TOKEN` or `/soundscapes/<ws>/…` paths to it. Static
     files it loads go in `frontend/public/assets/` (the only bypassed public folder). See
-    ARCHITECTURE.md § Public Share Links.
+    `.cursor/rules/share-view.mdc`.
 
 ## Scoped Rules
 
-Detailed rules for each domain live in `.cursor/rules/` and are loaded automatically when you
-touch matching files (Cursor by glob, Opencode via `opencode.json`, Claude Code via the `paths:` pointers in `.claude/rules/*.md`).
-
-| File                  | Domain                        | Key paths                                                             |
-| --------------------- | ----------------------------- | --------------------------------------------------------------------- |
-| `global.mdc`          | Always loaded                 | All files                                                             |
-| `run-app-when-debugging.mdc` | Start the app only when debugging needs a live instance | Always loaded — do not run/browser-verify after routine UI edits |
-| `persistence.mdc`     | Refresh survival, save/load   | `page.tsx`, `soundscape-serializer.ts`, `soundscape.py`, stores with persist |
-| `acoustic-sim.mdc`    | Room acoustics simulation     | `backend/services/pyroomacoustics_service.py`, `backend/pffdtd_backend/**`    |
-| `zustand-stores.mdc`  | State management              | `frontend/src/store/**`                                               |
-| `task-queue.mdc`      | Background job system         | `backend/services/job_store.py`, `backend/services/io_jobs.py`, `backend/workers/**`, `backend/routers/jobs.py` |
-| `ui-conventions.mdc`  | UI styling & components       | `frontend/src/components/**`, `globals.css`                           |
-| `speckle.mdc`         | Speckle 3D platform           | `backend/services/speckle_service.py`, `backend/routers/speckle.py`   |
-| `object-explorer.mdc` | ObjectExplorer, filtering, isolation, view modes | `ObjectExplorer.tsx`, `useSpeckleFiltering.ts`, `useAcousticLayerIsolation.ts`, `VirtualTreeItem.tsx` |
-| `sound-rendering.mdc` | Spatial audio pipeline        | `frontend/src/lib/audio/**`                                           |
-| `daw-timeline.mdc`    | DAW timeline & WaveSurfer     | `frontend/src/components/audio/daw/**`                                |
-| `audio-generation.mdc`| AI audio generation pipeline  | `backend/routers/sounds.py`, `backend/workers/gpu_runner.py`, `frontend/src/store/soundscapeStore.ts`, `SoundResultContent.tsx` |
-| `gh-csharp-components.mdc` | Grasshopper C# (.gha) component development | `src/compas_acoustics_gh_components/**`, `**/*.csproj`, `**/build_gha.ps1` |
-| `frontend-ux.mdc`     | Sidebar wizard & card flow    | `frontend/src/components/layout/**`, `store/cardFlowStore.ts`         |
-| `chrome-devtools.mdc` | Browser debugging via chrome-devtools MCP | `frontend/**`, dev-mode `_next/static/chunks` reverse-engineering |
+Detailed rules for each domain live in `.cursor/rules/*.mdc` and load when you touch matching files (Cursor by
+glob, Claude Code through the `paths:` pointers in `.claude/rules/*.md`). Each file's frontmatter
+(`description`, `globs`) is the index: list the folder instead of keeping a table here. `global.mdc` is
+always loaded. System overview: `ARCHITECTURE.md`.

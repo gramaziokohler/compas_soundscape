@@ -1,5 +1,11 @@
 ---
 paths:
+  - "backend/routers/generation.py"
+  - "backend/services/llm_service.py"
+  - "backend/services/scene_edit_service.py"
+  - "backend/utils/speech_style.py"
+  - "frontend/src/store/sceneEditStore.ts"
+  - "frontend/src/utils/sceneEdit/**"
   - "backend/routers/sounds.py"
   - "backend/services/audio_service.py"
   - "backend/workers/gpu_runner.py"

@@ -13,9 +13,9 @@ import warnings
 from typing import Tuple, Optional
 from config.constants import (
     TARGET_SAMPLE_RATE,
-    DETECTION_THRESHOLD,
-    FRAME_HOP_SECONDS,
-    FRAME_WINDOW_SECONDS,
+    DETECTION_THRESHOLD,  # noqa: F401  (re-exported: services/sed_service.py imports it from here)
+    FRAME_HOP_SECONDS,  # noqa: F401  (re-exported: services/sed_service.py)
+    FRAME_WINDOW_SECONDS,  # noqa: F401  (re-exported: services/sed_service.py)
 )
 
 
@@ -137,29 +137,6 @@ def amplitude_to_db(amplitude: float) -> float:
     # dB = 20 * log10(amplitude / reference), where reference = 1.0
     db = 20 * np.log10(amplitude / 1.0)
     return db
-
-
-def format_duration_range(durations_sec: list) -> str:
-    """
-    Formats a list of durations into a readable "min - max" string.
-
-    Args:
-        durations_sec: List of duration values in seconds
-
-    Returns:
-        str: Formatted duration range (e.g., "1.50s - 3.20s" or "2.00s" if all equal)
-    """
-    if not durations_sec:
-        return "N/A"
-
-    min_dur = min(durations_sec)
-    max_dur = max(durations_sec)
-
-    # If all durations are approximately equal, show single value
-    if np.isclose(min_dur, max_dur):
-        return f"{min_dur:.2f}s"
-    else:
-        return f"{min_dur:.2f}s - {max_dur:.2f}s"
 
 
 def analyze_class_segments(

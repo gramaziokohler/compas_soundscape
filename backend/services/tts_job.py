@@ -46,7 +46,7 @@ class TtsCancelled(Exception):
 
 def _calibrate_wav_to_dbfs(input_path: str, target_dbfs: float) -> None:
     """Resample to AUDIO_SAMPLE_RATE, then loudness-calibrate a WAV in place —
-    the same post-processing as TangoFlux/AudioLDM2/SA3 and /api/calibrate-audio,
+    the same post-processing as TangoFlux/SA3 and /api/calibrate-audio,
     so TTS speech sits at the same loudness anchor as every other sound mode."""
     import os
     import soundfile as sf

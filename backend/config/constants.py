@@ -15,11 +15,6 @@ BACKEND_DIR = Path(__file__).parent.parent.resolve()
 # LLM Configuration
 # ============================================================================
 
-# Task Cleanup Delays
-SOUND_GENERATION_TASK_CLEANUP_DELAY_SECONDS = 600
-LLM_TASK_CLEANUP_DELAY_SECONDS = 300
-SED_TASK_CLEANUP_DELAY_SECONDS = 300
-
 # Model Configuration
 # Gemini LLM models — only the latest Flash (3.8) and the current Pro (3.1) are
 # offered. All Gemini 2.5 and older models have been removed.
@@ -35,14 +30,6 @@ DEFAULT_LLM_MODEL = LLM_MODEL_GEMINI_FLASH
 LLM_PROVIDER_GOOGLE    = "google"
 LLM_PROVIDER_OPENAI    = "openai"
 LLM_PROVIDER_ANTHROPIC = "anthropic"
-
-# Maps each model key to its provider key
-LLM_MODEL_TO_PROVIDER = {
-    LLM_MODEL_GEMINI_FLASH:   LLM_PROVIDER_GOOGLE,
-    LLM_MODEL_GEMINI_PRO:     LLM_PROVIDER_GOOGLE,
-    LLM_MODEL_OPENAI:         LLM_PROVIDER_OPENAI,
-    LLM_MODEL_ANTHROPIC:      LLM_PROVIDER_ANTHROPIC,
-}
 
 # Specific model versions mapped to each provider
 LLM_MODEL_VERSIONS = {
@@ -76,15 +63,12 @@ MODEL_ANALYSIS_PROMPT_SAMPLE_IDS = 5      # Speckle IDs kept per object in downs
 
 # Default Sound Parameters (consolidated from multiple sources)
 DEFAULT_DBFS = -18.0  # Default volume level in dBFS (decibels relative to full scale)
-DEFAULT_ENTITY_DBFS = -18.0  # Default volume for entity prompts
 LLM_SUGGESTED_INTERVAL_SECONDS = 30.0  # LLM-suggested interval between sounds
 DEFAULT_DURATION_SECONDS = 5.0  # Default sound duration in seconds
-DEFAULT_ENTITY_DURATION_SECONDS = 5.0  # Default duration for entity prompts
 
 # dBFS Range (0 dBFS = digital full scale / clipping, so the range is negative)
 DBFS_MIN = -60.0
 DBFS_MAX = 0.0
-DBFS_RANGE = (DBFS_MIN, DBFS_MAX)
 
 # Background beds (continuous room tone / HVAC / ambience). Every file is calibrated
 # to the same loudness, but a bed plays continuously, everywhere, with no distance
@@ -127,18 +111,14 @@ TTS_STYLE_MAX_CHARS = 200  # delivery-style instruction sent with a TTS request
 
 # Speed of sound (shared by all simulation methods)
 DEFAULT_SPEED_OF_SOUND = 343.0  # m/s
-SPEED_OF_SOUND_MIN = 300.0
-SPEED_OF_SOUND_MAX = 400.0
 
 # Interval Range (seconds)
 INTERVAL_MIN = 5.0
 INTERVAL_MAX = 300.0
-INTERVAL_RANGE = (INTERVAL_MIN, INTERVAL_MAX)
 
 # Duration Range (seconds)
 DURATION_MIN = 5.0
 DURATION_MAX = 25.0
-DURATION_RANGE = (DURATION_MIN, DURATION_MAX)
 
 # Foley Artist Configuration
 # "Sound detail" level: how finely the foley agent splits scenario actions into
@@ -354,7 +334,6 @@ LOOP_FINDER_MAX_SCAN_SEC = 8.0  # Longest loop window to consider
 LOOP_FINDER_ALIGN_REPEATS = 3  # How many loop repeats are aligned when scoring a period
 LOOP_FINDER_MIN_MATCH_SCORE = 0.5  # Normalized cross-correlation floor for an acceptable loop
 LOOP_FINDER_LENGTH_PENALTY = 0.15  # Fractional score discount across the scan range, favoring shorter loops
-LOOP_FINDER_TASK_CLEANUP_DELAY_SECONDS = 300  # Task state retention after completion
 
 # ============================================================================
 # Audio Generation Configuration
@@ -362,9 +341,7 @@ LOOP_FINDER_TASK_CLEANUP_DELAY_SECONDS = 300  # Task state retention after compl
 
 # Audio Generation Models
 AUDIO_MODEL_TANGOFLUX = "tangoflux"
-AUDIO_MODEL_AUDIOLDM2 = "audioldm2"
 AUDIO_MODEL_SA3 = "stable-audio-3"  # StabilityAI stable-audio-3 (small-sfx)
-AUDIO_MODEL_TTS = "gemini-tts"
 AUDIO_MODEL_ELEVENLABS = "elevenlabs"  # browser-side SFX v3 (frontend AUDIO_MODEL_ELEVENLABS); the backend only tunes LLM prompts for it
 DEFAULT_AUDIO_MODEL = AUDIO_MODEL_SA3  # Default model for text-to-audio
 
@@ -413,12 +390,6 @@ SA3_GPU_MOVABLE_KEY = "gpu:sa3_movable_bytes"   # GPU bytes SA3 would release by
 PFFDTD_LIVE_BUDGET_FRACTION = 0.9
 SA3_GPU_WAIT_POLL_S = 5.0
 
-# AudioLDM2 Model
-AUDIOLDM2_MODEL_NAME = "cvssp/audioldm2-large"
-AUDIOLDM2_INFERENCE_STEPS = 200  # Default number of inference steps for AudioLDM2
-AUDIOLDM2_NUM_WAVEFORMS = 1  # Number of waveforms to generate per prompt
-AUDIOLDM2_SAMPLE_RATE = 16000  # AudioLDM2 native output rate (resampled to AUDIO_SAMPLE_RATE)
-
 # Stable Audio 3 (StabilityAI) — text-to-audio, audio-to-audio and inpainting.
 # Runs in an ISOLATED conda env (soundisblue-sa3: Python 3.10, torch 2.7.1, transformers 5)
 # because small-sfx needs T5GemmaEncoderModel, which is incompatible with the
@@ -429,9 +400,6 @@ STABLE_AUDIO_MODEL_NAME = os.environ.get("STABLE_AUDIO_MODEL", "small-sfx")
 # Interpreter of the isolated env that has `stable_audio_3` installed. Empty =
 # resolved at launch time from the user's conda envs (see workers/sa3_runner.py).
 STABLE_AUDIO_PYTHON = os.environ.get("STABLE_AUDIO_PYTHON", "")
-# HuggingFace token for the gated stabilityai/stable-audio-3-small-sfx repo. The
-# weights are already cached locally; set HF_HUB_OFFLINE=1 to load without a token.
-STABLE_AUDIO_HF_TOKEN = os.environ.get("HF_TOKEN", "")
 # Local weights cache root (mirrors TANGOFLUX_LOCAL_DIR). Optional.
 STABLE_AUDIO_LOCAL_DIR = os.environ.get("STABLE_AUDIO_LOCAL_DIR", "")
 # Generation defaults (see backend/stable_audio_3_test.py)
@@ -444,8 +412,6 @@ STABLE_AUDIO_GUIDANCE_MAX = 1.0
 STABLE_AUDIO_DEFAULT_INIT_NOISE_LEVEL = 0.9
 STABLE_AUDIO_DEFAULT_DURATION_PADDING_S = 6.0
 STABLE_AUDIO_DEFAULT_SAMPLER = "pingpong"
-STABLE_AUDIO_AVAILABLE_SAMPLERS = ("pingpong", "euler", "rk4", "dpmpp")
-STABLE_AUDIO_MIN_DURATION_S = 1.0
 # small-sfx generates at most its 5,292,032-sample window (StableAudioModel.generate sample_size): 120 s
 # at 44.1 kHz. Longer requests were silently clamped to 120 s (a 380 s request returned 120 s). Above
 # 114 s the duration padding is squeezed into what is left of the window.
@@ -455,17 +421,9 @@ STABLE_AUDIO_MODE_TEXT = "text"
 STABLE_AUDIO_MODE_RESTYLE = "restyle"  # audio-to-audio (init_audio + init_noise_level)
 STABLE_AUDIO_MODE_INPAINT = "inpaint"  # regenerate masked region(s)
 STABLE_AUDIO_MODE_EXTEND = "extend"  # continuation: inpaint a region reaching the tail
-STABLE_AUDIO_MODES = (
-    STABLE_AUDIO_MODE_TEXT,
-    STABLE_AUDIO_MODE_RESTYLE,
-    STABLE_AUDIO_MODE_INPAINT,
-    STABLE_AUDIO_MODE_EXTEND,
-)
 # Inpaint regions are [start_seconds, end_seconds] pairs; the mask is 0 (regenerate)
 # inside each region and 1 (keep) elsewhere.
 STABLE_AUDIO_MAX_INPAINT_REGIONS = 8
-STABLE_AUDIO_WARMUP_DURATION_S = 2.0
-STABLE_AUDIO_WARMUP_STEPS = 2
 # Directory where the API stages uploaded source audio for a transform job.
 STABLE_AUDIO_SOURCE_DIR = str(BACKEND_DIR / "temp" / "sa3_sources")
 
@@ -479,10 +437,6 @@ TTS_AVAILABLE_MODELS = (
 )
 DEFAULT_TTS_MODEL = TTS_MODEL_GEMINI_FLASH
 TTS_MODEL_NAME = DEFAULT_TTS_MODEL  # alias used by TTSService / version info
-TTS_MODEL_NAMES = {
-    TTS_MODEL_GEMINI_FLASH: "Gemini 3.8 Flash TTS",
-    TTS_MODEL_GEMINI_FLASH_LITE: "Gemini 3.8 Flash-Lite TTS",
-}
 TTS_SAMPLE_RATE = 24000  # Gemini TTS native output rate (resampled to AUDIO_SAMPLE_RATE)
 TTS_DEFAULT_VOICE = "Kore"
 TTS_AVAILABLE_VOICES = [
@@ -568,9 +522,6 @@ SCENE_EDIT_MAX_LINES = 12                    # speech lines per speaker card
 SCENE_EDIT_SOUND_DURATION_RANGE_S = (0.5, 30.0)
 SCENE_EDIT_SCENE_DURATION_RANGE_S = (5.0, 600.0)
 SCENE_EDIT_TEMPERATURE = 0.2
-TTS_OUTPUT_DIR = "./temp/static/sounds/generated/tts"
-TTS_OUTPUT_URL_PREFIX = "/static/sounds/generated/tts"
-TTS_TASK_CLEANUP_DELAY_SECONDS = 600
 
 # ── TTS language / dialect resolution (services/tts_voice_catalog.py,
 #    utils/language_resolver.py, routers/tts_voices.py) ──────────────────────
@@ -623,16 +574,9 @@ DEFAULT_DIFFUSION_STEPS = 50  # Default number of diffusion steps
 DEFAULT_SEED_COPIES = 1  # Default number of copies per sound
 DEFAULT_INTERVAL_BETWEEN_SOUNDS = 0  # Default interval between sounds (sequential playback)
 
-# Position Generation (for random placement)
-DEFAULT_POSITION_SPACING = 5  # Spacing multiplier for x-axis
-DEFAULT_POSITION_OFFSET = 1.5  # Offset multiplier for x-axis
-DEFAULT_POSITION_Y = 1  # Default Y position
-DEFAULT_POSITION_Z = 0  # Default Z position
-
 # File Processing
 FILENAME_MAX_LENGTH = 50  # Maximum length for filename from prompt
 PARAM_HASH_LENGTH = 8  # Length of parameter hash for unique identification
-DISPLAY_NAME_WORD_COUNT = 3  # Number of words to extract for display name
 
 # Filename Sanitization
 WINDOWS_ILLEGAL_FILENAME_CHARS = r'<>:"/\|?*'  # Windows illegal filename characters
@@ -912,8 +856,6 @@ PYROOMACOUSTICS_DEFAULT_SIMULATION_MODE = PYROOMACOUSTICS_SIMULATION_MODE_MONO  
 
 # Ray Tracing Configuration (Hybrid ISM/Ray Tracing)
 PYROOMACOUSTICS_RAY_TRACING_N_RAYS = 10000  # Number of rays to shoot (default)
-PYROOMACOUSTICS_RAY_TRACING_N_RAYS_MIN = 1000  # Minimum number of rays
-PYROOMACOUSTICS_RAY_TRACING_N_RAYS_MAX = 50000  # Maximum number of rays
 PYROOMACOUSTICS_RAY_TRACING_RECEIVER_RADIUS = 0.5  # Sphere radius around microphone (meters)
 PYROOMACOUSTICS_RAY_TRACING_ENERGY_THRES = 1e-7  # Threshold for ray termination
 PYROOMACOUSTICS_RAY_TRACING_TIME_THRES = 10.0  # Maximum ray flight time (seconds)
@@ -925,8 +867,6 @@ PYROOMACOUSTICS_DEFAULT_PARALLEL = True  # "Parallel" toggle of the simulation c
 # Swap sources and listeners when that needs fewer emitter runs (see utils/reciprocity.py)
 PYROOMACOUSTICS_RECIPROCITY_ENABLED = os.environ.get("PYROOMACOUSTICS_RECIPROCITY", "1") != "0"
 PYROOMACOUSTICS_DEFAULT_SCATTERING = 0.05  # Default scattering coefficient (0-1)
-PYROOMACOUSTICS_SCATTERING_MIN = 0.0  # Minimum scattering coefficient (specular reflection)
-PYROOMACOUSTICS_SCATTERING_MAX = 1.0  # Maximum scattering coefficient (diffuse reflection)
 PYROOMACOUSTICS_DEFAULT_ABSORPTION =  1.0  # Default surface absorption coefficient (0-1)
 
 # Custom Materials (not in pyroomacoustics built-in database)
@@ -1020,7 +960,6 @@ DIRECTIVITY_PREVIEW_POINTS = 72
 DIRECTIVITY_PREVIEW_BANDS_HZ = [250, 1000, 4000]
 DIRECTIVITY_NAME_MAX_LEN = 60
 DIRECTIVITIES_PER_USER_MAX = 100
-DIRECTIVITY_ALLOWED_EXTENSIONS = (".sofa", ".csv")
 DIRECTIVITY_FRONT_CHECK_MAX_DEG = 30.0  # preset self-check: max-energy direction vs +x
 # Real-time playback balloon (GET /api/directivities/{id}/balloon): little-endian binary
 # "DIRB" + uint32 n, taps, fs + float32 directions[n*3] + float32 irs[n*taps].
@@ -1079,7 +1018,6 @@ PREFLIGHT_MAX_ISSUE_FACE_IDS = 5000           # Max face ids attached to one iss
 PREFLIGHT_PAYLOAD_DECIMALS = 4                # Vertex rounding in the preview payload (0.1 mm)
 PYROOMACOUSTICS_SAMPLE_RATE = AUDIO_SAMPLE_RATE  # Sample rate -- uses n_bands = math.floor(np.log2(SAMPLE_RATE / BASE_FREQUENCY))
 PYROOMACOUSTICS_USE_RAND_ISM = False  # Use randomized ISM for better realism
-PYROOMACOUSTICS_TASK_CLEANUP_DELAY_SECONDS = 600  # 10 minutes after completion
 
 # Exported IR length (utils/audio_processing.trim_ir). An IR is cut where its backward-integrated
 # energy (Schroeder curve, all channels) has fallen IR_TRIM_DECAY_DB below its start, then faded out
@@ -1104,7 +1042,6 @@ PYROOMACOUSTICS_UNIT_CHECK_MAX_DISTANCE_M = 100.0  # Above this → model likely
 
 # RIR Export
 PYROOMACOUSTICS_RIR_DIR = str(BACKEND_DIR / "temp" / "static" / "pyroomacoustics_rir")
-PYROOMACOUSTICS_RIR_URL_PREFIX = "/static/pyroomacoustics_rir"
 
 # ============================================================================
 # Directory Configuration - Temporary Files
@@ -1154,21 +1091,11 @@ TARGET_SAMPLE_RATE = 16000  # YAMNet requires 16kHz audio
 DETECTION_THRESHOLD = 0.1  # Score threshold for class detection
 FRAME_HOP_SECONDS = 0.48  # YAMNet frame hop duration
 FRAME_WINDOW_SECONDS = 0.96  # YAMNet analysis window duration
-DEFAULT_SED_NUM_SOUNDS = 10  # Default number of top sounds to return
-DEFAULT_SED_TOP_N_CLASSES = 100  # Default maximum classes to analyze
 SED_MIN_CONFIDENCE = 0.05  # Minimum confidence (mean_score) threshold for returning results
 YAMNET_MODEL_URL = "https://www.kaggle.com/models/google/yamnet/TensorFlow2/yamnet/1"
 # TF Hub defaults to %TEMP%\tfhub_modules, which Windows temp cleanup can gut
 # (leaving a folder without saved_model.pb). Keep the cache somewhere durable.
 TFHUB_CACHE_DIR = os.environ.get("TFHUB_CACHE_DIR") or str(BACKEND_DIR / "data" / "tfhub_modules")
-
-# Audio to dB Conversion
-AMPLITUDE_TO_DB_EPSILON = 1e-10  # Epsilon threshold for amplitude to dB conversion
-DB_REFERENCE_AMPLITUDE = 1.0  # Reference amplitude level for dB calculation
-DURATION_FORMAT_PRECISION = 2  # Decimal precision for duration formatting
-
-# CSV Processing
-CSV_HEADER_SKIP_ROWS = 1  # Number of header rows to skip in CSV files
 
 # ============================================================================
 # BBC Sound Library Configuration
@@ -1192,14 +1119,6 @@ MACOSX_SYSTEM_FOLDER = '__MACOSX'  # macOS system folder to skip during extracti
 
 # Search Parameters
 MAX_SEARCH_RESULTS = 10  # Maximum number of search results to return
-MAX_FILENAME_LENGTH_SAFE = 100  # Maximum filename length limit for safety
-
-# ============================================================================
-# Directory Configuration - Data Files
-# ============================================================================
-
-# Data Directories
-SAMPLE_IFC_FILE_PATH = "data/Duplex_A_20110907.ifc"  # Sample IFC file for testing
 
 # ============================================================================
 # Web Server Configuration
@@ -1209,103 +1128,11 @@ SAMPLE_IFC_FILE_PATH = "data/Duplex_A_20110907.ifc"  # Sample IFC file for testi
 # For local development, default origin is http://localhost:3000.
 # Set FRONTEND_ORIGIN in .env to override (e.g., http://192.168.1.100:3000 for network access).
 # Set CORS_ALLOW_ALL=true in .env to allow all origins (development only).
-CORS_ORIGIN_LOCALHOST = "http://localhost"
-CORS_ORIGIN_FRONTEND = "http://localhost:3000"
 CORS_ALLOW_ALL = "*"  # Allow all origins (use for development with dynamic network IPs)
 
 # Static Files
 STATIC_MOUNT_PATH = "/static"
 STATIC_FILES_DIRECTORY = "temp/static"
-
-# ============================================================================
-# Freesound API Configuration
-# ============================================================================
-
-# Freesound API
-FREESOUND_API_BASE_URL = "https://freesound.org/apiv2/"
-FREESOUND_SEARCH_ENDPOINT = "search/text/"
-FREESOUND_DOWNLOAD_DIR = "freesound_downloads"
-FREESOUND_API_FIELDS = "id,name,previews,download,num_downloads"
-FREESOUND_DEFAULT_SORT = "downloads_desc"
-FREESOUND_TOP_RESULTS_COUNT = 3  # Top N results to download from Freesound
-FREESOUND_DEFAULT_COUNT = 3  # Default number of search results
-
-# HTTP Status Codes
-HTTP_STATUS_UNAUTHORIZED = 401
-
-# File Download
-FILE_DOWNLOAD_CHUNK_SIZE = 8192  # Chunk size for file streaming download
-MAX_EXTENSION_LENGTH = 5  # Maximum extension length validation
-
-# ============================================================================
-# Geometry Service Configuration
-# ============================================================================
-
-# Coordinate System Configuration
-OBJ_ROTATE_Y_TO_Z = False  # Apply Y-up to Z-up rotation for OBJ files (disabled by default)
-
-# Sphere Mesh Configuration
-SPHERE_MESH_RESOLUTION_U = 16  # Sphere mesh resolution (u parameter)
-SPHERE_MESH_RESOLUTION_V = 16  # Sphere mesh resolution (v parameter)
-DEFAULT_SOUND_SOURCE_RADIUS = 0.2  # Default sphere radius for sound source visualization
-
-# ============================================================================
-# Modal Analysis Configuration
-# ============================================================================
-
-# Default Material Properties
-MODAL_ANALYSIS_YOUNG_MODULUS = 200e9  # Young's modulus in Pa (200 GPa - steel)
-MODAL_ANALYSIS_POISSON_RATIO = 0.3  # Poisson's ratio (dimensionless)
-MODAL_ANALYSIS_DENSITY = 7850  # Density in kg/m³ (steel)
-
-# Analysis Parameters
-MODAL_ANALYSIS_NUM_MODES = 10  # Number of vibration modes to compute
-MODAL_ANALYSIS_MESH_RESOLUTION = 8  # FE mesh resolution per dimension
-MODAL_ANALYSIS_MIN_FREQUENCY = 0.1  # Minimum frequency to report (Hz)
-MODAL_ANALYSIS_MAX_FREQUENCY = 20000  # Maximum frequency to report (Hz)
-MODAL_ANALYSIS_TIMEOUT = 20.0  # Maximum time for analysis in seconds (prevents infinite loops)
-
-# Mesh Validation Thresholds
-MODAL_ANALYSIS_MAX_DEGENERATE_RATIO = 0.05  # Maximum ratio of degenerate triangles (5%)
-MODAL_ANALYSIS_MAX_NONMANIFOLD_RATIO = 0.01  # Maximum ratio of non-manifold edges (1%)
-MODAL_ANALYSIS_DEGENERATE_AREA_THRESHOLD = 1e-10  # Minimum triangle area (m²)
-MODAL_ANALYSIS_VERTEX_COINCIDENCE_DECIMALS = 3 # Decimal places for detecting coincident vertices
-
-# Material Presets (E, ν, ρ)
-MODAL_ANALYSIS_MATERIALS = {
-    "steel": {
-        "young_modulus": 200e9,  # Pa
-        "poisson_ratio": 0.3,
-        "density": 7850,  # kg/m³
-    },
-    "aluminum": {
-        "young_modulus": 69e9,  # Pa
-        "poisson_ratio": 0.33,
-        "density": 2700,  # kg/m³
-    },
-    "concrete": {
-        "young_modulus": 30e9,  # Pa
-        "poisson_ratio": 0.2,
-        "density": 2400,  # kg/m³
-    },
-    "wood": {
-        "young_modulus": 11e9,  # Pa (average for hardwood)
-        "poisson_ratio": 0.3,
-        "density": 700,  # kg/m³
-    },
-    "glass": {
-        "young_modulus": 70e9,  # Pa
-        "poisson_ratio": 0.24,
-        "density": 2500,  # kg/m³
-    },
-}
-
-# ============================================================================
-# Audio Channel Configuration
-# ============================================================================
-
-# Audio Channel Names
-AUDIO_CHANNEL_MONO = "Mono"  # Audio channel format description
 
 # ============================================================================
 # Impulse Response Configuration
@@ -1318,44 +1145,12 @@ IR_FORMAT_FOA = "foa"  # First-Order Ambisonics (4 channels)
 IR_FORMAT_SOA = "soa"  # Second-Order Ambisonics (9 channels)
 IR_FORMAT_TOA = "toa"  # Third-Order Ambisonics (16 channels)
 
-# Ambisonic Channel Counts
-AMBISONIC_FOA_CHANNELS = 4
-AMBISONIC_SOA_CHANNELS = 9
-AMBISONIC_TOA_CHANNELS = 16
-
-# Ambisonic Channel Names (ACN ordering)
-AMBISONIC_FOA_CHANNEL_NAMES = ["W", "Y", "Z", "X"]
-AMBISONIC_TOA_CHANNEL_NAMES = [
-    "W",   # 0: Omnidirectional
-    "Y",   # 1: Left-Right (1st order)
-    "Z",   # 2: Up-Down (1st order)
-    "X",   # 3: Front-Back (1st order)
-    "V",   # 4: (2nd order)
-    "T",   # 5: (2nd order)
-    "R",   # 6: (2nd order)
-    "S",   # 7: (2nd order)
-    "U",   # 8: (2nd order)
-    "Q",   # 9: (3rd order)
-    "O",   # 10: (3rd order)
-    "M",   # 11: (3rd order)
-    "K",   # 12: (3rd order)
-    "L",   # 13: (3rd order)
-    "N",   # 14: (3rd order)
-    "P",   # 15: (3rd order)
-]
-
-# Ambisonic Normalization
-AMBISONIC_NORMALIZATION = "SN3D"  # Schmidt semi-normalized (standard)
-
 # IR File Storage
 IMPULSE_RESPONSE_DIR = "./temp/static/impulse_responses"
 IMPULSE_RESPONSE_URL_PREFIX = "/static/impulse_responses"
 
 # Supported IR Channel Counts
 SUPPORTED_IR_CHANNELS = [1, 2, 4, 9, 16]  # Mono, Binaural, FOA, SOA, TOA
-
-# Maximum IR channels to extract from files (e.g., from Odeon)
-MAX_IR_CHANNELS = 16
 
 # ============================================================================
 # PFFDTD (GPU finite-difference wave solver, vendored in backend/pffdtd_backend)
@@ -1488,7 +1283,6 @@ PFFDTD_FREE_MODES = (PFFDTD_FREE_MODE_OFF, PFFDTD_FREE_MODE_LISTENER, PFFDTD_FRE
 # Directional sources (pffdtd_backend/directional.py): the job runs reciprocally, one
 # run per listener (x4 for FOA), with 7 pressure probes at every source; a first-order
 # pattern per octave band is composed from them in post-processing.
-PFFDTD_DIRECTIONAL_PROBES = 7
 PFFDTD_DIRECTIONAL_MAX_RUNS = 64
 PFFDTD_DEFAULT_FREE_MODE = PFFDTD_FREE_MODE_OFF
 PFFDTD_FREE_GRID_SPACING_DEFAULT = 0.5   # m; snapped to a multiple of the grid spacing h
@@ -1557,13 +1351,6 @@ SCENE_TRANSFER_LEGACY_AUDIO_DIR = "audio"
 # Hex chars appended to a copied audio filename that clashes with a different target file.
 SCENE_TRANSFER_RENAME_HEX_LEN = 6
 
-# Speckle Soundscape Object Constants
-# Pink color for entity-linked sound sources (ARGB signed 32-bit int: 0xFFF500B8)
-SPECKLE_SOUNDSCAPE_PINK_COLOR = -720712
-SPECKLE_SOUNDSCAPE_COLLECTION_NAME = "Soundscape"
-SPECKLE_SOUND_SOURCES_COLLECTION_NAME = "Sound Sources"
-SPECKLE_RECEIVERS_COLLECTION_NAME = "Receivers"
-
 # ============================================================================
 # Job Store (Redis) Configuration
 # ============================================================================
@@ -1627,9 +1414,6 @@ JOB_MAX_ATTEMPTS = int(os.environ.get("JOB_MAX_ATTEMPTS", "2"))
 JOB_QUEUED_MAX_AGE_S = int(os.environ.get("JOB_QUEUED_MAX_AGE_S", str(24 * 3600)))
 JOB_QUEUED_EXPIRED_MESSAGE = "Expired: still queued after 24 h"
 WORKER_HEARTBEAT_INTERVAL_S = int(os.environ.get("WORKER_HEARTBEAT_INTERVAL_S", "10"))
-
-# SSE
-SSE_KEEPALIVE_INTERVAL_S = int(os.environ.get("SSE_KEEPALIVE_INTERVAL_S", "15"))
 
 # Janitor (replaces the startup temp wipe — see utils/file_operations.py)
 TEMP_JANITOR_MAX_AGE_H = int(os.environ.get("TEMP_JANITOR_MAX_AGE_H", "24"))
@@ -1780,6 +1564,8 @@ PUBLIC_API_PREFIX = "/api/public"
 PUBLIC_SHARE_PREFIX = f"{PUBLIC_API_PREFIX}/share"
 # Analysis-config types that are sound scenes (frontend SoundScene / scene_id).
 SHARE_SCENE_CONFIG_TYPES = ("scenario", "text", "freeform")
+# Keys of a shared scene card that stay with the owner (the scene-edit chat history).
+SHARE_OWNER_ONLY_SCENE_KEYS = ("editChat",)
 # Results JSON (acoustic metrics) a share viewer may read for a shared simulation:
 # <prefix><simulation_id><suffix>, in the model folder (saved) or TEMP_SIMULATIONS_DIR.
 SHARE_RESULTS_FILE_PREFIXES = {"pyroomacoustics": "simulation_", "pffdtd": "pffdtd_"}
@@ -1800,8 +1586,6 @@ APP_DB_PATH = str(BACKEND_DIR / "data" / "app.db")
 # ============================================================================
 # Durable: rows in app.db (`bug_reports`), screenshots under data/ — never temp/.
 BUG_REPORTS_DIR = BACKEND_DIR / "data" / "bug_reports"
-BUG_REPORT_CATEGORIES = ("bug", "visual", "performance", "idea")
-BUG_REPORT_STATUS_OPEN = "open"
 BUG_REPORT_MAX_DESCRIPTION_CHARS = 5000
 BUG_REPORT_MAX_SCREENSHOT_BYTES = 8 * 1024 * 1024
 BUG_REPORT_MAX_CONTEXT_BYTES = 256 * 1024
@@ -1817,7 +1601,6 @@ CLIENT_DIAGNOSTICS_LOG = BACKEND_DIR / "data" / "logs" / "client_diagnostics.jso
 CLIENT_DIAGNOSTICS_MAX_LOG_BYTES = 5 * 1024 * 1024  # rotated to .1 beyond this
 CLIENT_DIAGNOSTICS_MAX_DETAILS_BYTES = 16 * 1024
 CLIENT_DIAGNOSTICS_MAX_TEXT_CHARS = 512
-CLIENT_DIAGNOSTICS_KINDS = ("crash", "emergency", "webgl-context-lost", "render-error")
 
 # ============================================================================
 # Model versions & update impact (services/speckle_version_service.py,

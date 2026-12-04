@@ -1,6 +1,6 @@
 ---
 description: chrome-devtools MCP workflow — snapshot/click/console workflow, capturing native WebGL warning stacks, reverse-engineering minified _next chunks, runtime state keys
-globs: frontend/**,**/*.tsx,**/*.ts
+globs: frontend/src/components/scene/SpeckleScene.tsx,frontend/src/components/scene/hooks/useSpeckleViewerInit.ts
 ---
 
 # chrome-devtools (MCP) Playbook
@@ -9,10 +9,10 @@ Do not open a browser session or start the app unless you are actively debugging
 live issue or the user asked you to. This file is a playbook for those sessions, not
 a post-edit verification step.
 
-Chrome DevTools MCP is configured in `opencode.json` and attaches to a Chrome instance on
+Chrome DevTools MCP (configured in the agent's own MCP settings) attaches to a Chrome instance on
 `http://127.0.0.1:9222`. It is the tool for *observing* the running app (console, network, DOM,
 computed styles, localStorage) and *driving* simple UI interactions. It is **not** for looping
-test automation — for that, write a Playwright `.spec.ts` (see `playwright-cli` skill) and run
+test automation — for that, write a Playwright `.spec.ts` and run
 via `pnpm exec playwright test`. For "I clicked X but nothing visibly changed" bugs, follow
 `debug-ui-visual-bug` skill; this file covers the chrome-devtools-specific mechanics.
 

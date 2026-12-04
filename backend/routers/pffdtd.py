@@ -5,7 +5,6 @@ POST /api/pffdtd/run-simulation-speckle
   Same geometry inputs as pyroomacoustics plus the grid settings (fmax, points per
   wavelength, IR duration). Enqueues a "pffdtd" job (queue:pffdtd, worker role
   `pffdtd`) and returns {job_id, position, total}; poll GET /api/jobs/{job_id}.
-GET /api/pffdtd/materials            -- same absorption database as pyroomacoustics
 GET /api/pffdtd/get-result-file/...  -- results JSON / IR WAV (float32, 48 kHz) / field binaries
 POST /api/pffdtd/animation            -- GPU job: wave animation of a finished run on a plane at z
 POST /api/pffdtd/voxel-preview        -- CPU job: voxelise only and check the grid (no GPU)
@@ -63,7 +62,6 @@ from config.constants import (
     TEMP_SIMULATIONS_DIR,
 )
 from models.schemas import JobEnqueueResponse
-from routers.pyroomacoustics import get_materials as get_pyroomacoustics_materials
 from routers.simulation_preflight import _workspace_dir
 from services.custom_materials_service import inline_custom_materials
 from services.directivity_service import any_directional, attach_directivity_specs, directional_run_count
@@ -140,12 +138,6 @@ def _check_directional_runs(pairs_data: list, simulation_mode: str, free_mode: s
             detail=f"Directional sources need one GPU run per listener ({runs} runs here, limit "
                    f"{PFFDTD_DIRECTIONAL_MAX_RUNS}). Use fewer listeners, mono output, or omnidirectional sources.",
         )
-
-
-@router.get("/pffdtd/materials")
-async def get_materials():
-    """Absorption database (shared with pyroomacoustics; fitted to admittances in the solver)."""
-    return await get_pyroomacoustics_materials()
 
 
 @router.get("/pffdtd/status")

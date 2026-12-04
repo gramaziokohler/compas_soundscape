@@ -22,6 +22,7 @@ from typing import Optional
 from config.constants import (
     PUBLIC_SHARE_PREFIX,
     SHARE_RESULTS_FILE_PREFIXES,
+    SHARE_OWNER_ONLY_SCENE_KEYS,
     SHARE_SCENE_CONFIG_TYPES,
     SIMULATION_RESULTS_FILE_SUFFIX,
     SOUNDSCAPE_JSON_FILENAME,
@@ -132,7 +133,7 @@ def filter_soundscape(data: dict) -> tuple[dict, set[str], set[str]]:
         if _is_scene_config(config):
             if config.get("scene_id") in scene_ids:
                 shared_scene_indices.add(i)
-                configs.append(config)
+                configs.append({k: v for k, v in config.items() if k not in SHARE_OWNER_ONLY_SCENE_KEYS})
             else:
                 configs.append(_stub_analysis_config(config))
         else:

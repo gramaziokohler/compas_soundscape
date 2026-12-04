@@ -11,7 +11,6 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Optional
 
 import numpy as np
 from compas_acoustics.geometry import Issues, ReportOptions, Seed
@@ -219,10 +218,6 @@ def summarize(issues: list[PreflightIssue]) -> dict[str, int]:
         "n_warnings": sum(i.severity == "warning" for i in issues),
         "n_infos": sum(i.severity == "info" for i in issues),
     }
-
-
-def issue_codes(issues: list[PreflightIssue], severity: Optional[str] = None) -> list[str]:
-    return [i.code for i in issues if severity is None or i.severity == severity]
 
 
 def obstacle_faces(mesh: SimulationMesh) -> np.ndarray:

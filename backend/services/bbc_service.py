@@ -5,13 +5,12 @@ Searches the BBC Sound Effects API directly (no local CSV required).
 Downloads sounds as WAV files from the BBC media server.
 """
 
-import re
 import requests
 import shutil
 import urllib.request
 import zipfile
 from pathlib import Path
-from typing import List, Dict, Optional
+from typing import List, Dict
 from config.constants import (
     BBC_API_URL,
     BBC_API_HEADERS,
@@ -21,7 +20,6 @@ from config.constants import (
     BBC_DOWNLOAD_URL_TEMPLATE,
     MACOSX_SYSTEM_FOLDER,
     MAX_SEARCH_RESULTS,
-    MAX_FILENAME_LENGTH_SAFE,
 )
 
 import time
@@ -34,11 +32,6 @@ def get_service_version_info() -> dict:
     except importlib.metadata.PackageNotFoundError:
         version = getattr(requests, "__version__", "unknown")
     return {"name": "BBC", "version": f"requests {version}"}
-
-
-def _clean_filename(text: str) -> str:
-    """Sanitize text for use in filenames."""
-    return re.sub(r'[^a-zA-Z0-9_\-]', '_', text)[:MAX_FILENAME_LENGTH_SAFE]
 
 
 def _get_download_url(file_id: str) -> str:

@@ -20,7 +20,7 @@ result binaurally or in ambisonics. An LLM (Gemini) can orchestrate the whole sc
 | Acoustics library | `compas_acoustics` (separate repo, fork `bouiz/compas_acoustics`) | pinned in `requirements.txt` |
 | Production | one Windows server, nssm services, Cloudflare Access + tunnel, auto-deploy from `master` | `deploy/PRODUCTION.md` |
 
-The long version: [`ARCHITECTURE.md`](../ARCHITECTURE.md). A one-line-per-file map: [`docs/agents/MAP.md`](agents/MAP.md).
+System overview: [`ARCHITECTURE.md`](../ARCHITECTURE.md). Product term → file: [`docs/agents/GLOSSARY.md`](agents/GLOSSARY.md). A one-line-per-file map: [`docs/agents/MAP.md`](agents/MAP.md).
 
 ## Get it running (dev PC)
 

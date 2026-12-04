@@ -19,7 +19,7 @@ data/soundscapes/<session_id>/     ← SURVIVES RESTART (not in temp/)
     ir_files/                      ← copied IR WAVs
     analysis/                      ← analysis JSONs
 
-temp/                               ← DESTROYED on backend startup
+temp/                               ← transient: the hourly janitor deletes files older than 24 h
   static/sounds/generated/<sid>/
   static/impulse_responses/
   static/pyroomacoustics_rir/
@@ -185,7 +185,7 @@ const storage: PersistStorage<State> = {
 | `soundisblue-view-mode` | `'default' \| 'acoustic' \| 'dark'` | Speckle viewmode survival (Sounds/Default/Acoustics) |
 | `soundisblue-color-theme` | `'system' \| 'light' \| 'dark'` | UI color theme; blocking script in `layout.tsx` reads this before paint |
 
-## SessionStorage Job Recovery
+## In-flight Job Recovery (localStorage)
 
 - `lib/job-tracker.ts`: `recordInflightJob(id, type)`, `removeInflightJob(id)`, `getStoredJobs()`
 - `hooks/useJobRecovery.ts`: Reads stored job IDs on mount, polls backend status,
@@ -220,7 +220,7 @@ const storage: PersistStorage<State> = {
 Model pill menu → "Send scenes to another model…" (`SendScenesModal`, `useSendScenesToModel`) copies
 scenes of the open model into another model / Homepage project of the **same workspace**:
 `POST /api/speckle/soundscape/{source}/send-scenes` → `services/scene_transfer_service.py`
-(merge engine `services/scene_transfer_core.py`, shared with the admin CLI `scripts/transfer_scenes.py`).
+(merge engine `services/scene_transfer_core.py`, shared with the admin CLI `backend/scripts/transfer_scenes.py`).
 
 - The backend reads the source from **disk**, so the client first runs `flushSoundscapeSave()` (page.tsx):
   wait for an in-flight save, save if the content differs from `lastSavedSignatureRef`.
