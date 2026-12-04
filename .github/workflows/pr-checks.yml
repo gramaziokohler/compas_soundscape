@@ -1,4 +1,5 @@
-# Checks every PR into master: frontend type check + unit tests, backend hard-error lint.
+# Checks every PR into master: frontend type check + unit tests, backend hard-error lint + pytest.
+# All jobs are required status checks on master (branch protection), since master deploys to production.
 # Replaces the COMPAS template's CHANGELOG.md check (this repo keeps no changelog: the squash
 # commit and PR body are the change record).
 name: pr-checks
@@ -48,3 +49,30 @@ jobs:
       # Syntax errors and undefined names only (the full F,E9 set has ~1,300 legacy hits).
       # pffdtd_backend is vendored; tasks.py is an unreadable file pending the cleanup.
       - run: ruff check --select E9,F63,F7,F82 --extend-exclude pffdtd_backend,tasks.py --output-format github .
+
+  backend-tests:
+    name: Backend (pytest)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-test.txt
+      # requirements.txt pins CUDA torch wheels (+cu121) for the GPU hosts. The runner has no GPU,
+      # so install the CPU build of the same version and drop the Windows-only pythonnet.
+      - name: Install dependencies
+        run: |
+          grep -v -E '^(torch|torchaudio)==|^--(extra-index-url|find-links)|^pythonnet' ../requirements.txt > /tmp/requirements-ci.txt
+          python -m pip install torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -r /tmp/requirements-ci.txt -r ../requirements-test.txt
+      # GPU / compas-pffdtd tests skip themselves when their engine or env is missing.
+      - name: Run tests
+        run: python -m pytest tests -q -p no:cacheprovider
