@@ -2,6 +2,11 @@
 # All jobs are required status checks on master (branch protection), since master deploys to production.
 # Replaces the COMPAS template's CHANGELOG.md check (this repo keeps no changelog: the squash
 # commit and PR body are the change record).
+#
+# Each check runs only when its area changed (the `changes` job). A skipped required check counts as passed,
+# so a docs- or settings-only PR merges without the 5-minute backend suite. Never filter the whole workflow with
+# `on.pull_request.paths`: a workflow that does not start leaves the required checks pending forever.
+# Changing this file runs every check.
 name: pr-checks
 on:
   pull_request:
@@ -12,8 +17,33 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Changed areas
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.diff.outputs.frontend }}
+      backend: ${{ steps.diff.outputs.backend }}
+      backend_deps: ${{ steps.diff.outputs.backend_deps }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          files=$(git diff --name-only "$BASE_SHA"...HEAD)
+          echo "$files"
+          has() { if grep -q -E "$1" <<<"$files"; then echo true; else echo false; fi; }
+          ci='^\.github/workflows/pr-checks\.yml$'
+          echo "frontend=$(has "^frontend/|$ci")" >> "$GITHUB_OUTPUT"
+          echo "backend=$(has "^backend/|$ci")" >> "$GITHUB_OUTPUT"
+          echo "backend_deps=$(has "^backend/|^requirements[^/]*\.txt$|^pyproject\.toml$|$ci")" >> "$GITHUB_OUTPUT"
+
   frontend:
     name: Frontend (tsc + vitest)
+    needs: changes
+    if: needs.changes.outputs.frontend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -36,6 +66,8 @@ jobs:
 
   backend-lint:
     name: Backend (ruff hard errors)
+    needs: changes
+    if: needs.changes.outputs.backend == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -52,6 +84,8 @@ jobs:
 
   backend-tests:
     name: Backend (pytest)
+    needs: changes
+    if: needs.changes.outputs.backend_deps == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     defaults:
@@ -59,20 +93,26 @@ jobs:
         working-directory: backend
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - id: py
+        uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-          cache: pip
-          cache-dependency-path: |
-            requirements.txt
-            requirements-test.txt
+      # The whole installed environment is cached, keyed on the requirements and this file (which holds the
+      # install recipe): an unchanged dependency set skips the ~2.5-minute install.
+      - id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.venv-ci
+          key: venv-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt', 'requirements-test.txt', '.github/workflows/pr-checks.yml') }}
       # requirements.txt pins CUDA torch wheels (+cu121) for the GPU hosts. The runner has no GPU,
       # so install the CPU build of the same version and drop the Windows-only pythonnet.
       - name: Install dependencies
+        if: steps.venv-cache.outputs.cache-hit != 'true'
         run: |
+          python -m venv ~/.venv-ci
           grep -v -E '^(torch|torchaudio)==|^--(extra-index-url|find-links)|^pythonnet' ../requirements.txt > /tmp/requirements-ci.txt
-          python -m pip install torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install -r /tmp/requirements-ci.txt -r ../requirements-test.txt
+          ~/.venv-ci/bin/python -m pip install torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
+          ~/.venv-ci/bin/python -m pip install -r /tmp/requirements-ci.txt -r ../requirements-test.txt
       # GPU / compas-pffdtd tests skip themselves when their engine or env is missing.
       - name: Run tests
-        run: python -m pytest tests -q -p no:cacheprovider
+        run: ~/.venv-ci/bin/python -m pytest tests -q -p no:cacheprovider
