@@ -18,6 +18,7 @@ import type { AcousticMaterial } from '@/types/materials';
 import type { HierarchicalMeshObject } from '@/hooks/useSpeckleSurfaceMaterials';
 import type { SpeckleLayerInfo } from '@/types/speckle-materials';
 import { getMaterialColorByAbsorption } from '@/utils/utils';
+import { UNKNOWN_MATERIAL_COLOR_HEX } from '@/utils/constants';
 import { UNDO_HISTORY_LIMIT, undoEquality, type RegisterTemporalStoreOptions } from './undoRedoRegistry';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -264,7 +265,7 @@ export const useAcousticMaterialStore = create<AcousticMaterialStoreState>()(
         // ── Helper ──
         getMaterialColor: (materialId) => {
           const material = get().availableMaterials.find((m) => m.id === materialId);
-          if (!material) return '#808080';
+          if (!material) return UNKNOWN_MATERIAL_COLOR_HEX;
           return getMaterialColorByAbsorption(material.absorption);
         },
       }),

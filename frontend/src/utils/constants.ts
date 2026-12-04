@@ -1830,6 +1830,16 @@ export const SCENE_TRANSFER = {
   SAVE_MAX_ATTEMPTS: 2,
 } as const;
 
+/**
+ * Default accent colour stored as the ground-grid colour (the `<input type="color">` picker needs a
+ * literal hex, so it cannot be read from the token at runtime).
+ */
+export const DEFAULT_ACCENT_COLOR_HEX = '#002aff'; // must match --color-primary in globals.css
+/** Display colour of a material id that is not in the material list (data default, not a theme token). */
+export const UNKNOWN_MATERIAL_COLOR_HEX = '#808080';
+/** Original grey ground-grid default; profiles still holding it are migrated to the accent default. */
+export const LEGACY_GROUND_GRID_COLOR_HEX = '#888888';
+
 /** Minimum world extent (m) of a model's ground grid, before the extent fraction. */
 export const GROUND_GRID_MIN_EXTENT = 10;
 /** Model ground grid half-extent = max(modelWidth, modelDepth, MIN_EXTENT) × this. */
@@ -2935,8 +2945,7 @@ export const RENDER_STYLE = {
 
 /** Viewport hover highlight — a screen-space border only (lib/three/speckle-hover-outline.ts). */
 export const HOVER_OUTLINE = {
-  /** Same blue as primary blue, so hover and selection borders match. */
-  COLOR: 0x002aff,
+  /** Border colour is `--color-primary` (read at material creation), so hover and selection borders match. */
   WIDTH_PX: 1, // CSS px
   /** Directions the silhouette is shifted in to draw the border (evenly spaced). */
   DIRECTIONS: 8,

@@ -31,7 +31,7 @@ export function getMaterialColorByAbsorption(absorption: number): string {
   if (typeof absorption !== 'number' || isNaN(absorption)) {
     console.warn('[getMaterialColorByAbsorption] Invalid absorption value:', absorption, 'Using default color');
     const root = typeof document !== 'undefined' ? document.documentElement : null;
-    return root ? getComputedStyle(root).getPropertyValue('--color-secondary-hover').trim() || '#787878' : '#787878';
+    return root ? getComputedStyle(root).getPropertyValue('--color-secondary-hover').trim() || '#5c5f66' : '#5c5f66';
   }
 
   const ratio = Math.max(0, Math.min(1, absorption));

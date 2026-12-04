@@ -82,11 +82,11 @@ export function MiniIRWaveform({
       getComputedStyle(root).getPropertyValue(v).trim() || fallback;
 
     const lineColor = lowEnergy
-      ? getCssVar('--color-warning', '#d97706')
+      ? getCssVar('--color-warning', '#f5b30b')
       : onBlueBackground
         ? getCssVar('--color-on-blue', '#ffffff')
         : getCssVar('--color-primary', '#002aff');
-    const clipColor = getCssVar('--color-warning', '#d97706');
+    const clipColor = getCssVar('--color-warning', '#f5b30b');
 
     ctx.clearRect(0, 0, WIDTH, canvasHeight);
 

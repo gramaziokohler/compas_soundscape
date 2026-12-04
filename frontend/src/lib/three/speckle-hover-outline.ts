@@ -24,6 +24,7 @@ import {
   type SpeckleRenderer,
 } from '@speckle/viewer';
 import { HOVER_OUTLINE } from '@/utils/constants';
+import { getCssColorHex } from '@/utils/utils';
 
 const BORDER_VERTEX_SHADER = /* glsl */ `
 #include <clipping_planes_pars_vertex>
@@ -69,7 +70,7 @@ function createBorderMaterial(offset: THREE.Vector2): THREE.ShaderMaterial {
     uniforms: {
       uOffset: { value: new THREE.Vector2() },
       uResolution: { value: new THREE.Vector2(1, 1) },
-      uColor: { value: new THREE.Color(HOVER_OUTLINE.COLOR) },
+      uColor: { value: new THREE.Color(getCssColorHex('--color-primary')) },
     },
     vertexShader: BORDER_VERTEX_SHADER,
     fragmentShader: BORDER_FRAGMENT_SHADER,
