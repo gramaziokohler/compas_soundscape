@@ -23,9 +23,7 @@ SRC = ROOT / "frontend" / "src"
 CSS = SRC / "app" / "globals.css"
 
 # Dark-palette properties that may differ between the two blocks.
-DARK_DIFF_ALLOWLIST = {
-    "--color-reduced-border",  # pending owner decision, 2026-12-04
-}
+DARK_DIFF_ALLOWLIST: set[str] = set()
 
 TW_PREFIXES = (
     "bg|text|border|border-[trblxyse]|ring|ring-offset|fill|stroke|from|via|to|outline|divide|"
