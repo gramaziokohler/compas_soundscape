@@ -3,13 +3,11 @@ import torch
 from diffusers import FluxTransformer2DModel
 from torch import nn
 import random
-from typing import List
 from diffusers import FlowMatchEulerDiscreteScheduler
 from diffusers.training_utils import compute_density_for_timestep_sampling
 import copy
 import torch.nn.functional as F
 import numpy as np
-from tqdm import tqdm
 
 from typing import Callable, Optional, Union, List
 from math import pi
@@ -252,7 +250,9 @@ class TangoFlux(nn.Module):
         return prompt_embeds, boolean_prompt_mask
 
     @torch.no_grad()
-    def encode_text(self, prompt):
+    def encode_text(self, prompt, num_samples_per_prompt=1):
+        """Embeddings and boolean mask, each row repeated num_samples_per_prompt times
+        (same layout as the conditional half of encode_text_classifier_free)."""
         device = self.text_encoder.device
         batch = self.tokenizer(
             prompt,
@@ -269,6 +269,10 @@ class TangoFlux(nn.Module):
             input_ids=input_ids, attention_mask=attention_mask
         )[0]
 
+        encoder_hidden_states = encoder_hidden_states.repeat_interleave(
+            num_samples_per_prompt, 0
+        )
+        attention_mask = attention_mask.repeat_interleave(num_samples_per_prompt, 0)
         boolean_encoder_mask = (attention_mask == 1).to(device)
 
         return encoder_hidden_states, boolean_encoder_mask
@@ -319,6 +323,7 @@ class TangoFlux(nn.Module):
             encoder_hidden_states, boolean_encoder_mask = self.encode_text(
                 prompt, num_samples_per_prompt=num_samples_per_prompt
             )
+            duration_hidden_states = duration_hidden_states.repeat(bsz, 1, 1)
 
         mask_expanded = boolean_encoder_mask.unsqueeze(-1).expand_as(
             encoder_hidden_states
@@ -340,9 +345,7 @@ class TangoFlux(nn.Module):
         )
 
         latents = torch.randn(num_samples_per_prompt, self.audio_seq_len, 64)
-        weight_dtype = latents.dtype
 
-        progress_bar = tqdm(range(num_inference_steps), disable=disable_progress)
 
         txt_ids = torch.zeros(bsz, encoder_hidden_states.shape[1], 3).to(device)
         audio_ids = (
