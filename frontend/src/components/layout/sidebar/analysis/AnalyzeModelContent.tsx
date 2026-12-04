@@ -349,7 +349,7 @@ function CaptureViewSection({ index, screenshots, screenshotFilenames, onUpdateC
         </span>
       </div>
       {error && (
-        <p className="text-xs" style={{ color: 'var(--color-error, #f87171)' }}>{error}</p>
+        <p className="text-xs" style={{ color: 'var(--color-error)' }}>{error}</p>
       )}
       <input
         ref={fileInputRef}

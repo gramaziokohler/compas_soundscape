@@ -165,7 +165,7 @@ export function useSpeckleDarkMode({
         envMapIntensity: 0,
       });
 
-      const darkBackground = new THREE.Color(0x000000);
+      const darkBackground = new THREE.Color(getCssColorHex('--color-scene-dark-bg'));
 
       /** Fast FNV-1a hash of a string-id array for the change signature. */
       const hashIds = (ids: Array<string> | undefined | null): string => {
@@ -194,7 +194,7 @@ export function useSpeckleDarkMode({
         r.indirectIBLIntensity = 0;
         for (const { light } of dm.ambientLights) light.intensity = 0;
         s.background = darkBackground;
-        r.renderer.setClearColor(0x000000, 1);
+        r.renderer.setClearColor(darkBackground, 1);
 
         // Build the gate/filter sets once per pass.
         let hiddenSet: Set<string> | null = null;

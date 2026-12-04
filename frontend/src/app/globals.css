@@ -54,9 +54,6 @@
   /* Sidebar collapse toggle label text (frosted-glass pill) */
   --color-toggle-label: #1c1d21;
 
-  /* Three.js pending pre-generation sound-sphere color (sound-sphere-manager.ts) */
-  --color-pending: #787878;
-
   /* Semantic colors */
   --color-success: #10B981;
   --color-success-hover: #059669;
@@ -85,6 +82,8 @@
   /* Mixed material indicator */
   --color-mixed: #787878;
 
+  /* Viewer background in the Sounds (dark lighting) view mode — black in both themes */
+  --color-scene-dark-bg: #000000;
   /* Elevation shadows */
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
@@ -176,7 +175,6 @@
   --color-blue-chip-bg: var(--color-blue-chip-bg);
   --color-blue-track-bg: var(--color-blue-track-bg);  
   --color-toggle-label: var(--color-toggle-label);
-  --color-pending: var(--color-pending);
   --color-success: var(--color-success);
   --color-success-hover: var(--color-success-hover);
   --color-success-light: var(--color-success-light);
@@ -194,17 +192,13 @@
   --color-material-end: var(--color-material-end);
   --color-receiver: var(--color-receiver);
   --color-mixed: var(--color-mixed);
-  --color-sidebar-bg: var(--sidebar-bg);
   --font-sans: var(--font-inter);
   --font-mono: var(--font-jetbrains-mono);
-
-  /* GenerateButton — icon hover spin (rotation with delayed pauses) */
-  --animate-generate-spin: generate-spin-delayed 2.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
-
 }
 
 /* Dark palette — today's color system. Duplicated for OS preference (no JS)
  * and for the in-app override (`data-theme="dark"`). */
+/* This block and `html[data-theme="dark"]` below must stay identical; checked by scripts/check_css_tokens.py. */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
@@ -235,6 +229,7 @@
   }
 }
 
+/* Must stay identical to the prefers-color-scheme block above; checked by scripts/check_css_tokens.py. */
 html[data-theme="dark"] {
   color-scheme: dark;
   --background: #0c0d0f;
@@ -399,14 +394,6 @@ canvas {
 @keyframes hist-scale-in {
   from { transform: scale(0); opacity: 0; }
   to   { transform: scale(1); opacity: 1; }
-}
-
-/* GenerateButton — icon hover spin: rotate with pauses (delays) built into the
-   * keyframe percentages so each quarter-turn stops briefly before continuing. */
-@keyframes generate-spin-delayed {
-  0%   { transform: rotate(0deg) scale(1.15); }
-  50%  { transform: rotate(90deg) scale(1.15); }
-  100% { transform: rotate(360deg) scale(1.15); }
 }
 
 /* GenerateButton — disabled-click feedback: fade in, hold, fade out */
@@ -2705,8 +2692,6 @@ body:has(#scene-view-mode-toolbar:hover) .share-tutorial-tip[data-step='viewMode
   --card-space-xs:  4px;   /* tight rows inside a list / group           */
   --card-space-sm:  6px;   /* label → its control                        */
   --card-space-md:  8px;   /* collapsible body, header↔content, inset    */
-  --card-space-lg:  12px;  /* between sibling control components         */
-  --card-space-xl:  16px;  /* wide separations                           */
 
   /* Semantic roles */
   --card-inset:        var(--card-space-md);  /* uniform card inner padding */

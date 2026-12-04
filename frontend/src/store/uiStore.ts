@@ -25,7 +25,13 @@ import {
   DEFAULT_LISTENER_ORIENTATION,
 } from '@/utils/constants';
 import { applyColorTheme, type ColorThemePreference } from '@/utils/color-theme';
-import { SIMPLE_MODE, SIMULATION_MESH_SETTINGS_DEFAULTS, STORAGE_KEYS } from '@/utils/constants';
+import {
+  DEFAULT_ACCENT_COLOR_HEX,
+  LEGACY_GROUND_GRID_COLOR_HEX,
+  SIMPLE_MODE,
+  SIMULATION_MESH_SETTINGS_DEFAULTS,
+  STORAGE_KEYS,
+} from '@/utils/constants';
 import type { UIMode } from '@/types/sceneWorkflow';
 import type { SpeckleUploadProgress } from '@/types/speckle-models';
 import type { SimulationMeshSettings } from '@/types/simulationPreflight';
@@ -476,9 +482,9 @@ export const useUIStore = create<UIStoreState>()(
       setShowGroundGrid: (v) => set({ showGroundGrid: v }, false, 'ui/setShowGroundGrid'),
       groundGridSpacing: 2,
       setGroundGridSpacing: (v) => set({ groundGridSpacing: v }, false, 'ui/setGroundGridSpacing'),
-      // Primary brand blue (mirrors `--color-primary` in globals.css). A literal
+      // Primary brand blue (DEFAULT_ACCENT_COLOR_HEX mirrors `--color-primary`). A literal
       // hex is required because the `<input type="color">` picker needs a value.
-      groundGridColor: '#002aff',
+      groundGridColor: DEFAULT_ACCENT_COLOR_HEX,
       setGroundGridColor: (v) => set({ groundGridColor: v }, false, 'ui/setGroundGridColor'),
       showGroundGridLabels: true,
       setShowGroundGridLabels: (v) => set({ showGroundGridLabels: v }, false, 'ui/setShowGroundGridLabels'),
@@ -715,8 +721,8 @@ export const useUIStore = create<UIStoreState>()(
     migrate: (persistedState: unknown, version: number) => {
       const s = (persistedState ?? {}) as Partial<UIStoreState>;
       if (version >= 2) return s as UIStoreState;
-      if (s.groundGridColor === undefined || s.groundGridColor === '' || s.groundGridColor === '#888888') {
-        return { ...s, groundGridColor: '#002aff' } as UIStoreState;
+      if (s.groundGridColor === undefined || s.groundGridColor === '' || s.groundGridColor === LEGACY_GROUND_GRID_COLOR_HEX) {
+        return { ...s, groundGridColor: DEFAULT_ACCENT_COLOR_HEX } as UIStoreState;
       }
       return s as UIStoreState;
     },

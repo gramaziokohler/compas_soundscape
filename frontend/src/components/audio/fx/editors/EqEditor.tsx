@@ -78,7 +78,7 @@ export function EqEditor({ params, analyser, sampleRate, onLive, onCommit }: EqE
       const primary = getCssColorString('--color-primary') || '#002aff';
       const muted = getCssColorString('--color-secondary-light') || '#d4d3c9';
       const border = getCssColorString('--color-border') || 'rgba(0,0,0,0.08)';
-      const warning = getCssColorString('--color-warning') || '#F59E0B';
+      const warning = getCssColorString('--color-warning') || '#f5b30b';
 
       ctx.strokeStyle = border;
       ctx.lineWidth = 1;

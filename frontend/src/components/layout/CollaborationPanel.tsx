@@ -114,8 +114,8 @@ export function CollaborationPanel() {
         <div
           className="text-[10px] leading-tight px-1.5 py-1"
           style={{
-            background: "color-mix(in srgb, var(--color-warning, #d97706) 15%, transparent)",
-            color: "var(--color-warning, #d97706)",
+            background: "color-mix(in srgb, var(--color-warning) 15%, transparent)",
+            color: "var(--color-warning)",
             borderRadius: `${UI_BORDER_RADIUS.SM}px`,
           }}
         >

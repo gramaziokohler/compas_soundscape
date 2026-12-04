@@ -18,6 +18,7 @@ import type {
 } from '@/types/speckle-materials';
 import type { AcousticMaterial } from '@/types/materials';
 import { getMaterialColorByAbsorption } from '@/utils/utils';
+import { UNKNOWN_MATERIAL_COLOR_HEX } from '@/utils/constants';
 import { getGeometryLeafIdsFromNode, getExplorerNodeId } from './useSpeckleTree';
 
 /**
@@ -552,7 +553,7 @@ export function useSpeckleSurfaceMaterials(
     const material = availableMaterials.find(m => m.id === materialId);
     if (!material) {
       console.warn('[useSpeckleSurfaceMaterials] Material not found:', materialId, 'Using default color');
-      return '#808080';
+      return UNKNOWN_MATERIAL_COLOR_HEX;
     }
 
     // Get color based on absorption coefficient

@@ -20,6 +20,8 @@ import type { ColorThemePreference } from '@/utils/color-theme';
 import { apiService } from '@/services/api';
 import { useUIStore, useAudioControlsStore, useSoundscapeStore, runAsLoad } from '@/store';
 import {
+  DEFAULT_ACCENT_COLOR_HEX,
+  LEGACY_GROUND_GRID_COLOR_HEX,
   DEFAULT_AUDIO_MODEL,
   DEFAULT_LLM_MODEL,
   DEFAULT_TTS_MODEL,
@@ -125,7 +127,7 @@ function applyPreferences(prefs: UserPreferences): void {
     // durable preference predates the primary-blue default (`#888888` was the
     // original default; `''` followed `--color-primary`). Normalize both.
     const color = prefs.groundGridColor;
-    ui.setGroundGridColor(color === '' || color === '#888888' ? '#002aff' : color);
+    ui.setGroundGridColor(color === '' || color === LEGACY_GROUND_GRID_COLOR_HEX ? DEFAULT_ACCENT_COLOR_HEX : color);
   }
   if (prefs.globalSoundSpeed !== undefined) ui.setGlobalSoundSpeed(prefs.globalSoundSpeed);
   if (prefs.listenerOrientation !== undefined) ui.setListenerOrientation(prefs.listenerOrientation);

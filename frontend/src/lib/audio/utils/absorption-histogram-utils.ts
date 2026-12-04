@@ -34,9 +34,9 @@ export function buildAbsorptionHistogramSVG(
   if (coeffs.length === 0) return '';
 
   const primary = getCssVar('--color-primary', '#002aff');
-  const grey = getCssVar('--color-secondary-hover', '#9CA3AF');
-  const grid = getCssVar('--color-secondary-hover', '#374151');
-  const bg = getCssVar('--background', '#000000');
+  const grey = getCssVar('--color-secondary-hover', '#5c5f66');
+  const grid = getCssVar('--color-secondary-hover', '#5c5f66');
+  const bg = getCssVar('--background', '#edece3');
 
   const plotW = FULL_W - PAD.left - PAD.right;
   const plotH = FULL_H - PAD.top - PAD.bottom;
@@ -96,7 +96,7 @@ export function buildMiniHistogramSVG(
   if (coeffs.length === 0) return '';
 
   const primary = getCssVar('--color-primary', '#002aff');
-  const bg = getCssVar('--background', '#000000');
+  const bg = getCssVar('--background', '#edece3');
 
   const pad = 2;
   const inner = size - pad * 2;

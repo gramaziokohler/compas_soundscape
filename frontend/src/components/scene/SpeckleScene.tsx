@@ -1153,7 +1153,7 @@ export function SpeckleScene({
   return (
     <div
       className={`relative w-full h-full ${className || ''}`}
-      style={{ height: '100vh', backgroundColor: isDarkMode ? 'black' : undefined }}
+      style={{ height: '100vh', backgroundColor: isDarkMode ? 'var(--color-scene-dark-bg)' : undefined }}
     >
       {/* Viewer container */}
       <div

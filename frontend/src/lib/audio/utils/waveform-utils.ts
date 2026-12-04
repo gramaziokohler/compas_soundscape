@@ -192,7 +192,7 @@ export function renderWaveform(
     root ? getComputedStyle(root).getPropertyValue(v).trim() || fallback : fallback;
 
   const primaryColor = getCssVar('--color-primary', '#002aff');
-  const warningColor = getCssVar('--color-warning', '#F59E0B');
+  const warningColor = getCssVar('--color-warning', '#f5b30b');
   const labelColor = getCssVar('--color-secondary-hover', '#5c5f66');
   const axisColor = getCssVar('--color-border-strong', 'rgba(0,0,0,0.16)');
   const gridColor = getCssVar('--color-border', 'rgba(0,0,0,0.08)');
