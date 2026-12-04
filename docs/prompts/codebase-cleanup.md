@@ -5,7 +5,7 @@ line. It runs in phases with a stop for your approval before anything is deleted
 
 ---
 
-Run a full cleanup of compas_soundscape: unused code, forgotten tests and temp files, folder structure,
+Run a full cleanup of Sound is blue: unused code, forgotten tests and temp files, folder structure,
 `.gitignore`, and the transient-vs-durable file policy. Use the `devflow:refactor` and `devflow:delegate`
 skills (explorer/test-runner agents for the wide reading and the test runs; keep only their conclusions here).
 Work on branch `chore/cleanup-<phase>` per phase, one PR per phase, squash-merged only when I say "publish".

@@ -37,7 +37,7 @@ Open items:
 > The branch names and env setup in this document are historical; follow AGENTS.md.
 
 First step of the migration below: make compas_acoustics (CA) able to serve as the engine, with
-no change to compas_soundscape (CS) yet. Work happens in `bouiz/compas_acoustics`, on top of its
+no change to Sound is blue (CS) yet. Work happens in `bouiz/compas_acoustics`, on top of its
 `hil-d24-1-benchmark` branch (one commit ahead of upstream `main`; it adds `examples/hil_d24_1.py`,
 its OBJ, and `tests/test_sample_room.py`). A ground-truth reference is recorded before any change
 and re-checked after every major change.
@@ -113,7 +113,7 @@ Constraints while implementing:
 
 ---
 
-# Roadmap (saved for the next steps): compas_soundscape as a wrapper of compas_acoustics
+# Roadmap (saved for the next steps): Sound is blue as a wrapper of compas_acoustics
 
 ## Context
 
@@ -124,7 +124,7 @@ materials, metrics). This repo keeps only what the app and its workflows really 
 This plan lists what is gained, what is lost, what to change here (wrapper) and what to change
 in CA itself.
 
-Abbreviations: **CS** = compas_soundscape (this repo), **CA** = compas_acoustics,
+Abbreviations: **CS** = Sound is blue (this repo), **CA** = compas_acoustics,
 **pra** = pyroomacoustics, **ISM** = image-source method, **RT** = ray tracing,
 **FOA/HOA** = first/higher-order ambisonics, **FDN** = feedback delay network (CA's late reverb).
 
@@ -412,7 +412,7 @@ copies for identical output; (2) make CA's own `from_scene` path call the same p
 seeds are given, so Grasshopper users get open-model support too; (3) delete the CS copies.
 This replaces U3, covers the volume half of U4, and removes the "CS prep must stay" rows above.
 
-## 6. Changes in compas_soundscape (wrapper)
+## 6. Changes in Sound is blue (wrapper)
 
 **New / replaced backend code**
 

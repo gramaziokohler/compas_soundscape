@@ -1373,7 +1373,7 @@ _PFFDTD_DEFAULT_PYTHON = Path.home() / ".local" / "share" / "mamba" / "envs" / P
 PFFDTD_PYTHON = os.environ.get("PFFDTD_PYTHON", "") or (
     str(_PFFDTD_DEFAULT_PYTHON) if _PFFDTD_DEFAULT_PYTHON.exists() else ""
 )
-PFFDTD_VERSION = "aa319f6+compas"  # upstream commit + local patches (pffdtd_backend/VENDORED.md)
+PFFDTD_VERSION = "aa319f6+soundisblue"  # upstream commit + local patches (pffdtd_backend/VENDORED.md)
 
 PFFDTD_RIR_DIR = str(BACKEND_DIR / "temp" / "static" / "pffdtd_rir")
 PFFDTD_RIR_URL_PREFIX = "/static/pffdtd_rir"
@@ -1750,7 +1750,7 @@ LOADTEST_USER_ID_PATTERN = r"^[A-Za-z0-9_-]{1,32}$"
 
 # Opaque session cookie. Sessions are non-expiring (sliding): the cookie is
 # re-issued on every visit and the server-side row never expires.
-SESSION_COOKIE = "compas_session"
+SESSION_COOKIE = "soundisblue_session"
 SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 10  # ~10 years (browsers cap ~400d, re-issued on each visit)
 SESSION_TOKEN_BYTES = 32
 
@@ -1823,7 +1823,10 @@ SPECKLE_VERSIONS_FETCH_LIMIT = 100
 # Ingestion records fetched to resolve each uploaded version's original file name.
 SPECKLE_INGESTION_HISTORY_LIMIT = 100
 # Source application stamped on the legacy copies the app materializes.
-SPECKLE_LEGACY_COPY_SOURCE_APP = "compas-soundscape"
+SPECKLE_LEGACY_COPY_SOURCE_APP = "soundisblue"
+# Every value a legacy copy can carry: the current one, then the stamp used before the app was renamed
+# (versions already stored in Speckle keep it, so the healing code must still recognise it).
+SPECKLE_LEGACY_COPY_SOURCE_APPS = (SPECKLE_LEGACY_COPY_SOURCE_APP, "compas-soundscape")
 # Per-version object statistics kept in memory (versions are immutable).
 MODEL_VERSION_STATS_CACHE_SIZE = 8
 # Tolerance bounds accepted from the client (defaults live in the frontend constants).
@@ -1914,7 +1917,7 @@ STUDY_EXPORT_SUMMARY_WINDOW_S = 3600
 # Not backed up: temp/ (rebuilt on load from these copies) and data/models,
 # data/tfhub_modules (downloadable ML weights). Snapshots hardlink unchanged
 # files to the previous snapshot, so each one only costs the changed bytes.
-BACKUP_DIR = Path(os.environ.get("COMPAS_BACKUP_DIR") or (BACKEND_DIR / "backups"))
+BACKUP_DIR = Path(os.environ.get("SOUNDISBLUE_BACKUP_DIR") or (BACKEND_DIR / "backups"))
 # (name inside a snapshot, source). SQLite files are copied with the online
 # backup API (consistent even while the API writes); the rest file by file.
 BACKUP_SQLITE_SOURCES = (

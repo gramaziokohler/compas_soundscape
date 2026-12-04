@@ -1,7 +1,7 @@
 ---
 name: run-app
 description: >-
-  Start, check or stop the local COMPAS app on the DEV PC (FastAPI :8000, Next.js :3000, Redis, optional
+  Start, check or stop the local Sound is blue app on the DEV PC (FastAPI :8000, Next.js :3000, Redis, optional
   workers) and look at it in the built-in browser pane, optionally on the test model. Use only when the user
   asks to run/open/verify the app, or when debugging a live bug that cannot be diagnosed from code, logs or
   tests. Never as a routine post-edit check. On the production host never start anything by hand: use the

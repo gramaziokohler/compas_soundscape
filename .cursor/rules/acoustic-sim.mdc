@@ -226,7 +226,7 @@ One job on the PFFDTD queue (`JOB_TYPE_PFFDTD`, payload `variant: "hybrid"`,
 - **Progress** (`services/progress_lanes.HybridProgress`): collapsed line "Geometric 45% · Wave
   20%", the bar at the parts' mean; the ▾ rows are the geometric part's (`CPU · …`, one per
   compas_acoustics process) and the wave part's (`GPU · S1`, … one per source run, from the
-  pipeline's `COMPAS_RUN` lines: building the grid / preparing / GPU solve % · ETA /
+  pipeline's `SOUNDISBLUE_RUN` lines: building the grid / preparing / GPU solve % · ETA /
   post-processing / done). A plain wave card shows the same per-source rows.
 
 - **Preconditions the join relies on** (checked by `tests/test_hybrid_pipeline.py`): same sample
@@ -516,7 +516,7 @@ fraction of the peak amplitude: that follows the direct sound, leaving a near li
 ## PFFDTD (GPU FDTD wave solver) Pipeline
 
 Vendored PFFDTD (Brian Hamilton, MIT) in `backend/pffdtd_backend/` — local patches are marked
-`compas:` and listed in `VENDORED.md`; validation (A1–A4, B1–B3) in `validation/REPORT.md`.
+`soundisblue:` and listed in `VENDORED.md`; validation (A1–A4, B1–B3) in `validation/REPORT.md`.
 
 ```
 POST /api/pffdtd/run-simulation-speckle   (same geometry fields as pyroomacoustics + fmax, ppw, duration, air_absorption)
@@ -625,7 +625,7 @@ Rules:
   `prepare()` per source again; a test checks that derived IRs match a fresh prepare.
 - **Field outputs (strength-G volume every run; wave animation on demand afterwards):**
   - The engine accumulates band-passed p² on any node list (`plane_ixyz` + `acc_sos` in
-    `compas_extra.h5`). The band is the IR chain: 10 Hz low-cut, low-pass at fmax. The same list
+    `soundisblue_extra.h5`). The band is the IR chain: 10 Hz low-cut, low-pass at fmax. The same list
     is also the snapshot gather, so the IR runs get the **lattice** and the animation runs the
     **plane** (`derive(..., plane_ixyz=plane.ixyz, acc_sos=None)`). Never give both one list.
   - `lattice_nodes()` takes every `PFFDTD_SPL_VOLUME_STRIDE`-th node (4: +7 % GPU time on a
@@ -670,7 +670,7 @@ Rules:
 
   The payload is workspace-scoped, next to the preflight payloads.
 - **Voxel preview during a run:** right after its (only) voxelisation the pipeline prints
-  `COMPAS_STAGE voxelised`. `pffdtd_job._run_pipeline` keeps the stages in the progress file's
+  `SOUNDISBLUE_STAGE voxelised`. `pffdtd_job._run_pipeline` keeps the stages in the progress file's
   `partial`, and `_subprocess_common` publishes it as the job's `partial`. The card polls it
   into `runVoxelised` and unlocks "Preview voxels" (a CPU job, alongside the GPU solve).
 - **Voxelisation cache** (`sim_prepare._voxelise` / `_apply_cut_cells`, `PFFDTD_VOXEL_CACHE_DIR`,

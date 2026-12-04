@@ -7,7 +7,7 @@ Resolves a durable identity for every request and binds it to a **workspace**:
      service token + ``X-Loadtest-User`` header maps to a synthetic load-test
      user instead (see ``LOADTEST_SERVICE_TOKEN_IDS``).
   2. Else if ``AUTH_DEV_BYPASS`` is set, use ``DEV_USER_EMAIL`` (local dev).
-  3. Else fall back to the legacy anonymous ``compas_session`` cookie: the
+  3. Else fall back to the legacy anonymous ``soundisblue_session`` cookie: the
      cookie value doubles as the workspace id, so existing
      ``data/soundscapes/<uuid>/`` directories are already that user's workspace.
 

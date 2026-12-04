@@ -49,7 +49,7 @@ class CartGrid():
         xyzmax = np.array([xv[-1],yv[-1],zv[-1]])
 
         assert np.all(xyzmin==xyzmin0)
-        assert np.all(xyzmax>=xyzmax0-1e-9*h) # compas: tolerance (ceil of an exact integer ratio can round down)
+        assert np.all(xyzmax>=xyzmax0-1e-9*h) # soundisblue: tolerance (ceil of an exact integer ratio can round down)
 
         self.print(f'{Nx=}, {Ny=}, {Nz=}, N_grid_pts={Nx*Ny*Nz:g}')
         if fcc:

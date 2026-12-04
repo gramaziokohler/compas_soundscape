@@ -358,7 +358,7 @@ app.include_router(jobs.router)
 
 @app.get("/")
 def read_root():
-    return {"message": "COMPAS Soundscape API is running"}
+    return {"message": "Sound is blue API is running"}
 
 
 @app.get("/api/versions")

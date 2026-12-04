@@ -72,7 +72,7 @@ import { DesignIntentPrompt } from './DesignIntentPrompt';
 import { ModelVersionBanner } from '@/components/scene/model-version/ModelVersionBanner';
 import { ModelVersionReviewPanel } from '@/components/scene/model-version/ModelVersionReviewPanel';
 import { useModelVersionStore } from '@/store';
-import { HOME_STAGE, SCENE_BOTTOM_BAR, UI_RIGHT_SIDEBAR, VIEWER_RECOVERY } from '@/utils/constants';
+import { HOME_STAGE, SCENE_BOTTOM_BAR, STORAGE_KEYS, UI_RIGHT_SIDEBAR, VIEWER_RECOVERY } from '@/utils/constants';
 import type { SoundEvent, ReceiverData } from '@/types';
 import type { AuralizationConfig } from '@/types/audio';
 import type { AudioOrchestrator } from '@/lib/audio/AudioOrchestrator';
@@ -676,7 +676,7 @@ export function SpeckleScene({
   const viewModeSaveEnabledRef = useRef(false);
   useEffect(() => {
     if (!viewModeSaveEnabledRef.current) return;
-    try { localStorage.setItem('compas-view-mode', viewMode); } catch {}
+    try { localStorage.setItem(STORAGE_KEYS.VIEW_MODE, viewMode); } catch {}
   }, [viewMode]);
 
   // ============================================================================
@@ -686,7 +686,7 @@ export function SpeckleScene({
   useEffect(() => {
     if (!isViewerReady) return;
     try {
-      const saved = localStorage.getItem('compas-view-mode');
+      const saved = localStorage.getItem(STORAGE_KEYS.VIEW_MODE);
       if (saved && saved !== 'default') {
         const timer = setTimeout(() => {
           setViewMode(saved as any);

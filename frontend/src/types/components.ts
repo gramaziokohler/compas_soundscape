@@ -6,7 +6,7 @@
  */
 
 import type {
-  CompasGeometry,
+  MeshGeometry,
   SoundEvent,
   SoundGenerationConfig,
   LoadTab,

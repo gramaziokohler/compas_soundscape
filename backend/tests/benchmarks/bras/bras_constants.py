@@ -107,6 +107,6 @@ SOURCE_PHASE_PRE_S = 0.002                      # pre-ringing room kept before t
 SOURCE_PHASE_FLOOR_DB = -60.0                   # below this |H| (re max) the phase is noise: left at 0
 
 # ── Outputs ───────────────────────────────────────────────────────────────────
-# outside the repository (a sibling folder of compas_soundscape), so runs and caches never touch git
+# outside the repository (a sibling folder of the clone), so runs and caches never touch git
 OUTPUT_ROOT = Path(os.environ.get("BRAS_OUTPUT_ROOT", BACKEND_DIR.parent.parent / "compas_soundscape_benchmarks" / "bras"))
 CACHE_DIR = OUTPUT_ROOT / "_cache"                  # directivity balloons, loudspeaker phase (<scene>/ beside it)

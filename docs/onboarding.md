@@ -1,4 +1,4 @@
-# Onboarding — compas_soundscape
+# Onboarding — Sound is blue
 
 Two pages for a person joining the project. Agents read `AGENTS.md` instead; this page points into it.
 

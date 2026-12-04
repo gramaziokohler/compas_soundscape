@@ -6,7 +6,7 @@ import type { GridHeatmapDocument, GridPointIRResponse } from '@/types/gridHeatm
 import type { AcousticPathsPayload } from '@/types/acousticPaths';
 import { API_BASE_URL, JOB_NOT_FOUND_ERROR, SCENE_EDIT, SHARE_VIEW, SPECKLE_DIRECT_UPLOAD, SPECKLE_INGESTION } from '@/utils/constants';
 import { isShareViewActive, useShareViewStore } from '@/store/shareViewStore';
-import type { CompasGeometry, SoundEvent, SoundGenerationConfig, FileUploadResponse, JobType, JobRecord, FinishedSimulation, UserPreferences, BugReportPayload, BugReportCreated, ClientDiagnosticEvent, SceneEditRequestBody } from '@/types';
+import type { MeshGeometry, SoundEvent, SoundGenerationConfig, FileUploadResponse, JobType, JobRecord, FinishedSimulation, UserPreferences, BugReportPayload, BugReportCreated, ClientDiagnosticEvent, SceneEditRequestBody } from '@/types';
 import { recordFailedRequest } from '@/lib/diagnostics/diagnosticsBuffer';
 import type { TtsCustomVoice, TtsCustomVoiceCreateRequest, TtsDialectsResponse, TtsLanguageMatch } from '@/types/ttsLanguage';
 import type { ImpulseResponseMetadata, IRMetricBlocks } from '@/types/audio';
@@ -865,7 +865,7 @@ export const apiService = {
     onProgress?: (progress: SpeckleUploadProgress) => void,
     /** Existing model to add the file to as a new version (else matched by file name). */
     targetModelId?: string,
-  ): Promise<FileUploadResponse | CompasGeometry> {
+  ): Promise<FileUploadResponse | MeshGeometry> {
     try {
       onProgress?.({ stage: 'uploading', message: null, progress: null, phase: null, attempt: null });
 

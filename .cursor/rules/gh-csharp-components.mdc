@@ -6,7 +6,7 @@ globs: src/compas_acoustics_gh_components/**,**/*.csproj,**/build_gha.ps1
 # Grasshopper C# (.gha) Component Rules
 
 Rules for building and debugging compiled Grasshopper components (`.gha` DLLs) that talk to the
-compas_soundscape backend. Hard-won from the `PyroomacousticsSimulate` component
+Sound is blue backend. Hard-won from the `PyroomacousticsSimulate` component
 (`PRASim`, `src/compas_acoustics_gh_components/`). Every section below is a verified root cause or
 working pattern against **Rhino 8 / Grasshopper 8.17**, not speculation.
 
@@ -257,7 +257,7 @@ escaping, and parsing numbers as `long` (integral) or `double`. Serialize the pa
 
 `BackendClient` is a static `HttpClient` wrapper. Key points:
 
-- Base URL `http://localhost:8000`, overridable via `COMPAS_BACKEND_URL` env var.
+- Base URL `http://localhost:8000`, overridable via `SOUNDISBLUE_BACKEND_URL` env var.
 - Return `Task<…>` and `.ContinueWith` for the async pipeline; the caller `.Result`s inside the
   worker thread.
 - Throw a custom `BackendException("HTTP " + status + ": " + detail)` on non-2xx, parsing FastAPI's
@@ -304,7 +304,7 @@ list `System.Web.Extensions`.
 You cannot see `Console.WriteLine` in a running definition. Write to a temp log:
 
 ```csharp
-var DEBUG_LOG = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "compas_pra_debug.log");
+var DEBUG_LOG = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "soundisblue_pra_debug.log");
 File.AppendAllText(DEBUG_LOG, $"[dbg:pra] {DateTime.Now:HH:mm:ss} {message}\n");
 ```
 

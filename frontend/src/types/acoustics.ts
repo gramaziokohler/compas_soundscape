@@ -4,7 +4,7 @@
  * Types for acoustic simulation configurations, modes, and states.
  */
 
-import type { ReceiverData, SoundEvent, CompasGeometry } from './index';
+import type { ReceiverData, SoundEvent, MeshGeometry } from './index';
 import type { ImpulseResponseMetadata, SourceReceiverIRMapping, ResonanceRoomMaterial } from './audio';
 import type { AcousticMaterial } from './materials';
 import type { CardBaseConfig, CardType, CardExecutionState, SavedObjectVisibility } from './card';
@@ -438,7 +438,7 @@ export interface SimulationTabProps {
   
   // Shared props for all modes
   modelFile?: File | null;
-  geometryData?: CompasGeometry | null;
+  geometryData?: MeshGeometry | null;
   receivers?: ReceiverData[];
   soundscapeData?: SoundEvent[] | null;
   

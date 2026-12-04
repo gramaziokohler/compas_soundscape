@@ -131,7 +131,7 @@ def _run_pipeline(job_path: Path, progress_file: str) -> None:
         assert proc.stdout is not None
         span = PROGRESS_PIPELINE_END - PROGRESS_PIPELINE_START
         value, status = float(PROGRESS_PIPELINE_START), ""
-        stages: dict = {}  # COMPAS_STAGE milestones, sticky for the rest of the run
+        stages: dict = {}  # SOUNDISBLUE_STAGE milestones, sticky for the rest of the run
         job = json.loads(job_path.read_text())
         runs = WaveRuns(len(job.get("sources") or []), bool(job.get("reciprocal")))
 
@@ -139,22 +139,22 @@ def _run_pipeline(job_path: Path, progress_file: str) -> None:
             return with_lanes(stages, runs.rows())
 
         for line in proc.stdout:
-            if line.startswith("COMPAS_PROGRESS"):
+            if line.startswith("SOUNDISBLUE_PROGRESS"):
                 _, pct, *msg = line.rstrip("\n").split(" ", 2)
                 value, status = PROGRESS_PIPELINE_START + span * float(pct) / 100.0, msg[0] if msg else ""
                 _write_progress(progress_file, value, status, partial())
-            elif line.startswith("COMPAS_STAGE"):
-                name, _, raw = line[len("COMPAS_STAGE"):].strip().partition(" ")
+            elif line.startswith("SOUNDISBLUE_STAGE"):
+                name, _, raw = line[len("SOUNDISBLUE_STAGE"):].strip().partition(" ")
                 stages[name] = json.loads(raw) if raw else True
                 _write_progress(progress_file, value, status, partial())
-            elif line.startswith("COMPAS_RUN"):
+            elif line.startswith("SOUNDISBLUE_RUN"):
                 try:
-                    runs.update(json.loads(line[len("COMPAS_RUN"):].strip()))
+                    runs.update(json.loads(line[len("SOUNDISBLUE_RUN"):].strip()))
                 except ValueError:
                     continue
                 _write_progress(progress_file, value, status, partial())
-            elif line.startswith("COMPAS_ERROR"):
-                error = line[len("COMPAS_ERROR"):].strip()
+            elif line.startswith("SOUNDISBLUE_ERROR"):
+                error = line[len("SOUNDISBLUE_ERROR"):].strip()
             else:
                 log.write(line)
         rc = proc.wait()

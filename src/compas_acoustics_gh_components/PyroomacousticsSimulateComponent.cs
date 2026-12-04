@@ -12,7 +12,7 @@ namespace CompasAcoustics
     public enum SimState { Idle, Starting, Running, Completed, Failed, Cancelled }
 
     /// <summary>
-    /// Pyroomacoustics room simulation via the COMPAS backend. Karamba-style
+    /// Pyroomacoustics room simulation via the Sound is blue backend. Karamba-style
     /// on-canvas settings panel (see PyroomacousticsSimulateAttributes).
     /// Simulation runs on a background thread; the UI thread is never blocked.
     /// </summary>
@@ -20,7 +20,7 @@ namespace CompasAcoustics
     {
         public PyroomacousticsSimulateComponent()
             : base("Pyroomacoustics Simulate", "PRASim",
-                   "Run a pyroomacoustics room simulation on the COMPAS backend.\n" +
+                   "Run a pyroomacoustics room simulation on the Sound is blue backend.\n" +
                    "Connect a closed mesh, source points, receiver points and a boolean run toggle.\n" +
                    "Right-click / panel controls configure materials and settings.",
                    "COMPAS", "Acoustics")

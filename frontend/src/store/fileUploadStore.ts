@@ -10,7 +10,7 @@ import { devtools } from 'zustand/middleware';
 import { apiService } from '@/services/api';
 import { calculateGeometryBounds, calculateScaleForSounds } from '@/utils/utils';
 import { notifyError } from './errorsStore';
-import type { CompasGeometry } from '@/types';
+import type { MeshGeometry } from '@/types';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 
@@ -28,7 +28,7 @@ export interface FileUploadStoreState {
   // ── Files ──────────────────────────────────────────────────────────────────
   modelFile: File | null;
   audioFile: File | null;
-  geometryData: CompasGeometry | null;
+  geometryData: MeshGeometry | null;
   uploadError: string | null;
   isUploading: boolean;
   isDragging: boolean;
@@ -58,7 +58,7 @@ export interface FileUploadStoreState {
   clearAudio: () => void;
   setModelFile: (file: File | null) => void;
   setModelEntities: (entities: any[]) => void;
-  processGeometry: (geometry: CompasGeometry) => void;
+  processGeometry: (geometry: MeshGeometry) => void;
   setSpeckleModelUrl: (url: string | null) => void;
   setSpeckleObjectId: (id: string | null) => void;
 }

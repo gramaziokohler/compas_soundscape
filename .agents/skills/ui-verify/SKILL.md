@@ -1,7 +1,7 @@
 ---
 name: ui-verify
 description: >-
-  Live Playwright screenshot verification of the running COMPAS app. Use only
+  Live Playwright screenshot verification of the running Sound is blue app. Use only
   when debugging a visual bug that cannot be diagnosed from code, or when the
   user explicitly asks to verify in the browser or take screenshots. Do not use
   after routine UI, layout, styling, or component edits — finishing an

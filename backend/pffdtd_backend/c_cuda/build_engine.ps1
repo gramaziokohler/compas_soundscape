@@ -1,4 +1,4 @@
-# compas: Windows build of the PFFDTD CUDA engine (replaces the Linux Makefile).
+# soundisblue: Windows build of the PFFDTD CUDA engine (replaces the Linux Makefile).
 #
 # Requires: CUDA toolkit (nvcc), Visual Studio 2022 C++ build tools (vcvars64.bat),
 # and the compas-pffdtd mamba env (supplies HDF5 headers/libs).

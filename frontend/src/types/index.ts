@@ -78,7 +78,7 @@ export type {
 };
 
 // Type Definitions
-export interface CompasGeometry {
+export interface MeshGeometry {
   vertices: number[][];
   faces: number[][];
   face_entity_map?: number[];  // Maps face index to entity index
@@ -98,7 +98,7 @@ export interface SpeckleUploadData {
 
 // File upload response (supports both legacy and Speckle)
 export interface FileUploadResponse {
-  geometry?: CompasGeometry;
+  geometry?: MeshGeometry;
   speckle?: SpeckleUploadData;
 }
 
@@ -106,7 +106,7 @@ export interface SoundEvent {
   id: string;
   url: string;
   position: [number, number, number];
-  geometry: CompasGeometry;
+  geometry: MeshGeometry;
   display_name?: string;
   prompt?: string;
   prompt_index?: number;

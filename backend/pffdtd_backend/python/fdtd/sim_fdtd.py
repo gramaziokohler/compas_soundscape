@@ -67,7 +67,7 @@ class SimEngine:
         self.zv       = h5f['zv'][()] #for plotting
         mat_bn        = h5f['mat_bn'][...]
         saf_bn        = h5f['saf_bn'][...]
-        # compas: cut cells (voxelizer/cut_cells.py): link weights beta/vol, wall terms scaled by 1/vol
+        # soundisblue: cut cells (voxelizer/cut_cells.py): link weights beta/vol, wall terms scaled by 1/vol
         self.cut = 'vol_bn' in h5f
         if self.cut:
             self.vol_bn = h5f['vol_bn'][...]
@@ -123,7 +123,7 @@ class SimEngine:
             self.ssaf_bnl = self.saf_bnl
             assert (self.l<=np.sqrt(1/3))
             assert (self.l2<=1/3)
-        self.ssaf_upd_bnl = self.ssaf_bnl/self.vol_bnl # compas: per unit cell volume (cut cells)
+        self.ssaf_upd_bnl = self.ssaf_bnl/self.vol_bnl # soundisblue: per unit cell volume (cut cells)
 
         
         h5f = h5py.File(Path(data_dir / Path('sim_mats.h5')),'r')
@@ -599,7 +599,7 @@ class SimEngine:
                 #NB: this is an 'energy-like' quantity, but not necessarily in Joules (off by ρ for u as velocity potential)
                 H_tot[n] = V_fac*0.5*h*nb_energy_int(u1,u2,Lu2,l2) #H_tot[n] = V_fac*0.5*h*np.sum((((u1-u2)**2)/l2 - u1*Lu2)[1:Nx-1,1:Ny-1,1:Nz-1])
                 H_tot[n] -=  V_fac*0.5*h*np.sum((1.0-V_bna)*(((u1.flat[bna_ixyz]-u2.flat[bna_ixyz])**2)/l2 - u1.flat[bna_ixyz]*Lu2.flat[bna_ixyz]))
-                if self.cut: # compas: cut cells weigh their kinetic and potential terms by vol
+                if self.cut: # soundisblue: cut cells weigh their kinetic and potential terms by vol
                     H_tot[n] -=  V_fac*0.5*h*np.sum((1.0-self.vol_bn)*(((u1.flat[bn_ixyz]-u2.flat[bn_ixyz])**2)/l2 - u1.flat[bn_ixyz]*Lu2.flat[bn_ixyz]))
                 #H_tot[n] -=  V_fac*0.5*h*nb_energy_int_corr(V_bna,u1,u2,Lu2,l2,bna_ixyz) #problem with numba fn signature
 
@@ -609,7 +609,7 @@ class SimEngine:
             nb_flip_halos(u1)
 
             nb_stencil_air(Lu1,u1,bn_mask)
-            if self.cut: # compas
+            if self.cut: # soundisblue
                 nb_stencil_bn_cart_cut(Lu1,u1,bn_ixyz,self.w_bn)
             else:
                 nb_stencil_bn(Lu1,u1,bn_ixyz,adj_bn)
@@ -781,7 +781,7 @@ def nb_stencil_bn_cart(Lu1,u1,bn_ixyz,adj_bn):
              + adj_bn[i,4]*u1.flat[ib+1]\
              + adj_bn[i,5]*u1.flat[ib-1]
 
-# compas: cut cells, Lu = sum_k (beta_k/vol) (u_k - u)
+# soundisblue: cut cells, Lu = sum_k (beta_k/vol) (u_k - u)
 @nb.jit(nopython=True,parallel=True)
 def nb_stencil_bn_cart_cut(Lu1,u1,bn_ixyz,w_bn):
     Nx,Ny,Nz = u1.shape

@@ -5,7 +5,7 @@
 - Copied: `python/` and `c_cuda/`. Not copied: `data/` (models under other licences, sample
   materials), `ruby_SU/`, `benchmarks/`, and the `python/test_script_*.py` examples.
 
-Every local change is marked with a `compas:` comment.
+Every local change is marked with a `soundisblue:` comment.
 
 ## Engine (`c_cuda/`)
 
@@ -15,11 +15,11 @@ Every local change is marked with a `compas:` comment.
 | `helper_funcs.h` and all users | Type enum values renamed `PF_FLOAT64/PF_INT64/...` (`INT8`, `INT64`, `BOOL` clash with Windows typedefs). |
 | `fdtd_common.h` | Removed `<sys/ioctl.h>`; the ANSI progress bar is replaced by parseable lines `PFFDTD_PROGRESS <pct> <elapsed_s> <eta_s> <Mvox/s>` (~every 1%). |
 | `fdtd_data.h`, `gpu_engine.h` | `%ld` to `%lld` for `int64_t` (Windows `long` is 32-bit). |
-| `fdtd_data.h` | Optional `compas_extra.h5`: initial conditions `u_ic_prev` (u^-1) and `u_ic_curr` (u^0), plus snapshot steps `snap_steps`. The ICs share the input scaling. New `write_snapshot()` writes `snap_out.h5`. |
+| `fdtd_data.h` | Optional `soundisblue_extra.h5`: initial conditions `u_ic_prev` (u^-1) and `u_ic_curr` (u^0), plus snapshot steps `snap_steps`. The ICs share the input scaling. New `write_snapshot()` writes `snap_out.h5`. |
 | `fdtd_data.h`, `gpu_engine.h` | Cut cells: optional `beta_bn`/`vol_bn` in `vox_out.h5` become link weights `wgt_bn = beta/vol` (+ their sum `W_bn`), and `ssaf_bnl` is divided by `vol`. New `KernelBoundaryCutCart` replaces `KernelBoundaryRigidCart` when they are present. `cpu_engine.h` refuses them. |
 | `gpu_engine.h` | `print_gpu_details` reads the memory clock with `cudaDeviceGetAttribute(cudaDevAttrMemoryClockRate)` (`cudaDeviceProp::memoryClockRate` was removed in CUDA 13). |
 | `gpu_engine.h` | VLA `Nxcc[ngpus]` changed to malloc. IC upload to `u0`/`u1`. Full-field snapshots of u^n at the requested steps (single GPU only; n = Nt is supported). |
-| `fdtd_data.h` | Optional output plane in `compas_extra.h5`: `plane_ixyz` (engine-layout node indices) and `acc_sos` (`[S, 6]` band-pass cascade). New `write_plane_accum()` writes `plane_out.h5:p2_acc`. |
+| `fdtd_data.h` | Optional output plane in `soundisblue_extra.h5`: `plane_ixyz` (engine-layout node indices) and `acc_sos` (`[S, 6]` band-pass cascade). New `write_plane_accum()` writes `plane_out.h5:p2_acc`. |
 | `gpu_engine.h` | With `plane_ixyz`, snapshots gather only the plane nodes. New `KernelAccumPlane` runs each step next to the readouts. It band-passes u^n per plane node (DF2T biquads, double state on the device) and accumulates y², rescaled by infac² at the end. Single GPU, Cartesian only. |
 
 ## Python (`python/`)
@@ -37,10 +37,10 @@ Every local change is marked with a `compas:` comment.
 | `fdtd/sim_fdtd.py` | Cut cells: boundary stencil weighted by `beta/vol` (`nb_stencil_bn_cart_cut`), lossy update by `saf/vol`, energy weighted by `vol` (B3 balance holds to 1e-13). |
 | `fdtd/rotate_sim_data.py` | `beta_bn`/`vol_bn` are sorted (and permuted on rotation) with the other boundary data; FCC folding refuses them. |
 
-## compas driver (new, outside upstream files)
+## soundisblue driver (new, outside upstream files)
 
 - `sim_prepare.py`: scene dict + DEF files to a run folder. It does setup and voxelisation,
-  copies the GPU data, folds FCC and sorts, and writes `compas_extra.h5`. It replaces
+  copies the GPU data, folds FCC and sorts, and writes `soundisblue_extra.h5`. It replaces
   `sim_setup.py` for single-GPU use, so there is no axis rotation. `SimSpec.conformal` (default
   on, ignored for FCC) applies the cut cells after voxelisation.
 - `engine.py`: runs the exe with HDF5 DLLs on PATH, parses progress, and can be cancelled.

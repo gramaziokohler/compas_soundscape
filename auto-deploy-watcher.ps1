@@ -1,6 +1,6 @@
 # auto-deploy-watcher.ps1
 #
-# Watches the compas_soundscape git repo. When new commits appear on origin
+# Watches the Sound is blue git repo. When new commits appear on origin
 # that were NOT authored by you, it pulls and runs the redeploy sequence:
 #   stop nginx -> stop frontend -> stop backend -> [npm run build, only if
 #   frontend/ files changed] -> start all 3

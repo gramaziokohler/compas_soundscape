@@ -48,8 +48,8 @@ struct SimData {
    uint8_t *bn_mask; //bit mask for bounday nodes
    int8_t *mat_bnl; //material indices for lossy boundary nodes
    int8_t *K_bn; //number of adjacent neighbours, boundary nodesa
-   Real *wgt_bn; // compas: cut cells, link weights beta/vol [Nb*NN] (NULL: binary links)
-   Real *W_bn; // compas: cut cells, sum of wgt_bn per boundary node
+   Real *wgt_bn; // soundisblue: cut cells, link weights beta/vol [Nb*NN] (NULL: binary links)
+   Real *W_bn; // soundisblue: cut cells, sum of wgt_bn per boundary node
    double *in_sigs; //input signals
    double *u_out; //for output signals
    int64_t Ns; //number of input grid points
@@ -75,12 +75,12 @@ struct SimData {
    Real lo2; //0.5*l
    Real a2; //update stencil coefficient
    Real a1; //update stencil coefficient
-   // compas: optional extras read from compas_extra.h5 (initial conditions + field snapshots)
+   // soundisblue: optional extras read from soundisblue_extra.h5 (initial conditions + field snapshots)
    double *u_ic_prev; //u^{-1} on full (engine-layout) grid, NULL if absent
    double *u_ic_curr; //u^{0}  on full (engine-layout) grid, NULL if absent
    int64_t Nsnap; //number of field snapshots requested
    int64_t *snap_steps; //time-step indices n at which u^n is dumped (0..Nt)
-   // compas: optional output plane (snapshots of these nodes only + band-passed p^2 accumulation)
+   // soundisblue: optional output plane (snapshots of these nodes only + band-passed p^2 accumulation)
    int64_t Nplane; //number of plane nodes (0 if absent)
    int64_t *plane_ixyz; //engine-layout indices of the plane nodes
    int64_t Nsos; //second-order sections applied before squaring (0: no accumulation)
@@ -294,7 +294,7 @@ void load_sim_data(struct SimData *sd) {
    read_h5_dataset(file, dset_str, expected_ndims, dims,(void **)&saf_bn,PF_FLOAT64);
    assert((int64_t)dims[0]==Nb);
 
-   // compas: optional cut-cell data (open face fractions beta_bn [Nb,NN], volume fractions vol_bn [Nb])
+   // soundisblue: optional cut-cell data (open face fractions beta_bn [Nb,NN], volume fractions vol_bn [Nb])
    Real *wgt_bn = NULL;
    Real *W_bn = NULL;
    double *vol_bn = NULL;
@@ -329,7 +329,7 @@ void load_sim_data(struct SimData *sd) {
       if (fcc_flag>0)
          ssaf_bn[i] = (Real)(0.5/sqrt(2.0))*saf_bn[i]; //rescale for S*h/V and cast
       else if (vol_bn != NULL)
-         ssaf_bn[i] = (Real)(saf_bn[i]/vol_bn[i]); // compas: wall area per unit cut-cell volume
+         ssaf_bn[i] = (Real)(saf_bn[i]/vol_bn[i]); // soundisblue: wall area per unit cut-cell volume
       else
          ssaf_bn[i] = (Real)saf_bn[i]; //just cast
    }
@@ -568,7 +568,7 @@ void load_sim_data(struct SimData *sd) {
          at_least_one_not_adj |= !adj;
          all_not_adj &= !adj;
       }
-      assert(at_least_one_not_adj || (wgt_bn != NULL)); // compas: a cut cell can have all faces partly open
+      assert(at_least_one_not_adj || (wgt_bn != NULL)); // soundisblue: a cut cell can have all faces partly open
       if (all_not_adj) assert(mat_bn[i]==-1);
    }
    printf("checked adj_bn against mat_bn.\n");
@@ -721,7 +721,7 @@ void load_sim_data(struct SimData *sd) {
       }
    }
 
-   // compas: optional initial conditions / snapshot requests
+   // soundisblue: optional initial conditions / snapshot requests
    sd->u_ic_prev = NULL;
    sd->u_ic_curr = NULL;
    sd->Nsnap = 0;
@@ -730,7 +730,7 @@ void load_sim_data(struct SimData *sd) {
    sd->plane_ixyz = NULL;
    sd->Nsos = 0;
    sd->acc_sos = NULL;
-   strcpy(filename, "compas_extra.h5");
+   strcpy(filename, "soundisblue_extra.h5");
    {
       struct stat st_extra;
       if (stat(filename, &st_extra)==0) {
@@ -807,7 +807,7 @@ void load_sim_data(struct SimData *sd) {
    sd->bn_mask   = bn_mask;
    sd->mat_bnl   = mat_bnl;
    sd->K_bn      = K_bn;
-   sd->wgt_bn    = wgt_bn; // compas
+   sd->wgt_bn    = wgt_bn; // soundisblue
    sd->W_bn      = W_bn;
    sd->out_ixyz  = out_ixyz;
    sd->out_reorder  = out_reorder;
@@ -832,7 +832,7 @@ void free_sim_data(struct SimData *sd) {
    free(sd->bn_mask);
    free(sd->ssaf_bnl);
    free(sd->K_bn);
-   free(sd->wgt_bn); // compas
+   free(sd->wgt_bn); // soundisblue
    free(sd->W_bn);
    free(sd->in_ixyz);
    free(sd->out_ixyz);
@@ -842,7 +842,7 @@ void free_sim_data(struct SimData *sd) {
    free(sd->Mb);
    free(sd->mat_beta);
    free(sd->mat_quads);
-   free(sd->u_ic_prev); // compas
+   free(sd->u_ic_prev); // soundisblue
    free(sd->u_ic_curr);
    free(sd->snap_steps);
    free(sd->plane_ixyz);
@@ -996,7 +996,7 @@ void scale_input(struct SimData *sd) {
           max_in = MAX(max_in,fabs(in_sigs[(int64_t)ns*Nt+n]));
       }
    }
-   // compas: initial conditions share the same scaling
+   // soundisblue: initial conditions share the same scaling
    if (sd->u_ic_curr != NULL) {
       for (int64_t i=0; i<sd->Npts; i++) {
          max_in = MAX(max_in,fabs(sd->u_ic_curr[i]));
@@ -1019,7 +1019,7 @@ void scale_input(struct SimData *sd) {
          in_sigs[ns*Nt + n] *= inv_infac;
       }
    }
-   if (sd->u_ic_curr != NULL) { // compas
+   if (sd->u_ic_curr != NULL) { // soundisblue
       for (int64_t i=0; i<sd->Npts; i++) {
          sd->u_ic_curr[i] *= inv_infac;
          sd->u_ic_prev[i] *= inv_infac;
@@ -1046,7 +1046,7 @@ void rescale_output(struct SimData *sd) {
    sd->u_out   = u_out;
 }
 
-// compas: append one full-field snapshot (already rescaled, engine layout) to snap_out.h5
+// soundisblue: append one full-field snapshot (already rescaled, engine layout) to snap_out.h5
 void write_snapshot(int64_t k, int64_t n, const double *u, int64_t Npts) {
    char dset_str[80];
    hsize_t dims[1];
@@ -1079,7 +1079,7 @@ void write_snapshot(int64_t k, int64_t n, const double *u, int64_t Npts) {
    printf("wrote snapshot %lld at n=%lld\n", (long long)k, (long long)n);
 }
 
-// compas: write the accumulated band-passed p^2 of the plane nodes (already rescaled) to plane_out.h5
+// soundisblue: write the accumulated band-passed p^2 of the plane nodes (already rescaled) to plane_out.h5
 void write_plane_accum(const double *p2, int64_t Nplane) {
    hsize_t dims[1];
    hid_t file, space, dset;

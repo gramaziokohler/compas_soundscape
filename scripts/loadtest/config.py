@@ -49,7 +49,7 @@ CF_CLIENT_SECRET_ENV = "CF_ACCESS_CLIENT_SECRET"
 CF_CLIENT_ID_HEADER = "CF-Access-Client-Id"
 CF_CLIENT_SECRET_HEADER = "CF-Access-Client-Secret"
 LOADTEST_USER_HEADER = "X-Loadtest-User"   # backend LOADTEST_USER_HEADER
-USER_AGENT = "compas-loadtest/1.0"
+USER_AGENT = "soundisblue-loadtest/1.0"
 
 # ─── Output ──────────────────────────────────────────────────────────────────
 RESULTS_DIR_NAME = "results"

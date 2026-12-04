@@ -1,6 +1,6 @@
 <!-- Generated from .cursor/rules/global.mdc by scripts/sync_claude_rules.py. Edit the .mdc, then rerun the script. -->
 
-# Global Rules — compas_soundscape
+# Global Rules — Sound is blue
 
 These complement `AGENTS.md` (machines, gates, tiers, git flow, hard rules) and do not repeat it.
 

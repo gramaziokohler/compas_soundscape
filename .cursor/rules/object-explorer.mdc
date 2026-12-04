@@ -111,7 +111,7 @@ Why hide-based in acoustic mode: `isolateObjects(ghost=true)` cannot express
 mutually exclusive). Using `hideObjects(ghost=false)` lets "exclude" fully hide.
 
 View mode is **not persisted** through Zustand `persist` — it's stored in a
-separate `localStorage` key `compas-view-mode` and restored 300ms after viewer
+separate `localStorage` key `soundisblue-view-mode` and restored 300ms after viewer
 init in `SpeckleScene.tsx`.
 
 ## FilteringExtension — Verified Semantics (@speckle/viewer@2.26.9)

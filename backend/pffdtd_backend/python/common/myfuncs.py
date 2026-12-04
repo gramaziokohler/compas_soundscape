@@ -26,7 +26,7 @@ import hashlib
 import multiprocessing as mp
 import scipy.io.wavfile
 
-EPS = np.finfo(np.float64).eps # compas: np.float removed in numpy>=1.24
+EPS = np.finfo(np.float64).eps # soundisblue: np.float removed in numpy>=1.24
 
 def rotmatrix_ax_ang(Rax:Any, Rang:float):
     assert isinstance(Rax,np.ndarray)

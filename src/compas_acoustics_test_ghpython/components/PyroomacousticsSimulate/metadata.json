@@ -1,7 +1,7 @@
 {
   "name": "PyroomacousticsSimulate",
   "nickname": "PRASim",
-  "description": "Run a pyroomacoustics room simulation on the COMPAS backend from direct geometry (no Speckle). Serializes meshes/Breps, materials, sources and receivers into the geometry JSON payload, POSTs to the backend, polls until done, and returns IR download URLs plus per-pair acoustic metrics (RT60/EDT/C50/DRR). Faces whose mesh has no material are skipped.",
+  "description": "Run a pyroomacoustics room simulation on the Sound is blue backend from direct geometry (no Speckle). Serializes meshes/Breps, materials, sources and receivers into the geometry JSON payload, POSTs to the backend, polls until done, and returns IR download URLs plus per-pair acoustic metrics (RT60/EDT/C50/DRR). Faces whose mesh has no material are skipped.",
   "category": "COMPAS",
   "subcategory": "Acoustics",
   "exposure": 2,

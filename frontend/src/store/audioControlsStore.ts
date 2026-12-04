@@ -2090,7 +2090,7 @@ export const useAudioControlsStore = create<AudioControlsStoreState>()(
     },
   ),
   {
-    name: 'compas-audio-controls',
+    name: 'soundisblue-audio-controls',
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
     partialize: (state: AudioControlsStoreState) => {

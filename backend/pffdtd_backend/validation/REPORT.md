@@ -120,7 +120,7 @@ the cut cells:
 - That broke the rigid uniform mode: the effective volume came out +48% (Cartesian PPW 82)
   and +179% (FCC PPW 55).
 - Upstream's guard `nb_check_adj_full` asserts `~(a ^ b)`, which is always truthy.
-- Fix (`vox_scene.py`, `compas:`): links are symmetrised after voxelisation, and a working
+- Fix (`vox_scene.py`, `soundisblue:`): links are symmetrised after voxelisation, and a working
   symmetry check runs on every prepare.
 - After that fix, the staircase converged at exactly 1st order (Δf/f ∝ h: −8369 ppm at
   h = 33 mm, −2074 ppm at 8.3 mm). That equals each wall sitting 0.2–0.4 h too far out. The

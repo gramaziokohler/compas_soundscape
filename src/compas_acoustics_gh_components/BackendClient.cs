@@ -30,7 +30,7 @@ namespace CompasAcoustics
     }
 
     /// <summary>
-    /// Thin HttpClient wrapper for the COMPAS backend. The backend is plain
+    /// Thin HttpClient wrapper for the Sound is blue backend. The backend is plain
     /// HTTP/JSON — the client language (Python or C#) is irrelevant to it.
     /// </summary>
     public class BackendClient
@@ -42,7 +42,7 @@ namespace CompasAcoustics
         {
             get
             {
-                var env = Environment.GetEnvironmentVariable("COMPAS_BACKEND_URL");
+                var env = Environment.GetEnvironmentVariable("SOUNDISBLUE_BACKEND_URL");
                 return string.IsNullOrWhiteSpace(env)
                     ? DefaultBaseUrl
                     : env.TrimEnd('/');

@@ -135,7 +135,7 @@ create<State>()(
   persist(
     devtools((set) => ({ ... })),
     {
-      name: 'compas-<domain>-state',
+      name: 'soundisblue-<domain>-state',
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (state) => {
@@ -173,17 +173,17 @@ const storage: PersistStorage<State> = {
 
 | Store | Key | Notes |
 |-------|-----|-------|
-| `uiStore` | `compas-ui-state` | Partialize excludes model-bound fields. Also persists: `isLeftSidebarExpanded`, `sidebarWizardStep`, `showTimeline`, `showObjectExplorer`, `expandedSimulationTabIndex`, `objectExplorerPanel`, `timelineDock`, `expandedSoundCardIndex`. |
-| `cardFlowStore` | `compas-cardflow-state` | Custom storage for Map/Set. Also persists: `activeContextOriginalIndex`, `activeUsageOriginalIndex`. |
-| `audioControlsStore` | `compas-audio-controls` | Converts `mutedSounds` Set ↔ array |
-| `rightSidebarStore` | `compas-right-sidebar` | Only persists `isExpanded` |
+| `uiStore` | `soundisblue-ui-state` | Partialize excludes model-bound fields. Also persists: `isLeftSidebarExpanded`, `sidebarWizardStep`, `showTimeline`, `showObjectExplorer`, `expandedSimulationTabIndex`, `objectExplorerPanel`, `timelineDock`, `expandedSoundCardIndex`. |
+| `cardFlowStore` | `soundisblue-cardflow-state` | Custom storage for Map/Set. Also persists: `activeContextOriginalIndex`, `activeUsageOriginalIndex`. |
+| `audioControlsStore` | `soundisblue-audio-controls` | Converts `mutedSounds` Set ↔ array |
+| `rightSidebarStore` | `soundisblue-right-sidebar` | Only persists `isExpanded` |
 
 ## Direct localStorage Keys (bypass persist middleware)
 
 | Key | Format | Purpose |
 |-----|--------|---------|
-| `compas-view-mode` | `'default' \| 'acoustic' \| 'dark'` | Speckle viewmode survival (Sounds/Default/Acoustics) |
-| `compas-color-theme` | `'system' \| 'light' \| 'dark'` | UI color theme; blocking script in `layout.tsx` reads this before paint |
+| `soundisblue-view-mode` | `'default' \| 'acoustic' \| 'dark'` | Speckle viewmode survival (Sounds/Default/Acoustics) |
+| `soundisblue-color-theme` | `'system' \| 'light' \| 'dark'` | UI color theme; blocking script in `layout.tsx` reads this before paint |
 
 ## SessionStorage Job Recovery
 
@@ -192,7 +192,7 @@ const storage: PersistStorage<State> = {
   processes completed results or resumes polling for in-progress jobs
 - Job recording is wired in `soundscapeStore.ts` and `textGenerationStore.ts` where
   module-level `_currentGenerationId` / `_currentTtsGenerationId` are set
-- Records live in `localStorage` (`compas-inflight-jobs`), unioned with `GET /api/jobs` (workspace
+- Records live in `localStorage` (`soundisblue-inflight-jobs`), unioned with `GET /api/jobs` (workspace
   listing). `recordInflightJob` also publishes the meta + `modelId` to the backend job hash, so a
   **viewer of a shared workspace** reattaches the owner's jobs: sound/tts cards are marked
   generating (`markRecoveredGenerationCards`), partial clips stream in, sims show progress, and

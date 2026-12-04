@@ -235,7 +235,7 @@ Scale to metres: `mm=0.001, cm=0.01, ft=0.3048, in=0.0254`.
 ## Model Versions (history, pinning, impact)
 
 - **List versions with `list_model_versions()`** (`services/speckle_version_service.py`), never raw
-  `get_with_versions`: every app upload is a bundle version + a `compas-soundscape` legacy copy (healing can
+  `get_with_versions`: every app upload is a bundle version + a `soundisblue` legacy copy (`compas-soundscape` on versions made before the rename) (healing can
   add more copies). The listing collapses them into one entry per user-visible version whose `id` is always
   the loadable copy, carrying the bundle's author / source and the original **file name** from
   `project.model.ingestionHistory(input:{limit}).items{versionId sourceData{fileName}}` (null for connector pushes).

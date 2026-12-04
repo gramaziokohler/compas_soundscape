@@ -18,7 +18,7 @@ import h5py
 from pathlib import Path
 class SimConsts:
     def __init__(self,Tc,rh,h=None,SR=None,fmax=None,PPW=None,fcc=False,l=None):
-        # compas: optional Courant number override `l` (e.g. to snap Ts or sweep Courant)
+        # soundisblue: optional Courant number override `l` (e.g. to snap Ts or sweep Courant)
         #Tc is temperature, rh is relative humidity <- this gives c (speed of sound)
         assert Tc >= -20
         assert Tc <= 50

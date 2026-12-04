@@ -24,11 +24,11 @@ except ImportError:
     HTTPError = _urlreq.HTTPError
     _PY3_HTTP = False
 
-DEBUG_LOG = os.path.join(tempfile.gettempdir(), "compas_pra_debug.log")
+DEBUG_LOG = os.path.join(tempfile.gettempdir(), "soundisblue_pra_debug.log")
 
 
 def _debug_log(message):
-    """Append a [dbg:pra] line to %TEMP%\\compas_pra_debug.log (ground truth
+    """Append a [dbg:pra] line to %TEMP%\\soundisblue_pra_debug.log (ground truth
     when running inside Grasshopper, where the console is not observable)."""
     try:
         with open(DEBUG_LOG, "a") as fh:

@@ -5,7 +5,7 @@
  * Extracted from ThreeScene.tsx to improve modularity and reusability.
  */
 
-import type { CompasGeometry, SoundEvent, SoundState, EntityData, ReceiverData } from "./index";
+import type { MeshGeometry, SoundEvent, SoundState, EntityData, ReceiverData } from "./index";
 import type { AuralizationConfig, ResonanceAudioConfig } from "./audio";
 import type { ModeVisualizationState } from "./modal";
 import type { AudioRenderingMode } from "@/components/audio/AudioRenderingModeSelector";
@@ -24,8 +24,8 @@ import type { SidebarTabValue } from "@/utils/constants";
  * - Auralization with impulse responses
  */
 export interface ThreeSceneProps {
-  /** The 3D geometry data to visualize (COMPAS format) */
-  geometryData: CompasGeometry | null;
+  /** The 3D geometry data to visualize (vertices/faces mesh) */
+  geometryData: MeshGeometry | null;
 
   /** Array of sound events in the soundscape */
   soundscapeData: SoundEvent[] | null;

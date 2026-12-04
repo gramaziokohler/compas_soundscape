@@ -107,7 +107,7 @@ import type {
 } from '@/types/acoustics';
 import type { CardType, CustomMenuItem } from '@/types/card';
 import type {
-  CompasGeometry,
+  MeshGeometry,
   EntityData,
   SoundEvent,
   GridListenerData,
@@ -154,7 +154,7 @@ interface AcousticsSectionProps {
   // Material Assignment props
   modelEntities?: EntityData[];
   modelType?: '3dm' | 'obj' | 'ifc' | null;
-  geometryData?: CompasGeometry | null;
+  geometryData?: MeshGeometry | null;
   selectedGeometry?: SelectedGeometry | null;
   onSelectGeometry?: (selection: SelectedGeometry | null) => void;
   onHoverGeometry?: (selection: SelectedGeometry | null) => void;

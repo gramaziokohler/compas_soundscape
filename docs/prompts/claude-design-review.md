@@ -1,4 +1,4 @@
-# Prompt for Claude Design — visual audit and design system for compas_soundscape
+# Prompt for Claude Design — visual audit and design system for Sound is blue
 
 Paste everything below the line into Claude Design. Attach:
 - `frontend/src/app/globals.css` (all colour, spacing and card tokens; light and dark)
@@ -69,7 +69,7 @@ with stage, done, failed, cancelled) consistently everywhere.
 - A Markdown/PDF **report template** look: title block, summary box, tables, figure captions, the Validation
   appendix (commands + results, monospace), page header/footer.
 - A **figure style** for matplotlib (fonts, sizes, line widths, grid, the data-viz palette from §1.5) to export
-  as `docs/style/compas.mplstyle` values.
+  as `docs/style/soundisblue.mplstyle` values.
 - A **slide template** (title, section, two-column, figure, results table) in the same palette.
 - Diagram style for architecture/data-flow diagrams (Mermaid-compatible colours and shapes).
 
