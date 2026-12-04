@@ -14,8 +14,8 @@ compas_soundscape/
 │   │   ├── AudioSet_classes.py      # AudioSet class definitions
 │   │   ├── BBCSoundEffects.csv      # BBC sound effects database
 │   │   └── [3D model samples]       # IFC, OBJ test files
-│   ├── pffdtd_backend/              # Vendored PFFDTD (MIT) + compas driver, compas-pffdtd env only
-│   │   ├── python/ c_cuda/          # Upstream sources (local patches marked `compas:`, VENDORED.md)
+│   ├── pffdtd_backend/              # Vendored PFFDTD (MIT) + soundisblue driver, compas-pffdtd env only
+│   │   ├── python/ c_cuda/          # Upstream sources (local patches marked `soundisblue:`, VENDORED.md)
 │   │   ├── sim_prepare.py engine.py outputs.py materials.py postprocess.py
 │   │   ├── pipeline.py              # Job CLI (simulation / voxel_preview / animation) called by the pffdtd services
 │   │   ├── animation.py             # Kept voxelisation of a finished run + on-demand wave-animation runs
@@ -793,7 +793,7 @@ useModelVersionSession (page)  — resets the store per model, reports each load
   version, polls /latest → ModelVersionBanner ("vN was loaded … / vN was published")
 soundscape.json `version_id` = the LOADED version → open-time banner compares with it
   "vN was loaded" shows only the first time this browser opens vN
-  (localStorage `compas-seen-model-versions`, per model)
+  (localStorage `soundisblue-seen-model-versions`, per model)
 
 Impact  POST /api/speckle/version-impact  (model_version_impact_service.py)
   per-version object stats cached in process; objects matched by applicationId,
@@ -823,7 +823,7 @@ field like the other results.
 
 ```
 SceneBottomBar → SceneRenderStyleButton (dropdown: Rendered · Ghosted · Arctic · Wireframe)
-  → uiStore.renderStyle (persisted in compas-ui-state)
+  → uiStore.renderStyle (persisted in soundisblue-ui-state)
   → useSpeckleRenderStyle (SpeckleScene, declared BEFORE useSpeckleDarkMode)
       effective = viewMode === 'dark' ? 'rendered' : renderStyle
   → lib/three/speckle-render-style.ts  applyRenderStyle(viewer, style)
@@ -1478,7 +1478,7 @@ Frontend: `SimulationResultContent` → `GridHeatmapResults` (parameter / band /
 editable bounds, show toggle; with a point selected also its metrics table and "Rendering IRs…"), state in
 `useGridRunState` (selected point = `uiStore.listenerFocus` or the activated `forcedActiveGroupId`; the IR
 list shows that point's pairs, else the run's other listeners), `useGridPointIR` (request / poll / import
-into `sourceReceiverIRMapping`; a pending job id in sessionStorage `compas-grid-point-ir-jobs`), pure
+into `sourceReceiverIRMapping`; a pending job id in sessionStorage `soundisblue-grid-point-ir-jobs`), pure
 helpers in `lib/acoustics/grid-heatmap.ts`. Level and G follow the sound cards live (`useSourceLevels`).
 The card's "Stored path order" (`paths_max_order`) sets the stored paths' order for every pair. The grid
 heatmap is drawn under the owner `grid-run:<card id>` (`GRID_HEATMAP.MAP_OWNER_PREFIX`): every result card's

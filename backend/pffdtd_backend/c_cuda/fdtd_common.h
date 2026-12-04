@@ -33,7 +33,7 @@
 #ifndef _OMP_H
 #include <omp.h>
 #endif
-// compas: removed <sys/ioctl.h> (POSIX only); progress is printed as parseable lines instead
+// soundisblue: removed <sys/ioctl.h> (POSIX only); progress is printed as parseable lines instead
 #ifndef _HELPER_FUNCS_H
 #include <helper_funcs.h> 
 #endif
@@ -98,7 +98,7 @@ void check_inside_grid(int64_t *idx, int64_t N, int64_t Nx, int64_t Ny, int64_t 
    }
 }
 
-// compas: replaced the ANSI/ioctl progress bar (Linux-only, breaks piped logs) with
+// soundisblue: replaced the ANSI/ioctl progress bar (Linux-only, breaks piped logs) with
 // machine-parseable lines: "PFFDTD_PROGRESS <pct> <elapsed_s> <eta_s> <Mvox/s>", printed every ~1%.
 void print_progress(uint32_t n, uint32_t Nt, uint64_t Npts, uint64_t Nb, 
                      double time_elapsed, double time_elapsed_sample, 

@@ -220,9 +220,9 @@ def to_ca_material(name: str, value: Any):
         if isinstance(value.get("scattering"), dict) and value["scattering"].get("coeffs"):
             s = value["scattering"]
             scattering = _on_bands(s["coeffs"], s.get("center_freqs") or freqs, bands)
-        return AcousticMaterial(name, absorption, scattering, description=value.get("description"), data_origin="compas_soundscape")
+        return AcousticMaterial(name, absorption, scattering, description=value.get("description"), data_origin="soundisblue")
     alpha = float(np.clip(float(value), 0.0, 1.0))
-    return AcousticMaterial(name, [alpha] * len(bands), None, data_origin="compas_soundscape")
+    return AcousticMaterial(name, [alpha] * len(bands), None, data_origin="soundisblue")
 
 
 def _material_names(mesh: SimulationMesh) -> tuple[list[str], dict]:

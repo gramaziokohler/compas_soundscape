@@ -5,7 +5,7 @@ A job puts them in its ``partial[PROGRESS_LANES_PARTIAL_KEY] = {"lanes": [row, .
 reads them with ``progressLanesFromPartial``.
 
 - compas_acoustics rendering processes: ``services/ca_progress.py``.
-- The wave solver's runs, one per source (:class:`WaveRuns`, fed by the pipeline's ``COMPAS_RUN``
+- The wave solver's runs, one per source (:class:`WaveRuns`, fed by the pipeline's ``SOUNDISBLUE_RUN``
   lines in ``services/pffdtd_job.py``).
 - The hybrid's two parts at once (:class:`HybridProgress`): the geometric part's rows on the CPU and
   the wave part's on the GPU.
@@ -58,7 +58,7 @@ def _elapsed(started: Optional[float], finished: Optional[float]) -> Optional[fl
 
 class WaveRuns:
     """The wave solver's runs (one per source, or per listener when it runs reciprocally), from the
-    pipeline's ``COMPAS_RUN {"run", "step", "pct", "eta"}`` reports."""
+    pipeline's ``SOUNDISBLUE_RUN {"run", "step", "pct", "eta"}`` reports."""
 
     def __init__(self, n_runs: int, reciprocal: bool = False):
         self.n = n_runs

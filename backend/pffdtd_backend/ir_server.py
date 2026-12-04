@@ -6,11 +6,11 @@ Started once by services/pffdtd_ir_server.py (API process). Reads one JSON reque
 line and answers one stdout line each:
 
     request:  {"id": n, "free_dir": str, "point": int, "fixed": [int, ...], "out_paths": [str, ...]}
-    reply:    COMPAS_IR {"id": n, "ok": true, "ms": float}   or   {"id": n, "ok": false, "error": str}
+    reply:    SOUNDISBLUE_IR {"id": n, "ok": true, "ms": float}   or   {"id": n, "ok": false, "error": str}
 
 For each fixed index (a source in "listener" mode, a listener in "source" mode) the IR of the
 point is composed from the raw store (free_ir.py) and written as a float32 WAV to out_paths[i].
-The first line printed is ``COMPAS_IR_READY`` (after warming numba). Exits when the parent dies.
+The first line printed is ``SOUNDISBLUE_IR_READY`` (after warming numba). Exits when the parent dies.
 """
 
 from __future__ import annotations
@@ -35,7 +35,7 @@ from scipy.io import wavfile  # noqa: E402
 from pffdtd_backend.free_ir import AXES, FREE_META, forward_channels, reciprocal_channels, to_wav_ir  # noqa: E402
 from pffdtd_backend.pipeline import ParentWatch  # noqa: E402
 
-PREFIX = "COMPAS_IR"
+PREFIX = "SOUNDISBLUE_IR"
 STORE_CACHE = 4  # raw stores kept open (memmaps)
 WARM_FS = 20000.0
 
@@ -116,7 +116,7 @@ def main() -> int:
     # upstream code prints (air absorption, numba); only protocol lines may reach stdout
     with contextlib.redirect_stdout(sys.stderr):
         warm_up()
-    out.write("COMPAS_IR_READY\n")
+    out.write("SOUNDISBLUE_IR_READY\n")
     out.flush()
     server = Server()
     for line in sys.stdin:

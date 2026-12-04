@@ -1,4 +1,4 @@
-# AGENTS.md — compas_soundscape
+# AGENTS.md — Sound is blue
 
 ## Project
 
@@ -195,7 +195,7 @@ The essentials (Cursor and other agents without the skill: follow these):
    autosaved every 3s. UI/session state (panels, wizard step) → `localStorage` via
    Zustand `persist` (`skipHydration: true` + manual `rehydrate()`). The camera is never
    persisted: every model load/refresh frames the model like "Reset camera view". In-flight jobs (ML/LLM/sim) →
-   `sessionStorage` key `compas-inflight-jobs`, resumed by `useJobRecovery`. Mechanics, pitfalls,
+   `sessionStorage` key `soundisblue-inflight-jobs`, resumed by `useJobRecovery`. Mechanics, pitfalls,
    and code patterns: `.cursor/rules/persistence.mdc`.
 7. **Debug systematically, not speculatively.** When behavior is unexpected, add `[dbg:*]`-prefixed
    logs at write/read/set sites *before* writing any fix — don't guess-and-check with speculative

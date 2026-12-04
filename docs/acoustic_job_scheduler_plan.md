@@ -105,8 +105,8 @@ T60 (`sim_scheduler.simulation_processes`, calibrated on the benchmark). The car
 
 - PFFDTD worker `--slots 3`; a Redis GPU semaphore (one holder, fair across workspaces, TTL-renewed by the holder's
   heartbeat) acquired only around the engine run: the pipeline (`pffdtd_backend/pipeline.py`) prints
-  `COMPAS_GPU_ACQUIRE` before `run_engine` and waits for a line on stdin; `_run_pipeline`
-  (`services/pffdtd_job.py`) acquires and answers, and releases on `COMPAS_GPU_RELEASE`, exit or kill.
+  `SOUNDISBLUE_GPU_ACQUIRE` before `run_engine` and waits for a line on stdin; `_run_pipeline`
+  (`services/pffdtd_job.py`) acquires and answers, and releases on `SOUNDISBLUE_GPU_RELEASE`, exit or kill.
   Animation jobs use the same semaphore.
 - Hybrid: its geometric part takes a simulation slot from the phase 2 scheduler (and its process count), so it no
   longer runs outside the CPU accounting.

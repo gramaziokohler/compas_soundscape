@@ -13,7 +13,7 @@ import { ListenersSection } from '@/components/layout/sidebar/ListenersSection';
 import type { ReceiverData, GridListenerData, ListenerExpandRequest } from '@/types/receiver';
 import type { ImpulseResponseMetadata, AuralizationConfig } from '@/types/audio';
 import type { SelectedGeometry, AcousticMaterial } from '@/types/materials';
-import type { CompasGeometry, EntityData, SoundEvent } from '@/types';
+import type { MeshGeometry, EntityData, SoundEvent } from '@/types';
 import type { SimulationConfig, AcousticSimulationMode } from '@/types/acoustics';
 import type { AudioRenderingMode } from '@/components/audio/AudioRenderingModeSelector';
 import type { UIMode } from '@/types/sceneWorkflow';
@@ -47,7 +47,7 @@ interface RightSidebarProps {
   onAudioRenderingModeChange?: (mode: AudioRenderingMode) => void;
   modelEntities?: EntityData[];
   modelType?: '3dm' | 'obj' | 'ifc' | null;
-  geometryData?: CompasGeometry | null;
+  geometryData?: MeshGeometry | null;
   selectedGeometry?: SelectedGeometry | null;
   onSelectGeometry?: (selection: SelectedGeometry | null) => void;
   onHoverGeometry?: (selection: SelectedGeometry | null) => void;

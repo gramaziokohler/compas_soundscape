@@ -1,4 +1,4 @@
-# CLAUDE.md — compas_soundscape
+# CLAUDE.md — Sound is blue
 
 Global rules are in `AGENTS.md`.
 

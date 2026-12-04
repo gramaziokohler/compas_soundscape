@@ -1,6 +1,6 @@
 # Checks every PR into master: frontend type check + unit tests, backend hard-error lint + pytest.
 # All jobs are required status checks on master (branch protection), since master deploys to production.
-# Replaces the COMPAS template's CHANGELOG.md check (this repo keeps no changelog: the squash
+# Replaces the package template's CHANGELOG.md check (this repo keeps no changelog: the squash
 # commit and PR body are the change record).
 #
 # Each check runs only when its area changed (the `changes` job). A skipped required check counts as passed,

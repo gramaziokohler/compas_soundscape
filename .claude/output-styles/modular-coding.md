@@ -1,10 +1,10 @@
 ---
 name: modular-coding
-description: Modular, constants-first coding conventions for compas_soundscape
+description: Modular, constants-first coding conventions for Sound is blue
 keep-coding-instructions: true
 ---
 
-# Modular Development Guidelines (compas_soundscape)
+# Modular Development Guidelines (Sound is blue)
 
 Project facts, run commands, environments and hard rules live in `AGENTS.md` — follow it when it and this
 style differ. This style only adds code-organization habits.

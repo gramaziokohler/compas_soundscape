@@ -7,8 +7,8 @@ build-backend = "setuptools.build_meta"
 # ============================================================================
 
 [project]
-name = "compas_soundscape"
-description = "Toy project to test template for Compas Soundscape"
+name = "soundisblue"
+description = "Sound is blue: acoustic soundscape design tool for architectural spaces"
 keywords = []
 authors = [
     { name = "Taha Bouizargan", email = "tbouizargan@ethz.ch" },
@@ -16,7 +16,8 @@ authors = [
 license = { file = "LICENSE" }
 readme = "README.md"
 requires-python = ">=3.9"
-dynamic = ['dependencies', 'optional-dependencies', 'version']
+version = "0.1.0"
+dynamic = ['dependencies', 'optional-dependencies']
 classifiers = [
     "Development Status :: 4 - Beta",
     "Topic :: Scientific/Engineering",
@@ -31,12 +32,10 @@ classifiers = [
 ]
 
 [project.urls]
-Homepage = "https://.github.io/compas_soundscape"
-Documentation = "https://.github.io/compas_soundscape"
+Homepage = "https://soundisblue.com"
 Repository = ""
 Changelog = ""
 Issues = "https://github.com//compas_soundscape/issues"
-Forum = "https://forum.compas-framework.org/"
 
 # ============================================================================
 # setuptools config
@@ -48,7 +47,6 @@ include-package-data = true
 zip-safe = false
 
 [tool.setuptools.dynamic]
-version = { attr = "compas_soundscape.__version__" }
 dependencies = { file = "requirements.txt" }
 optional-dependencies = { dev = { file = "requirements-dev.txt" } }
 
@@ -61,7 +59,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 minversion = "6.0"
-testpaths = ["tests", "src/compas_soundscape"]
+testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py", "test.py"]
 addopts = [
     "-ra",
@@ -89,9 +87,9 @@ commit = true
 tag = true
 
 [[tool.bumpversion.files]]
-filename = "src/compas_soundscape/__init__.py"
-search = "{current_version}"
-replace = "{new_version}"
+filename = "pyproject.toml"
+search = 'version = "{current_version}"'
+replace = 'version = "{new_version}"'
 
 [[tool.bumpversion.files]]
 filename = "CHANGELOG.md"
@@ -120,7 +118,7 @@ select = ["E", "F", "I"]
 
 [tool.ruff.lint.isort]
 force-single-line = true
-known-first-party = ["compas_soundscape"]
+known-first-party = ["soundisblue"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"

@@ -17,7 +17,7 @@ from gql import gql
 
 from config.constants import (
     SPECKLE_INGESTION_HISTORY_LIMIT,
-    SPECKLE_LEGACY_COPY_SOURCE_APP,
+    SPECKLE_LEGACY_COPY_SOURCE_APPS,
     SPECKLE_VERSIONS_FETCH_LIMIT,
 )
 
@@ -43,7 +43,7 @@ def _is_bundle(version) -> bool:
 
 
 def _is_legacy_copy(version) -> bool:
-    return getattr(version, "source_application", None) == SPECKLE_LEGACY_COPY_SOURCE_APP
+    return getattr(version, "source_application", None) in SPECKLE_LEGACY_COPY_SOURCE_APPS
 
 
 def _ingested_file_names(service, model_id: str) -> Dict[str, str]:

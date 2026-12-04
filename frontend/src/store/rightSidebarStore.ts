@@ -53,7 +53,7 @@ export const useRightSidebarStore = create<RightSidebarStoreState>()(
       { name: 'rightSidebarStore' },
     ),
     {
-      name: 'compas-right-sidebar',
+      name: 'soundisblue-right-sidebar',
       storage: createJSONStorage(() => localStorage),
       skipHydration: true,
       partialize: (state: RightSidebarStoreState) => ({

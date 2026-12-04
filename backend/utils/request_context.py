@@ -17,7 +17,7 @@ class RequestIdentity(TypedDict):
 
 _EMPTY: RequestIdentity = {"user_hash": None, "workspace_id": None}
 
-_identity: ContextVar[RequestIdentity] = ContextVar("compas_request_identity", default=_EMPTY)
+_identity: ContextVar[RequestIdentity] = ContextVar("soundisblue_request_identity", default=_EMPTY)
 
 
 def set_request_identity(user_hash: Optional[str], workspace_id: Optional[str]) -> None:

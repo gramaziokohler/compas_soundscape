@@ -40,15 +40,15 @@ The scene toolbar (top of the 3D canvas) exposes three radios: **Sounds** (`dark
 **Acoustics**. In the a11y snapshot they appear in the order `Sounds / Default / Acoustics`.
 - "Sounds" viewmode == **dark mode** (`useSpeckleDarkMode`). This is the mode that emits the
   WebGL warnings described below.
-- Viewmode is persisted in `localStorage['compas-view-mode']` (NOT a Zustand persist store) and
+- Viewmode is persisted in `localStorage['soundisblue-view-mode']` (NOT a Zustand persist store) and
   restored 300ms after viewer init. To verify which mode is active from the console:
 
 ```js
-localStorage.getItem('compas-view-mode')   // 'default' | 'acoustic' | 'dark'
+localStorage.getItem('soundisblue-view-mode')   // 'default' | 'acoustic' | 'dark'
 ```
 
-Other direct localStorage keys: `compas-ui-state`,
-`compas-audio-controls`, `compas-cardflow-state`, `compas-right-sidebar` (Zustand persist stores).
+Other direct localStorage keys: `soundisblue-ui-state`,
+`soundisblue-audio-controls`, `soundisblue-cardflow-state`, `soundisblue-right-sidebar` (Zustand persist stores).
 
 ## Console inspection
 
@@ -135,7 +135,7 @@ $content.Substring($idx, 700)
 `evaluate_script` returns JSON-serializable values; use it to query real state instead of app
 bookkeeping:
 
-- `localStorage.getItem('compas-view-mode')` — active viewmode
+- `localStorage.getItem('soundisblue-view-mode')` — active viewmode
 - `getComputedStyle(document.documentElement).getPropertyValue('--background').trim()` — CSS token
   (colors come from `globals.css`; never hardcode hex in checks)
 - `document.querySelector('canvas')` + `getComputedStyle` — canvas transparency/size

@@ -14,7 +14,7 @@ Light (`:root`) and dark (`html[data-theme="dark"]` + `prefers-color-scheme: dar
 primary / on-blue / semantic / material tokens. Surfaces, text, borders, and overlays invert.
 
 The resolved theme is `html[data-theme="light"|"dark"]`. Preference (`system` | `light` | `dark`)
-is stored at `localStorage['compas-color-theme']` (written immediately on change; also persisted
+is stored at `localStorage['soundisblue-color-theme']` (written immediately on change; also persisted
 in `uiStore.colorTheme`). A blocking script in `layout.tsx` applies it before first paint.
 This is **independent** of Speckle viewmode (`viewMode: 'dark'` = Sounds lighting).
 

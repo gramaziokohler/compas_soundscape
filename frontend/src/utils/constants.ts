@@ -160,13 +160,13 @@ export const DARK_MODE = {
 // Border Radius (in pixels for programmatic use, use Tailwind classes in components)
 /** Floating (draggable + resizable) window: persisted geometry + limits. */
 export const FLOATING_WINDOW = {
-  SOUND_EDITOR_STORAGE_KEY: 'compas-sound-editor-window',
+  SOUND_EDITOR_STORAGE_KEY: 'soundisblue-sound-editor-window',
   SOUND_EDITOR_DEFAULT_SIZE: { w: 832, h: 640 },
-  SETTINGS_PANEL_STORAGE_KEY: 'compas-settings-panel-window',
+  SETTINGS_PANEL_STORAGE_KEY: 'soundisblue-settings-panel-window',
   SETTINGS_PANEL_DEFAULT_SIZE: { w: 380, h: 560 },
   SETTINGS_PANEL_MIN_SIZE: { w: 300, h: 200 },
   /** Model-version "Changes" panel (opens docked right, then wherever the user drags it). */
-  VERSION_REVIEW_STORAGE_KEY: 'compas-version-review-panel-window',
+  VERSION_REVIEW_STORAGE_KEY: 'soundisblue-version-review-panel-window',
   VERSION_REVIEW_DEFAULT_SIZE: { w: 340, h: 600 },
   VERSION_REVIEW_MIN_SIZE: { w: 300, h: 240 },
   MIN_SIZE: { w: 420, h: 320 },
@@ -477,6 +477,16 @@ export const NOTIFICATIONS = {
 
 /** App wordmark (bottom-bar home button; the share view's static brand). */
 export const APP_BRAND = 'Sound is blue';
+
+/** Browser storage keys read outside their owning store (one definition per key). */
+export const STORAGE_KEYS = {
+  /** uiStore's Zustand persist entry (localStorage). */
+  UI_STATE: 'soundisblue-ui-state',
+  /** Speckle view mode: 'default' | 'acoustic' | 'dark' (localStorage). */
+  VIEW_MODE: 'soundisblue-view-mode',
+  /** Privacy notice acknowledgement (localStorage). */
+  PRIVACY_ACK: 'soundisblue-privacy-ack',
+} as const;
 
 /** "beta" superscript on the bottom-bar wordmark (components/scene/BetaBadge.tsx). */
 export const BETA_BADGE = {
@@ -1319,7 +1329,7 @@ export const MODEL_VERSION = {
   /** Tolerance editor bounds (mirrored by backend MODEL_VERSION_TOLERANCE_MAX_*). */
   TOLERANCE_LIMITS: { distance_cm: { min: 0, max: 500, step: 1 }, angle_deg: { min: 0, max: 45, step: 0.5 } },
   /** localStorage key: versions this browser already opened, per model ("vN was loaded" shows once). */
-  SEEN_VERSIONS_STORAGE_KEY: 'compas-seen-model-versions',
+  SEEN_VERSIONS_STORAGE_KEY: 'soundisblue-seen-model-versions',
   /** Max version ids remembered per model. */
   SEEN_VERSIONS_PER_MODEL: 200,
   /** Acoustic-region rows above this count are grouped (by layer, else by change type). */
@@ -2088,7 +2098,7 @@ export const FPS_FOCAL = {
   MAX_MM: 200,
   SCROLL_SENSITIVITY: 0.0015,
   /** Direct localStorage key — camera preferences bypass Zustand persist (AGENTS Rule 6). */
-  STORAGE_KEY: 'compas-fps-focal-mm',
+  STORAGE_KEY: 'soundisblue-fps-focal-mm',
 } as const;
 
 // Sound Spheres
@@ -3492,7 +3502,7 @@ export const BUG_REPORT = {
   SCREENSHOT_PIXEL_RATIO: 1,
   SCREENSHOT_JPEG_QUALITY: 0.8,
   SUCCESS_AUTOCLOSE_MS: 2500,       // popover closes this long after a successful send
-  DRAFT_STORAGE_KEY: 'compas-bug-report-draft',
+  DRAFT_STORAGE_KEY: 'soundisblue-bug-report-draft',
   /** Elements carrying this attribute are left out of the screenshot. */
   IGNORE_ATTR: 'data-bug-report-ignore',
   Z_INDEX: 215,                     // above the bottom bar (210) and raised panels, below modals
@@ -3511,9 +3521,9 @@ export const STUDY_LOG = {
   RETRY_BASE_MS: 2000,
   RETRY_MAX_MS: 60000,
   BEACON_MAX_BYTES: 60000,            // sendBeacon payload limit is 64 KB
-  QUEUE_STORAGE_KEY: 'compas-study-queue',
-  TAB_SESSION_STORAGE_KEY: 'compas-study-tab-session',
-  CONSENT_STORAGE_KEY: 'compas-study-consent-ack',
+  QUEUE_STORAGE_KEY: 'soundisblue-study-queue',
+  TAB_SESSION_STORAGE_KEY: 'soundisblue-study-tab-session',
+  CONSENT_STORAGE_KEY: 'soundisblue-study-consent-ack',
   // ── Sanitiser (payloads are cloned to plain JSON at enqueue time) ──
   MAX_DEPTH: 8,
   MAX_ARRAY_ITEMS: 200,
@@ -3537,7 +3547,7 @@ export const STUDY_LOG = {
   LONG_TASK_MIN_MS: 200,
   // ── Design-intent question (shown in the model loading overlay) ──
   ASK_INTENT_ON_IMPORT: true,
-  INTENT_DRAFT_STORAGE_KEY: 'compas-study-intent-draft',
+  INTENT_DRAFT_STORAGE_KEY: 'soundisblue-study-intent-draft',
   INTENT_MAX_CHARS: 3000,
   INTENT_CARD_WIDTH: 380,             // px
   INTENT_TEXTAREA_ROWS: 4,
@@ -3633,7 +3643,7 @@ export const FPS_CONTROLS: readonly FpsControlDef[] = [
 ];
 
 /** One-time hints (hooks/useOneTimeHint.ts) — localStorage key prefix, per user. */
-export const ONE_TIME_HINT_STORAGE_PREFIX = 'compas-hint-seen:';
+export const ONE_TIME_HINT_STORAGE_PREFIX = 'soundisblue-hint-seen:';
 
 /** First-time FPS help popup (components/scene/FpsHelpPopup.tsx). */
 export const FPS_HELP_POPUP = {
@@ -3928,7 +3938,7 @@ export const SCENE_RELOAD = {
 // a heartbeat that stopped without a clean pagehide is reported on the next load as a
 // crash to the backend client-diagnostics log (backend/data/logs/client_diagnostics.jsonl).
 export const CLIENT_DIAGNOSTICS = {
-  SESSION_KEY_PREFIX: 'compas-alive:',
+  SESSION_KEY_PREFIX: 'soundisblue-alive:',
   HEARTBEAT_MS: 5000,
   /** A heartbeat older than this belongs to a dead session (live tabs refresh every HEARTBEAT_MS). */
   STALE_MS: 20000,

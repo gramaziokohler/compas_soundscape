@@ -1,5 +1,5 @@
 ##############################################################################
-# compas: numba geometry kernels for the cut-cell boundaries (see cut_cells.py):
+# soundisblue: numba geometry kernels for the cut-cell boundaries (see cut_cells.py):
 # triangle/cell overlap, triangle air sides, and per-cell volume and face fractions
 # by convex clipping of the cell against the wall half-spaces. Not part of upstream PFFDTD.
 ##############################################################################

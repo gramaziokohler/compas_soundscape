@@ -2,11 +2,11 @@
 
 import { useEffect, useState } from "react";
 import { apiService, type CurrentUser } from "@/services/api";
-import { STUDY_LOG, UI_BORDER_RADIUS } from "@/utils/constants";
+import { STORAGE_KEYS, STUDY_LOG, UI_BORDER_RADIUS } from "@/utils/constants";
 import { useStudyStore } from "@/store";
 import { logStudyEvent } from "@/lib/study/studyLogger";
 
-const ACK_KEY = "compas-privacy-ack";
+const ACK_KEY = STORAGE_KEYS.PRIVACY_ACK;
 
 function readAck(key: string): boolean {
   try {

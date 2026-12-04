@@ -58,7 +58,7 @@
 #define CLEAR_BIT(var,pos) ((var) &= ~(1ULL<<(pos)))
 #define SET_BIT_VAL(var,pos,val) ((var) = ((var) & ~(1ULL << (pos))) | ((val) << (pos)))
 
-// compas: enum values prefixed PF_ (INT8/INT64/BOOL clash with Windows typedefs)
+// soundisblue: enum values prefixed PF_ (INT8/INT64/BOOL clash with Windows typedefs)
 typedef enum {
    PF_FLOAT64,
    PF_FLOAT32,

@@ -24,7 +24,7 @@ import type { GridPointIRState } from '@/types/gridHeatmap';
 import type { SourceReceiverIRMapping } from '@/types/audio';
 import type { AcousticPathsPayload } from '@/types/acousticPaths';
 
-const GRID_POINT_IR_JOBS_KEY = 'compas-grid-point-ir-jobs';
+const GRID_POINT_IR_JOBS_KEY = 'soundisblue-grid-point-ir-jobs';
 
 function pendingJobs(): Record<string, string> {
   try {

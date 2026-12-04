@@ -8,7 +8,7 @@ import { SoundGenerationSection } from "./sidebar/SoundGenerationSection";
 import { buildSoundGenerationSectionProps } from "./sidebar/soundSectionProps";
 import { ContextMenu } from "@/components/ui/ContextMenu";
 import type { ContextMenuItem } from "@/components/ui/ContextMenu";
-import { UI_SIDEBAR_RESIZE, UI_SIDEBAR_TOGGLE, SCENE_BOTTOM_BAR } from "@/utils/constants";
+import { UI_SIDEBAR_RESIZE, UI_SIDEBAR_TOGGLE, SCENE_BOTTOM_BAR, STORAGE_KEYS } from "@/utils/constants";
 import { readCssPx, clampToViewportWidth } from "@/utils/scale";
 import { buildSidebarEdgeNotchClipPath } from "@/utils/sidebarEdgeNotch";
 import { useSidebarResize } from "@/hooks/useSidebarResize";
@@ -82,7 +82,7 @@ export function Sidebar(props: SidebarProps) {
     let sidebarExpanded: boolean | null = null;
     // Try direct localStorage first (most reliable, bypasses rehydrate timing)
     try {
-      const raw = localStorage.getItem('compas-ui-state');
+      const raw = localStorage.getItem(STORAGE_KEYS.UI_STATE);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (typeof parsed?.state?.isLeftSidebarExpanded === 'boolean') {

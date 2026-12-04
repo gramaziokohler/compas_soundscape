@@ -7,7 +7,7 @@ Resolves a durable identity for every request and binds it to a **workspace**:
      service token + ``X-Loadtest-User`` header maps to a synthetic load-test
      user instead (see ``LOADTEST_SERVICE_TOKEN_IDS``).
   2. Else if ``AUTH_DEV_BYPASS`` is set, use ``DEV_USER_EMAIL`` (local dev).
-  3. Else fall back to the legacy anonymous ``compas_session`` cookie: the
+  3. Else fall back to the legacy anonymous ``soundisblue_session`` cookie: the
      cookie value doubles as the workspace id, so existing
      ``data/soundscapes/<uuid>/`` directories are already that user's workspace.
 
@@ -34,6 +34,7 @@ from config.constants import (
     DEV_USER_EMAIL,
     PUBLIC_API_PREFIX,
     SESSION_COOKIE,
+    SESSION_COOKIE_LEGACY,
     SESSION_COOKIE_MAX_AGE,
     SESSION_TOKEN_BYTES,
 )
@@ -69,7 +70,7 @@ def _set_cookie(response, token: str) -> None:
 
 class SessionMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
-        cookie_token = request.cookies.get(SESSION_COOKIE)
+        cookie_token = request.cookies.get(SESSION_COOKIE) or request.cookies.get(SESSION_COOKIE_LEGACY)
 
         # Unauthenticated liveness probe (used by the local supervisor).
         if request.url.path == "/api/healthz":

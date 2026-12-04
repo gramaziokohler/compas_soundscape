@@ -95,7 +95,7 @@ __global__ void KernelBoundaryRigidFCC(Real * __restrict__ u0, const Real * __re
                                             const int8_t * __restrict__ K_bn);
 __global__ void KernelBoundaryCutCart(Real * __restrict__ u0, const Real * __restrict__ u1,
                                       const Real * __restrict__ wgt_bn, const Real * __restrict__ W_bn,
-                                      const int64_t * __restrict__ bn_ixyz); // compas
+                                      const int64_t * __restrict__ bn_ixyz); // soundisblue
 __global__ void KernelBoundaryABC(Real * __restrict__ u0, 
                                   const Real * __restrict__ u2ba,
                                   const int8_t * __restrict__ Q_bna,
@@ -108,7 +108,7 @@ __global__ void AddIn(Real *u0, Real sample);
 __global__ void CopyToGridKernel(Real *u, const Real *buffer,  const int64_t *locs, int64_t N);
 __global__ void CopyFromGridKernel(Real *buffer, const Real *u,  const int64_t *locs, int64_t N);
 __global__ void KernelAccumPlane(double *acc, double *st, const Real *u, const int64_t *locs, int64_t N,
-                                 const double *sos, int64_t Nsos); // compas
+                                 const double *sos, int64_t Nsos); // soundisblue
 __global__ void FlipHaloXY_Zbeg(Real * __restrict__ u1);
 __global__ void FlipHaloXY_Zend(Real * __restrict__ u1);
 __global__ void FlipHaloXZ_Ybeg(Real * __restrict__ u1);
@@ -132,8 +132,8 @@ struct gpuHostData { //arrays on host (for copy), mirrors gpu local data
    int8_t   *mat_bnl; //aliased
    uint8_t  *bn_mask; //recomputed
    int8_t  *K_bn; //aliased
-   Real *wgt_bn; //aliased (compas: cut cells, NULL if binary)
-   Real *W_bn; //aliased (compas)
+   Real *wgt_bn; //aliased (soundisblue: cut cells, NULL if binary)
+   Real *W_bn; //aliased (soundisblue)
    int64_t Ns;
    int64_t Nr;
    int64_t Npts;
@@ -157,7 +157,7 @@ struct gpuData { //for or on gpu (arrays all on GPU)
    uint8_t  *bn_mask;
    int8_t   *mat_bnl;
    int8_t  *K_bn;
-   Real *wgt_bn; // compas: cut cells (NULL if binary)
+   Real *wgt_bn; // soundisblue: cut cells (NULL if binary)
    Real *W_bn;
    Real  *mat_beta;
    struct MatQuad *mat_quads;
@@ -214,7 +214,7 @@ uint64_t print_gpu_details(int i) {
    cudaGetDeviceProperties(&prop, i);
    printf("\nDevice Number: %d [%s]\n", i, prop.name);
    printf("  Compute: %d.%d\n",prop.major,prop.minor);
-   // compas: CUDA 13 removed cudaDeviceProp::memoryClockRate; query the attribute instead.
+   // soundisblue: CUDA 13 removed cudaDeviceProp::memoryClockRate; query the attribute instead.
    int memClockKHz = 0;
    cudaDeviceGetAttribute(&memClockKHz, cudaDevAttrMemoryClockRate, i);
    printf("  Peak Memory Bandwidth: %.3f GB/s\n", 2.0*memClockKHz*(prop.memoryBusWidth/8)/1.0e6);
@@ -325,7 +325,7 @@ __global__ void KernelBoundaryRigidCart(Real * __restrict__ u0, const Real * __r
    }
 }
 
-// compas: cut-cell (conformal) boundaries, cartesian: same update as KernelBoundaryRigidCart
+// soundisblue: cut-cell (conformal) boundaries, cartesian: same update as KernelBoundaryRigidCart
 // with link weights w = beta/vol (open face fraction over volume fraction) and W = sum(w)
 __global__ void KernelBoundaryCutCart(Real * __restrict__ u0, const Real * __restrict__ u1,
                                       const Real * __restrict__ wgt_bn, const Real * __restrict__ W_bn,
@@ -470,7 +470,7 @@ __global__ void CopyFromGridKernel(Real *buffer, const Real *u,  const int64_t *
    if (i<N) buffer[i] = u[locs[i]];
 }
 
-// compas: band-pass the plane nodes of u (cascade of DF2T biquads, state st[2*(s*N+i)..+1])
+// soundisblue: band-pass the plane nodes of u (cascade of DF2T biquads, state st[2*(s*N+i)..+1])
 // and accumulate y^2 per node (double accumulators, independent of Real)
 __global__ void KernelAccumPlane(double *acc, double *st, const Real *u, const int64_t *locs, int64_t N,
                                  const double *sos, int64_t Nsos)
@@ -609,7 +609,7 @@ void split_data(const struct SimData *sd, struct gpuHostData *ghds, int ngpus) {
    assert(Nx_check==Nx);
 
    //now count Nr,Ns,Nb for each device
-   int64_t *Nxcc; // compas: was a VLA (not valid C++/MSVC)
+   int64_t *Nxcc; // soundisblue: was a VLA (not valid C++/MSVC)
    mymalloc((void **)&Nxcc, ngpus*sizeof(int64_t));
    Nxcc[0] = ghds[0].Nx;
    printf("Nxcc[%d]=%lld\n",0,Nxcc[0]);
@@ -722,7 +722,7 @@ void split_data(const struct SimData *sd, struct gpuHostData *ghds, int ngpus) {
    free(Nxcc);
 }
 
-// compas: copy u^n (device u1) to host, rescale, and write it to snap_out.h5 (single device only).
+// soundisblue: copy u^n (device u1) to host, rescale, and write it to snap_out.h5 (single device only).
 // With an output plane (sd->Nplane > 0) only the plane nodes are gathered and written.
 void take_snapshot(const struct SimData *sd, const Real *d_u1, Real *d_plane_buf, const int64_t *d_plane_ixyz,
                    Real *h_buf, double *h_dbl, int64_t k, int64_t n) {
@@ -853,7 +853,7 @@ double run_sim(const struct SimData *sd)
       ghd->adj_bn    = sd->adj_bn + Nb_read;
       ghd->mat_bnl   = sd->mat_bnl + Nbl_read;
       ghd->K_bn      = sd->K_bn + Nb_read;
-      ghd->wgt_bn    = (sd->wgt_bn != NULL) ? sd->wgt_bn + 6*Nb_read : NULL; // compas
+      ghd->wgt_bn    = (sd->wgt_bn != NULL) ? sd->wgt_bn + 6*Nb_read : NULL; // soundisblue
       ghd->W_bn      = (sd->W_bn != NULL) ? sd->W_bn + Nb_read : NULL;
       ghd->Q_bna     = sd->Q_bna + Nba_read;
       ghd->u_out     = sd->u_out + Nr_read*sd->Nt;
@@ -914,7 +914,7 @@ double run_sim(const struct SimData *sd)
       gpuErrchk( cudaMalloc(&(gd->u1), (size_t)((ghd->Npts)*sizeof(Real))) );
       gpuErrchk( cudaMemset(gd->u1, 0, (size_t)((ghd->Npts)*sizeof(Real))) );
 
-      // compas: initial conditions (u0 holds u^{-1}, u1 holds u^0 at the start of step 0)
+      // soundisblue: initial conditions (u0 holds u^{-1}, u1 holds u^0 at the start of step 0)
       if (sd->u_ic_curr != NULL) {
          Real *ic_buf;
          mymalloc((void **)&ic_buf, ghd->Npts*sizeof(Real));
@@ -972,7 +972,7 @@ double run_sim(const struct SimData *sd)
       gpuErrchk( cudaMalloc(&(gd->adj_bn), (size_t)(ghd->Nb*sizeof(uint16_t))) );
       gpuErrchk( cudaMemcpy(gd->adj_bn, ghd->adj_bn, (size_t)ghd->Nb*sizeof(uint16_t), cudaMemcpyHostToDevice) );
 
-      gd->wgt_bn = NULL; // compas: cut-cell link weights
+      gd->wgt_bn = NULL; // soundisblue: cut-cell link weights
       gd->W_bn = NULL;
       if (ghd->wgt_bn != NULL) {
          gpuErrchk( cudaMalloc(&(gd->wgt_bn), (size_t)(ghd->Nb*6*sizeof(Real))) );
@@ -1098,7 +1098,7 @@ double run_sim(const struct SimData *sd)
    gpuErrchk( cudaEventCreate(&cuEv_main_sample_start) );
    gpuErrchk( cudaEventCreate(&cuEv_main_sample_end) );
 
-   // compas: snapshot buffers (single device only, the full grid lives on GPU 0)
+   // soundisblue: snapshot buffers (single device only, the full grid lives on GPU 0)
    Real *snap_buf = NULL;
    double *snap_dbl = NULL;
    int64_t ksnap = 0;
@@ -1108,7 +1108,7 @@ double run_sim(const struct SimData *sd)
       mymalloc((void **)&snap_buf, Nsnap_pts*sizeof(Real));
       mymalloc((void **)&snap_dbl, Nsnap_pts*sizeof(double));
    }
-   // compas: output plane (gather buffer for snapshots + band-passed p^2 accumulators)
+   // soundisblue: output plane (gather buffer for snapshots + band-passed p^2 accumulators)
    int64_t *d_plane_ixyz = NULL;
    Real *d_plane_buf = NULL;
    double *d_acc = NULL, *d_acc_st = NULL, *d_sos = NULL;
@@ -1131,7 +1131,7 @@ double run_sim(const struct SimData *sd)
    }
 
    for (int64_t n=0; n<sd->Nt; n++) { //loop over time-steps
-      while ((ksnap < sd->Nsnap) && (sd->snap_steps[ksnap]==n)) { // compas
+      while ((ksnap < sd->Nsnap) && (sd->snap_steps[ksnap]==n)) { // soundisblue
          take_snapshot(sd, gds[0].u1, d_plane_buf, d_plane_ixyz, snap_buf, snap_dbl, ksnap, n);
          ksnap++;
       }
@@ -1149,7 +1149,7 @@ double run_sim(const struct SimData *sd)
          gpuErrchk( cudaEventRecord(gd->cuEv_bn_roundtrip_start,gd->cuStream_bn) );
 
          //boundary updates
-         if ((sd->fcc_flag==0) && (gd->wgt_bn != NULL)) { // compas: cut cells
+         if ((sd->fcc_flag==0) && (gd->wgt_bn != NULL)) { // soundisblue: cut cells
             KernelBoundaryCutCart<<<gd->grid_dim_bn,gd->block_dim_bn,0,gd->cuStream_bn>>>(gd->u0,gd->u1,gd->wgt_bn,gd->W_bn,gd->bn_ixyz);
          }
          else if (sd->fcc_flag==0) {
@@ -1206,7 +1206,7 @@ double run_sim(const struct SimData *sd)
          CopyFromGridKernel<<<gd->grid_dim_readout,gd->block_dim_readout,0,gd->cuStream_bn>>>(gd->u_out_buf, gd->u1, gd->out_ixyz, ghd->Nr);
          //then async memory copy of outputs (not really async because on same stream as CopyFromGridKernel)
          gpuErrchk( cudaMemcpyAsync(ghd->u_out_buf, gd->u_out_buf, ghd->Nr*sizeof(Real), cudaMemcpyDeviceToHost, gd->cuStream_bn) );
-         if (d_acc != NULL) { // compas: same u^n as the readouts
+         if (d_acc != NULL) { // soundisblue: same u^n as the readouts
             KernelAccumPlane<<<grid_dim_plane,block_dim_plane,0,gd->cuStream_bn>>>(d_acc, d_acc_st, gd->u1, d_plane_ixyz, sd->Nplane, d_sos, sd->Nsos);
          }
          gpuErrchk( cudaEventRecord(gd->cuEv_readout_end,gd->cuStream_bn) );
@@ -1320,13 +1320,13 @@ double run_sim(const struct SimData *sd)
       }
    }
    printf("\n");
-   while ((ksnap < sd->Nsnap) && (sd->snap_steps[ksnap]==sd->Nt)) { // compas: u^{Nt} after last swap
+   while ((ksnap < sd->Nsnap) && (sd->snap_steps[ksnap]==sd->Nt)) { // soundisblue: u^{Nt} after last swap
       take_snapshot(sd, gds[0].u1, d_plane_buf, d_plane_ixyz, snap_buf, snap_dbl, ksnap, sd->Nt);
       ksnap++;
    }
    free(snap_buf);
    free(snap_dbl);
-   if (d_acc != NULL) { // compas: rescale (u is stored times 1/infac) and write the accumulation
+   if (d_acc != NULL) { // soundisblue: rescale (u is stored times 1/infac) and write the accumulation
       gpuErrchk( cudaSetDevice(0) );
       gpuErrchk( cudaDeviceSynchronize() );
       double *h_acc;
@@ -1393,7 +1393,7 @@ double run_sim(const struct SimData *sd)
       gpuErrchk( cudaFree(gd->adj_bn) );
       gpuErrchk( cudaFree(gd->mat_bnl) );
       gpuErrchk( cudaFree(gd->K_bn) );
-      if (gd->wgt_bn != NULL) { // compas
+      if (gd->wgt_bn != NULL) { // soundisblue
          gpuErrchk( cudaFree(gd->wgt_bn) );
          gpuErrchk( cudaFree(gd->W_bn) );
       }

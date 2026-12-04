@@ -54,7 +54,7 @@ import psutil
 import multiprocessing as mp
 from multiprocessing import shared_memory
 from tqdm import tqdm
-# compas: memory_profiler import dropped (only used by a commented-out decorator)
+# soundisblue: memory_profiler import dropped (only used by a commented-out decorator)
 
 F_EPS = np.finfo(np.float64).eps
 R_EPS = 1e-6 #relative eps (to grid spacing) for near hits
@@ -95,7 +95,7 @@ class VoxScene:
     def calc_adj(self,Nprocs=None):
         if Nprocs is None:
             Nprocs = self.nprocs
-        # compas: workers below are closures over shared state, which only works with 'fork';
+        # soundisblue: workers below are closures over shared state, which only works with 'fork';
         # on Windows (spawn) fall back to the single-process path
         if Nprocs>1 and mp.get_start_method(allow_none=False)!='fork':
             Nprocs = 1
@@ -326,7 +326,7 @@ class VoxScene:
         self.print(f'{Nbt=}')
 
         #clean up shared memory
-        del Nb_proc # compas: drop numpy view first (Windows mmap refuses to close otherwise)
+        del Nb_proc # soundisblue: drop numpy view first (Windows mmap refuses to close otherwise)
         Nb_proc_shm.close()
         Nb_proc_shm.unlink()
         #self.print(f'unlink')
@@ -389,7 +389,7 @@ class VoxScene:
 
         self.print(self.timer.ftoc('merge'))
 
-        # compas: symmetrise adjacency. 'Near boundary' nodes (within R_EPS*h of a surface) get
+        # soundisblue: symmetrise adjacency. 'Near boundary' nodes (within R_EPS*h of a surface) get
         # all their links cut, but their neighbours' links back to them can stay open; such a
         # neighbour then reads a frozen node (a pressure-release point that breaks the rigid
         # uniform mode and shifts low modes). A link is kept open only if both ends agree.
@@ -413,7 +413,7 @@ class VoxScene:
         mat_bn[(dv<0) & (rg.mat_side[tidx_bn]==2)] = -1
         #anything 'near boundary' mark as rigid
         mat_bn[np.all(~adj_bn,axis=-1)] = -1
-        mat_bn[new_bn] = -1 # compas: faces added by symmetrisation are rigid
+        mat_bn[new_bn] = -1 # soundisblue: faces added by symmetrisation are rigid
 
         self.print(f'Npts = {cg.Npts}, Nbl = {np.sum(mat_bn>-1)}')
 
@@ -450,9 +450,9 @@ class VoxScene:
         self.adj_bn  = adj_bn
         self.mat_bn  = mat_bn
         self.saf_bn  = saf_bn
-        self.tidx_bn = tidx_bn # compas: kept for apply_cut_cells (staircase surface-area factors)
-        self.beta_bn = None # compas: cut-cell open face fractions [Nb,6] (None = binary links)
-        self.vol_bn  = None # compas: cut-cell volume fractions [Nb]
+        self.tidx_bn = tidx_bn # soundisblue: kept for apply_cut_cells (staircase surface-area factors)
+        self.beta_bn = None # soundisblue: cut-cell open face fractions [Nb,6] (None = binary links)
+        self.vol_bn  = None # soundisblue: cut-cell volume fractions [Nb]
 
         self.print(self.timer.ftoc('calc_adj total'))
 
@@ -495,7 +495,7 @@ class VoxScene:
         h5f.create_dataset('adj_bn', data=adj_bn, **kw)
         h5f.create_dataset('mat_bn', data=mat_bn, **kw)
         h5f.create_dataset('saf_bn', data=saf_bn, **kw)
-        if self.beta_bn is not None: # compas: cut cells (see cut_cells.py)
+        if self.beta_bn is not None: # soundisblue: cut cells (see cut_cells.py)
             h5f.create_dataset('beta_bn', data=self.beta_bn, **kw)
             h5f.create_dataset('vol_bn', data=self.vol_bn, **kw)
         h5f.create_dataset('xv', data=xv, **kw) #also in cart_grid, but this one can get transformed
@@ -514,7 +514,7 @@ class VoxScene:
         #h5f.close()
 
     def apply_cut_cells(self,seed_ixyz,l2,flood=None):
-        # compas: conformal boundaries (Cartesian), replaces the binary links of boundary cells
+        # soundisblue: conformal boundaries (Cartesian), replaces the binary links of boundary cells
         from voxelizer.cut_cells import apply_cut_cells
         self.timer.tic('cut cells')
         apply_cut_cells(self,seed_ixyz,l2,flood)
@@ -533,7 +533,7 @@ class VoxScene:
         self.print('checking adj...')
         self.timer.tic('check_full')
 
-        # compas: the upstream full-map kernels (nb_check_adj_full*) asserted `~(a ^ b)`, which
+        # soundisblue: the upstream full-map kernels (nb_check_adj_full*) asserted `~(a ^ b)`, which
         # never fails, and the FCC one also pairs wrong neighbours. Check directly instead: every
         # cut link must be cut from the neighbour's side as well (non-boundary nodes are fully open).
         n_bad = count_asymmetric_links(bn_ixyz,adj_bn,np.int_(self.VV),Nx,Ny,Nz)
@@ -634,7 +634,7 @@ def nb_fill_adj_fcc(bn_ixyz,adj_bn,adj_full):
         adj_full.flat[bn_ixyz[i]] = bitmask
         #print(f'{bitmask=}, {adj_bn[i]=}')
 
-# compas: number of cut links (i -> j) whose reverse link (j -> i) is still open
+# soundisblue: number of cut links (i -> j) whose reverse link (j -> i) is still open
 def count_asymmetric_links(bn_ixyz,adj_bn,ivv,Nx,Ny,Nz):
     order = np.argsort(bn_ixyz)
     bn_s,adj_s = bn_ixyz[order],adj_bn[order]
@@ -647,7 +647,7 @@ def count_asymmetric_links(bn_ixyz,adj_bn,ivv,Nx,Ny,Nz):
     reverse_open[found] = adj_s[pos[found],(ks^1)[found]]
     return int(np.sum(reverse_open))
 
-# compas: see calc_adj -- returns (bn_ixyz, adj_bn, tidx_bn, ndist_bn, new_rows), sorted by bn_ixyz
+# soundisblue: see calc_adj -- returns (bn_ixyz, adj_bn, tidx_bn, ndist_bn, new_rows), sorted by bn_ixyz
 def symmetrise_adjacency(bn_ixyz,adj_bn,tidx_bn,ndist_bn,ivv,Nx,Ny,Nz):
     order = np.argsort(bn_ixyz)
     bn_ixyz,adj_bn,tidx_bn,ndist_bn = bn_ixyz[order],adj_bn[order],tidx_bn[order],ndist_bn[order]
@@ -679,7 +679,7 @@ def symmetrise_adjacency(bn_ixyz,adj_bn,tidx_bn,ndist_bn,ivv,Nx,Ny,Nz):
     return bn_ixyz,adj_bn,tidx_bn,ndist_bn,new_rows
 
 @nb.jit(nopython=True,parallel=False)
-def nb_check_adj_full(adj,Nx,Ny,Nz): # compas: asserts were `~(a ^ b)`, which is always truthy (never failed)
+def nb_check_adj_full(adj,Nx,Ny,Nz): # soundisblue: asserts were `~(a ^ b)`, which is always truthy (never failed)
     assert adj.shape == (Nx,Ny,Nz)
     for ix in nb.prange(1,Nx-1):
         for iy in np.arange(1,Ny-1):

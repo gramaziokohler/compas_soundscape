@@ -25,7 +25,7 @@ import {
   DEFAULT_LISTENER_ORIENTATION,
 } from '@/utils/constants';
 import { applyColorTheme, type ColorThemePreference } from '@/utils/color-theme';
-import { SIMPLE_MODE, SIMULATION_MESH_SETTINGS_DEFAULTS } from '@/utils/constants';
+import { SIMPLE_MODE, SIMULATION_MESH_SETTINGS_DEFAULTS, STORAGE_KEYS } from '@/utils/constants';
 import type { UIMode } from '@/types/sceneWorkflow';
 import type { SpeckleUploadProgress } from '@/types/speckle-models';
 import type { SimulationMeshSettings } from '@/types/simulationPreflight';
@@ -725,7 +725,7 @@ export const useUIStore = create<UIStoreState>()(
     { partialize: uiPartialize, equality: undoEquality, limit: UNDO_HISTORY_LIMIT },
     ),
   {
-    name: 'compas-ui-state',
+    name: STORAGE_KEYS.UI_STATE,
     storage: createJSONStorage(() => localStorage),
     skipHydration: true,
     // Legacy grid defaults: `#888888` (original grey default) and `''` (follow

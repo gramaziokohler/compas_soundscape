@@ -1,10 +1,10 @@
 """Prepare a PFFDTD run directory (setup + voxelisation + GPU data) from a scene dict.
 
-Replaces upstream ``sim_setup.py`` for compas use:
+Replaces upstream ``sim_setup.py`` for soundisblue use:
 - takes the scene as a dict (PFFDTD model JSON schema) and absolute material paths,
 - exposes grid spacing ``h`` and an optional Courant override (``courant``),
 - supports a silent source plus initial conditions / field snapshots
-  (written to ``compas_extra.h5``, read by the patched CUDA engine),
+  (written to ``soundisblue_extra.h5``, read by the patched CUDA engine),
 - prepares single-GPU data (no axis rotation; FCC fold + sort only).
 """
 
@@ -35,7 +35,7 @@ from voxelizer.vox_scene import VoxScene
 GRID_OFFSET_CELLS = 3.5  # upstream default; with bmin on a multiple of h, nodes sit at cell centres
 SETUP_SUBDIR = "setup"
 GPU_SUBDIR = "gpu"
-EXTRA_FILE = "compas_extra.h5"
+EXTRA_FILE = "soundisblue_extra.h5"
 IC_SLAB_POINTS = 2**24  # grid points per x-slab when evaluating initial conditions
 
 # p0(x, y, z, t) -> pressure; evaluated at t = -Ts and t = 0 to start the leapfrog scheme
@@ -81,7 +81,7 @@ class SimSpec:
     node_receivers: Optional[np.ndarray] = None
     bmin: Optional[np.ndarray] = None
     bmax: Optional[np.ndarray] = None
-    # compas: folder of cached voxelisations (shared by the voxel preview and the runs of the same
+    # soundisblue: folder of cached voxelisations (shared by the voxel preview and the runs of the same
     # geometry + grid; see _voxelise). None = always voxelise.
     vox_cache_dir: Optional[Path] = None
 
@@ -110,7 +110,7 @@ class PreparedSim:
 
 
 def _print(msg: str) -> None:
-    print(f"--COMPAS_PREPARE: {msg}", flush=True)
+    print(f"--SOUNDISBLUE_PREPARE: {msg}", flush=True)
 
 
 def fold_fcc_field(u: np.ndarray, ix0: int = 0) -> np.ndarray:

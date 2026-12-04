@@ -1,9 +1,9 @@
 ---
-description: Global rules for compas_soundscape — always active across all files
+description: Global rules for Sound is blue — always active across all files
 alwaysApply: true
 ---
 
-# Global Rules — compas_soundscape
+# Global Rules — Sound is blue
 
 These complement `AGENTS.md` (machines, gates, tiers, git flow, hard rules) and do not repeat it.
 

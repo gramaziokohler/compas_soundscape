@@ -21,12 +21,12 @@ Voxel preview job (``mode: "voxel_preview"``): voxelise only and write preview.j
 points.bin (see run_preview).
 
 stdout protocol (one line each, flushed):
-    COMPAS_PROGRESS <0-100> <message>
-    COMPAS_STAGE <name> [<json>]      (a milestone, value true unless given; "voxelised" = the
+    SOUNDISBLUE_PROGRESS <0-100> <message>
+    SOUNDISBLUE_STAGE <name> [<json>]      (a milestone, value true unless given; "voxelised" = the
                                        job's grid is built, "problems" = grid warnings for the card)
-    COMPAS_RUN <json>                 (one source's run: {"run", "step", "pct", "eta"}; step is
+    SOUNDISBLUE_RUN <json>                 (one source's run: {"run", "step", "pct", "eta"}; step is
                                        grid, prepare, solve, post or done)
-    COMPAS_ERROR <message>            (then exit code 2)
+    SOUNDISBLUE_ERROR <message>            (then exit code 2)
 If the parent process disappears (job cancelled / worker killed), the engine is killed
 and this process exits.
 """
@@ -89,17 +89,17 @@ def _vox_cache_dir(job: dict) -> Path | None:
 
 
 def emit(pct: float, msg: str) -> None:
-    print(f"COMPAS_PROGRESS {pct:.1f} {msg}", flush=True)
+    print(f"SOUNDISBLUE_PROGRESS {pct:.1f} {msg}", flush=True)
 
 
 def emit_stage(name: str, value=None) -> None:
-    print(f"COMPAS_STAGE {name}" + ("" if value is None else f" {json.dumps(value)}"), flush=True)
+    print(f"SOUNDISBLUE_STAGE {name}" + ("" if value is None else f" {json.dumps(value)}"), flush=True)
 
 
 def emit_run(run: int, step: str, pct: float | None = None, eta: float | None = None) -> None:
     """Where one source's run is (the parent shows one progress row per run)."""
     report = {"run": run, "step": step, "pct": None if pct is None else round(pct, 1), "eta": None if eta is None else round(eta)}
-    print(f"COMPAS_RUN {json.dumps(report)}", flush=True)
+    print(f"SOUNDISBLUE_RUN {json.dumps(report)}", flush=True)
 
 
 def run_problems(prep) -> list[dict]:
@@ -505,11 +505,11 @@ def main() -> int:
         else:
             run_job(job, watch)
     except EngineError as exc:
-        print(f"COMPAS_ERROR {str(exc).splitlines()[0] if str(exc) else 'engine failed'}", flush=True)
+        print(f"SOUNDISBLUE_ERROR {str(exc).splitlines()[0] if str(exc) else 'engine failed'}", flush=True)
         traceback.print_exc()
         return 2
     except Exception as exc:
-        print(f"COMPAS_ERROR {type(exc).__name__}: {exc}", flush=True)
+        print(f"SOUNDISBLUE_ERROR {type(exc).__name__}: {exc}", flush=True)
         traceback.print_exc()
         return 2
     return 0

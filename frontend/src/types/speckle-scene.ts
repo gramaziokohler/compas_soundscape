@@ -15,7 +15,7 @@ import type { ThreeSceneProps } from './three-scene';
  * Adds Speckle-specific properties for model loading and authentication.
  */
 export interface SpeckleSceneProps extends Omit<ThreeSceneProps, 'geometryData'> {
-  /** Optional: The 3D geometry data to visualize (COMPAS format) - falls back if no Speckle model */
+  /** Optional: The 3D geometry data to visualize (vertices/faces mesh) - falls back if no Speckle model */
   geometryData?: ThreeSceneProps['geometryData'];
 
   /** Speckle model URL (e.g., https://speckle.xyz/streams/streamId/objects/objectId) */

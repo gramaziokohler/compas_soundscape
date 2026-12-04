@@ -1,5 +1,5 @@
 ##############################################################################
-# compas: conformal (cut-cell finite-volume) boundaries for the Cartesian scheme.
+# soundisblue: conformal (cut-cell finite-volume) boundaries for the Cartesian scheme.
 #
 # Not part of upstream PFFDTD. The scheme reads each grid node as the centre of a cubic
 # cell of side h. Upstream gives every boundary cell its full volume and keeps or cuts

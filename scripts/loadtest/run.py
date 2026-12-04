@@ -1,5 +1,5 @@
 """
-Concurrent multi-user load test for COMPAS Soundscape.
+Concurrent multi-user load test for Sound is blue.
 
 Simulates N virtual users, each with its own identity/workspace, opening the
 page, heart-beating presence, browsing, saving/loading a soundscape and
@@ -49,7 +49,7 @@ from scenarios import (
 
 
 def parse_args() -> RunConfig:
-    p = argparse.ArgumentParser(description="COMPAS multi-user concurrent load test")
+    p = argparse.ArgumentParser(description="Sound is blue multi-user concurrent load test")
     p.add_argument("--base-url", default=DEFAULT_BASE_URL)
     p.add_argument("--users", type=int, default=DEFAULT_USERS)
     p.add_argument("--ramp", type=float, default=DEFAULT_RAMP_S, help="seconds over which users arrive")

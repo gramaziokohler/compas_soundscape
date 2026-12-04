@@ -71,7 +71,7 @@ class VoxGridBase:
     def fill(self,Nprocs=None):
         if Nprocs is None:
             Nprocs = self.nprocs
-        # compas: workers below are closures over shared state, which only works with 'fork';
+        # soundisblue: workers below are closures over shared state, which only works with 'fork';
         # on Windows (spawn) fall back to the single-process path
         if Nprocs>1 and mp.get_start_method(allow_none=False)!='fork':
             Nprocs = 1
@@ -191,7 +191,7 @@ class VoxGridBase:
             self.print(f'tribox checks={N_tribox_tests_tot} for {Ntris} tris and {Nvox} vox ({N_tribox_tests_tot/(Nvox*Ntris)*100.0:.2f} %)')
 
             #cleanup shared memory
-            del Ntris_vox, N_tribox_tests # compas: drop numpy views first (Windows mmap refuses to close otherwise)
+            del Ntris_vox, N_tribox_tests # soundisblue: drop numpy views first (Windows mmap refuses to close otherwise)
             Ntris_vox_shm.close()
             Ntris_vox_shm.unlink()
 

@@ -5,7 +5,7 @@
  * Extracted from useSoundGeneration.ts to centralize sound event creation logic.
  */
 
-import type { SoundEvent, SoundGenerationConfig, CompasGeometry } from "@/types";
+import type { SoundEvent, SoundGenerationConfig, MeshGeometry } from "@/types";
 // import { calculateSoundPositionWithSpacing, type GeometryBounds } from "@/utils/positioning"; // Bounding-box positioning removed — camera-front placement used instead
 import { DEFAULT_SOUND_CONFIG } from "@/utils/constants";
 import { cardEventId } from "@/utils/config-id";
@@ -115,9 +115,9 @@ export function createSoundEventFromUpload(
 /**
  * Create an empty geometry object.
  *
- * @returns Empty CompasGeometry with no vertices or faces
+ * @returns Empty MeshGeometry with no vertices or faces
  */
-function createEmptyGeometry(): CompasGeometry {
+function createEmptyGeometry(): MeshGeometry {
   return {
     vertices: [],
     faces: [],

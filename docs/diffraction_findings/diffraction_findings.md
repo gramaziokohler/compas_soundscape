@@ -4,7 +4,7 @@
 
 **What was tested.** The edge-diffraction models of compas_acoustics, with no diffraction as the baseline, against the measured BRAS reference scenes RS1–RS7. PFFDTD, a GPU wave solver, is the wave-based reference.
 
-**Version.** compas_acoustics `engine-integration` at `50f4685` (fork `bouiz/compas_acoustics`), driven through the compas_soundscape wrapper (`services/compas_acoustics_engine.py`).
+**Version.** compas_acoustics `engine-integration` at `50f4685` (fork `bouiz/compas_acoustics`), driven through the Sound is blue wrapper (`services/compas_acoustics_engine.py`).
 
 ---
 
@@ -377,17 +377,17 @@ The benchmark used a bounding-box version of this (`PraSpec.panels`, boxes ≤ 6
 |---|---|---|---|---|
 | 1 | BTMS in `Mono` + source pattern per contribution | `simulation_methods/pra.py`, `btms_paths` | BTMS usable in the default workflow; omnidirectional limit (findings 4–5) | ½–1 day |
 | 2 | BTMS second order with image ends + energy budget (before visibility) + reduced sample rate | `hybrid/diffraction.py` (`btms_paths`) | Thick bodies on floors (finding 3) | 1–2 days incl. the mirror-floor validation |
-| 3 | Thin-panel detection | wrapper mesh preparation (compas_soundscape) | Coverage behind plates, reflections off plate arrays (finding 2) | 1–2 days |
+| 3 | Thin-panel detection | wrapper mesh preparation (Sound is blue) | Coverage behind plates, reflections off plate arrays (finding 2) | 1–2 days |
 | 4 | Lit-zone rule for UDFA (dominant edge per obstacle, or an edge-spacing criterion) | `diffraction_paths` | Grazing over-count (finding 1) | 1 day + validation on RS7 and RS1_diffuse |
 | 5 | Wire `DoubleEdgePath` | `diffraction_paths` | Thick bodies with UDFA (cheaper than BTMS) | a few days |
-| 6 | Benchmark practice: calibrate diffraction runs with the no-diffraction gain | benchmark | Hidden over-counts (section 2.2) | done in the compas_soundscape benchmark (uncommitted) |
+| 6 | Benchmark practice: calibrate diffraction runs with the no-diffraction gain | benchmark | Hidden over-counts (section 2.2) | done in the Sound is blue benchmark (uncommitted) |
 
 ---
 
 ## Appendix A — Reproduction
 
-- **Benchmark driver:** `backend/tests/benchmarks/bras/bras_final.py` (compas_soundscape). Outputs go to `compas_soundscape_benchmarks/bras/final/<scene>/` (`results.json`, `report.md`, `plots/`).
-- **Shared gain and panels:** `FinalSpec.ga_shared_gain`; `PraSpec.panels` / `bras_geometry.panel_boxes` (uncommitted in compas_soundscape).
+- **Benchmark driver:** `backend/tests/benchmarks/bras/bras_final.py` (Sound is blue). Outputs go to `compas_soundscape_benchmarks/bras/final/<scene>/` (`results.json`, `report.md`, `plots/`).
+- **Shared gain and panels:** `FinalSpec.ga_shared_gain`; `PraSpec.panels` / `bras_geometry.panel_boxes` (uncommitted in Sound is blue).
 - **BTMS test:** a scratch script patching `Mono._with_diffraction` in-process (with `parallel=False`) to render `btms_paths` contributions. Outputs are in `compas_soundscape_benchmarks/bras/btms_test/RS6/` (`summary.json`, cached responses). The UDFA-without-pattern variant uses the same patch with `diffraction_paths(..., source_gain=None)`.
 - **Box versus panel:** a compas_acoustics-only re-run of RS2–RS5 written to the benchmark cache (`<scene>/f2500/runs`).
 - **Figures:** generated from the files above; figures 10–18 are the benchmark's own plots, from the run with boxes and one gain per engine.

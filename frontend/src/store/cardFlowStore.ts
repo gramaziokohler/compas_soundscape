@@ -174,7 +174,7 @@ export const useCardFlowStore = create<CardFlowState>()(
     { partialize: cardFlowPartialize, equality: undoEquality, limit: UNDO_HISTORY_LIMIT },
   ),
   {
-    name: 'compas-cardflow-state',
+    name: 'soundisblue-cardflow-state',
     storage: cardFlowStorage,
     skipHydration: true,
   },

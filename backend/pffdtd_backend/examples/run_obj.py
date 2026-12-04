@@ -308,7 +308,7 @@ def main() -> int:
     anim_prep = prepare(SimSpec(sim_dir=out / "anim_run", scene=scene, duration=args.anim_duration, h=h,
                                 mat_files=mat_files, Tc=TC, rh=RH, source_signal=pulse))
     stride = max(1, anim_prep.Nt // args.frames)
-    with h5py.File(anim_prep.gpu_dir / "compas_extra.h5", "w") as f:
+    with h5py.File(anim_prep.gpu_dir / "soundisblue_extra.h5", "w") as f:
         f.create_dataset("snap_steps", data=np.arange(0, anim_prep.Nt, stride, dtype=np.int64))
     run_engine(anim_prep.gpu_dir, "double")
     path = animate_field(anim_prep, rcv[2] if args.slice_z is None else args.slice_z, src, rcv, out, args.fps, args.show)

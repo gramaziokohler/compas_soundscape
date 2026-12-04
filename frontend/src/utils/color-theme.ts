@@ -7,10 +7,10 @@
 export type ColorThemePreference = 'system' | 'light' | 'dark';
 export type ResolvedColorTheme = 'light' | 'dark';
 
-export const COLOR_THEME_STORAGE_KEY = 'compas-color-theme';
+export const COLOR_THEME_STORAGE_KEY = 'soundisblue-color-theme';
 
 /** Dispatched on window after `applyColorTheme` updates `html[data-theme]`. */
-export const COLOR_THEME_EVENT = 'compas-color-theme';
+export const COLOR_THEME_EVENT = 'soundisblue-color-theme';
 
 export function isColorThemePreference(value: string | null): value is ColorThemePreference {
   return value === 'system' || value === 'light' || value === 'dark';

@@ -9,7 +9,7 @@
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
     <Version>0.1.0</Version>
     <Title>CompasAcoustics</Title>
-    <Description>Pyroomacoustics room simulation component for the COMPAS soundscape backend.</Description>
+    <Description>Pyroomacoustics room simulation component for the Sound is blue backend.</Description>
     <Company>COMPAS</Company>
     <Product>CompasAcoustics</Product>
     <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>

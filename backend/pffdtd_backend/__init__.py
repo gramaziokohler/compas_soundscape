@@ -1,4 +1,4 @@
-"""Vendored PFFDTD (Brian Hamilton, MIT) plus the compas driver around it.
+"""Vendored PFFDTD (Brian Hamilton, MIT) plus the soundisblue driver around it.
 
 Upstream sources live in ``python/`` (setup, voxelizer, materials, numpy engine)
 and ``c_cuda/`` (CUDA engine). See VENDORED.md for the local modifications.

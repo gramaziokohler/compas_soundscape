@@ -15,7 +15,7 @@ import { JOB_RECOVERY_MAX_AGE_MS } from '@/utils/constants';
  * the backend job hash, so other members of a shared workspace — whose browsers
  * have no local record — can reattach the job to the same cards.
  */
-const STORAGE_KEY = 'compas-inflight-jobs';
+const STORAGE_KEY = 'soundisblue-inflight-jobs';
 
 /**
  * Records are kept for JOB_RECOVERY_MAX_AGE_MS after submission: a simulation can

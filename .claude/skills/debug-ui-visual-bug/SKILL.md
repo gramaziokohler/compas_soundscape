@@ -155,7 +155,7 @@ Minified bundles are usually one giant line per module — ripgrep/Grep can sile
 lines, so use Python string search instead. This is how the `@speckle/viewer` internals below were
 found.
 
-## Repo-specific environment gotchas (compas_soundscape)
+## Repo-specific environment gotchas (Sound is blue)
 
 - **Shell sandbox**: Windows sandbox policy fails plain commands ("Sandbox policy
   'workspace_readwrite' is not supported... Windows sandbox helper only provides network proxy").

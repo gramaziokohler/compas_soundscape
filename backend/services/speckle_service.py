@@ -69,6 +69,8 @@ from config.constants import (
     SPECKLE_GRAPHQL_TIMEOUT_S,
     SPECKLE_MATERIALIZING_MESSAGE,
     SPECKLE_UNITLESS_SOURCE_APPS,
+    SPECKLE_LEGACY_COPY_SOURCE_APP,
+    SPECKLE_LEGACY_COPY_SOURCE_APPS,
     SPECKLE_UNITLESS_METRE_MAX_EXTENT,
     REDIS_URL,
 )
@@ -590,7 +592,7 @@ class SpeckleService:
                         model_id=bundle_model_id,
                         object_id=legacy_object_id,
                         message=message,
-                        source_application="compas-soundscape",
+                        source_application=SPECKLE_LEGACY_COPY_SOURCE_APP,
                     )
                 )
 
@@ -662,7 +664,7 @@ class SpeckleService:
             # A copy we materialized before the geometry fix (or, for a unitless OBJ
             # source, before the units fix) → re-materialize from the newest bundle
             # version still present in the model.
-            if source_app == "compas-soundscape":
+            if source_app in SPECKLE_LEGACY_COPY_SOURCE_APPS:
                 bundle_version = next(
                     (
                         v
@@ -1852,10 +1854,15 @@ class SpeckleService:
         if getattr(version, "author_user", None):
             author_name = version.author_user.name
 
+        # The stamp on our own legacy copies is bookkeeping, not the file's origin: never shown.
+        source_application = getattr(version, "source_application", None)
+        if source_application in SPECKLE_LEGACY_COPY_SOURCE_APPS:
+            source_application = None
+
         return {
             "id": version.id,
             "message": getattr(version, "message", None),
-            "source_application": getattr(version, "source_application", None),
+            "source_application": source_application,
             "referenced_object": getattr(version, "referenced_object", None),
             "preview_url": getattr(version, "preview_url", None),
             "created_at": (
