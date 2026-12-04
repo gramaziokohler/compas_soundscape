@@ -5,6 +5,7 @@
  * The job keeps running with the recommended fitted parameters (backend utils/hybrid_wave_fit.py);
  * this shows why, and the two options: conservative (keeps the wave part's accuracy) and optimized
  * (keeps more of the band in the wave solver), one marked "Recommended", the running one "Running".
+ * An "OK" badge next to the recommended option dismisses the whole notice (keeps the run as is).
  * Clicking the other one asks "Do you want to restart the simulation with this?" and, on yes, sets the
  * card to it and restarts (`onChoose`). With no option that runs, only the message shows.
  *
@@ -42,6 +43,8 @@ function optionSummary(option: HybridWaveOption): string {
 
 export function HybridWaveFitNotice({ adjustment, running, onChoose }: HybridWaveFitNoticeProps) {
   const [confirming, setConfirming] = useState<HybridWaveOption | null>(null);
+  const [dismissed, setDismissed] = useState(false);
+  if (dismissed) return null;
   const title = adjustment.reason === 'gpu' ? 'The wave grid does not fit the GPU' : 'A source or listener is close to a surface';
   return (
     <div className="notice-bar card-stack--md flex-col items-stretch" style={{ '--notice-color': 'var(--color-warning)' } as CSSProperties} role="status">
@@ -57,14 +60,14 @@ export function HybridWaveFitNotice({ adjustment, running, onChoose }: HybridWav
           {adjustment.options.map((option) => {
             const applied = option.key === adjustment.applied;
             const canPick = !applied && !!onChoose;
+            const recommended = option.key === adjustment.recommended;
             return (
+              <div key={option.key} className="relative" role="listitem">
               <button
-                key={option.key}
                 type="button"
-                role="listitem"
                 disabled={!canPick}
                 onClick={() => canPick && setConfirming(option)}
-                className="card-field rounded border px-2 py-1 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-secondary-lighter"
+                className="card-field w-full rounded border px-2 py-1 text-left transition-colors enabled:cursor-pointer enabled:hover:bg-secondary-lighter"
                 style={{
                   borderColor: applied ? 'var(--color-warning)' : 'var(--color-border-strong)',
                   backgroundColor: confirming?.key === option.key ? 'var(--color-secondary-lighter)' : 'transparent',
@@ -73,12 +76,18 @@ export function HybridWaveFitNotice({ adjustment, running, onChoose }: HybridWav
               >
                 <span className="flex flex-wrap items-center gap-1">
                   <span className="text-xs font-semibold leading-4">{OPTION_TITLE[option.key]}</span>
-                  {option.key === adjustment.recommended && <Badge variant="success">Recommended</Badge>}
+                  {recommended && <Badge variant="success">Recommended</Badge>}
                   {applied && <Badge variant="warning">{running ? 'Running' : 'Used'}</Badge>}
                 </span>
                 <span className="text-xxs leading-4">{option.label}</span>
                 <span className="text-xxs leading-4 text-secondary-hover">{option.detail}</span>
               </button>
+              {recommended && (
+                <Badge variant="success" onClick={() => setDismissed(true)} className="absolute right-2 top-1">
+                  OK
+                </Badge>
+              )}
+              </div>
             );
           })}
         </div>
