@@ -5,14 +5,10 @@ POST /api/analyze-sound-events
   Saves uploaded file, enqueues a "sed" job on the Redis job store, returns
   {job_id, position, total} immediately. Poll/cancel via
   GET/POST /api/jobs/{job_id}(/cancel) — see routers/jobs.py.
-
-GET  /api/sed-model-info
-  Static YAMNet model info (no model loading required).
 """
 
 import os
 import uuid
-from pathlib import Path
 
 from fastapi import APIRouter, File, UploadFile, HTTPException, Form, Request
 
@@ -20,9 +16,6 @@ from services.job_store import job_store
 from models.schemas import JobEnqueueResponse
 from config.constants import (
     TEMP_UPLOADS_DIR,
-    TARGET_SAMPLE_RATE,
-    FRAME_HOP_SECONDS,
-    FRAME_WINDOW_SECONDS,
     JOB_TYPE_SED,
 )
 
@@ -68,15 +61,4 @@ async def analyze_sound_events(
     view = await job_store.get(job_id)
     print(f"SED analysis {job_id} queued at position {view.position} of {view.total}")
     return JobEnqueueResponse(job_id=job_id, position=view.position or 1, total=view.total or 1)
-
-
-@router.get("/api/sed-model-info")
-async def get_sed_model_info():
-    return {
-        "model_name": "YAMNet",
-        "num_classes": 521,
-        "sample_rate": TARGET_SAMPLE_RATE,
-        "frame_hop_seconds": FRAME_HOP_SECONDS,
-        "frame_window_seconds": FRAME_WINDOW_SECONDS,
-    }
 

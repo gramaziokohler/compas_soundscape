@@ -42,18 +42,15 @@ import {
   selectAudioMode,
   isSupportedChannelCount,
   getAmbisonicOrderFromChannels,
-  isAmbisonicOrderSupported,
-  getModeDescription
+  isAmbisonicOrderSupported
 } from './utils/mode-selector';
-import type { IRState, NoIRPreferences, ModeSelectionResult } from './utils/mode-selector';
-import { crossfadeModes, safeDisconnect, safeConnect } from './utils/mode-transition';
+import type { IRState, NoIRPreferences } from './utils/mode-selector';
+import { crossfadeModes, safeConnect } from './utils/mode-transition';
 import { computePositionKey, directivityKeySuffix, isDirectionalSourceKey } from '@/utils/positionKey';
 import { resolveRealtimeDirectivity } from './utils/source-directivity';
 import type { SoundDirectivity } from '@/types/directivity';
 import { SIMULATION_POSITION_MATCH_THRESHOLD } from '@/utils/constants';
 import {
-  AudioErrorType,
-  createAudioError,
   handleIRLoadFailure,
   handleUnsupportedChannelCount,
   handleUnsupportedAmbisonicOrder,
@@ -61,7 +58,6 @@ import {
   logAudioError,
   recoverFromError
 } from './utils/error-handling';
-import type { AudioError } from './utils/error-handling';
 import {
   decodeAudioFile,
   getAudioFileMetadata,
@@ -69,7 +65,7 @@ import {
   formatAudioBufferInfo
 } from './utils/audio-file-decoder';
 import { decodeAudioAllChannels } from './utils/wav-multichannel';
-import { AUDIO_CONTROL, AUDIO_SAMPLE_RATE, MEMORY_UNITS, DEFAULT_SPEED_OF_SOUND, API_BASE_URL, IR_SWAP } from '@/utils/constants';
+import { AUDIO_CONTROL, AUDIO_SAMPLE_RATE, DEFAULT_SPEED_OF_SOUND, API_BASE_URL, IR_SWAP } from '@/utils/constants';
 import { registerOutputDeviceTarget } from './output-device';
 import type { AudioContextHealth, AudioMemoryStats } from '@/types';
 import { OutputLevelMeter } from './utils/output-level-meter';
@@ -120,7 +116,6 @@ export class AudioOrchestrator implements IAudioOrchestrator {
 
   // Receiver mode state
   private isReceiverModeActive: boolean = false;
-  private receiverId: string | null = null;
   private hasReceiversInScene: boolean = false;
 
   // Simulation-based acoustics state
@@ -226,7 +221,6 @@ export class AudioOrchestrator implements IAudioOrchestrator {
   };
 
   // Error handling
-  private lastError: AudioError | null = null;
   private warnings: string[] = [];
 
   // Initialization state
@@ -1309,7 +1303,6 @@ export class AudioOrchestrator implements IAudioOrchestrator {
    */
   setReceiverMode(isActive: boolean, receiverId?: string, hasReceivers?: boolean): void {
     this.isReceiverModeActive = isActive;
-    this.receiverId = receiverId || null;
     if (hasReceivers !== undefined) {
       this.hasReceiversInScene = hasReceivers;
     }

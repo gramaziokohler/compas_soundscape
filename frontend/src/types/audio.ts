@@ -14,9 +14,6 @@ import * as THREE from "three";
 // Standard position type - use THREE.Vector3 everywhere
 export type Position = THREE.Vector3;
 
-// Position tuple for interfaces that need array format
-export type PositionTuple = [number, number, number];
-
 /**
  * Sound Metadata
  * Lightweight metadata structure for sound tracking (replaces THREE.PositionalAudio)
@@ -33,21 +30,6 @@ export interface SoundMetadata {
     prompt_index?: number;
     [key: string]: any; // Allow additional metadata
   };
-}
-
-export interface WAVHeader {
-  sampleRate: number;
-  channels: number;
-  bitsPerSample: number;
-  dataOffset: number;
-  dataSize: number;
-}
-
-export interface WAVParseResult {
-  sampleRate: number;
-  numberOfChannels: number;
-  bitsPerSample: number;
-  audioData: Float32Array[];
 }
 
 /**
@@ -173,7 +155,7 @@ export interface TimelinePlaybackState {
  */
 
 // IR Format types
-export type IRFormat = "mono" | "binaural" | "foa" | "soa" | "toa";
+type IRFormat = "mono" | "binaural" | "foa" | "soa" | "toa";
 
 // Ambisonic order types
 export type AmbisonicOrder = 1 | 2 | 3; // First-order, Second-order, or Third-order
@@ -233,22 +215,6 @@ export interface ImpulseResponseMetadata {
   acoustic_parameters_bands?: IRBandMetrics; // the same analysis per octave band
   normalizationConvention?: 'N3D' | 'SN3D'; // Ambisonic normalization scheme (simulation metadata)
   channelOrdering?: 'AmbiX' | 'FuMa' | 'ACN'; // Ambisonic channel ordering (AmbiX=W,Y,Z,X, FuMa=W,X,Y,Z)
-}
-
-// Auralization Settings
-export interface AuralizationSettings {
-  enabled: boolean;
-  irId: string | null;
-  irFormat: IRFormat | null;
-  wetGain: number; // 0-1
-  dryGain: number; // 0-1
-}
-
-// Ambisonic Encoding Result
-export interface AmbisonicEncodedBuffer {
-  buffer: AudioBuffer;
-  order: AmbisonicOrder;
-  channels: number;
 }
 
 // 3D Position
@@ -316,17 +282,6 @@ export interface AmbisonicSendStatus {
   error?: string;
 }
 
-// Ambisonic Encoding Coefficients (FOA)
-export interface FOACoefficients {
-  W: number;
-  X: number;
-  Y: number;
-  Z: number;
-}
-
-// Ambisonic Encoding Coefficients (TOA) - 16 coefficients
-export type TOACoefficients = number[]; // Array of 16 values
-
 /**
  * ShoeBox Acoustics Types (Google Resonance Audio)
  */
@@ -346,16 +301,6 @@ export interface ResonanceRoomDimensions {
   width: number;   // X dimension
   height: number;  // Y dimension
   depth: number;   // Z dimension
-}
-
-// ShoeBox Acoustics source configuration
-export interface ResonanceSourceConfig {
-  gain?: number;                    // Source volume (0-1)
-  rolloff?: string;                 // Distance attenuation model ('logarithmic', 'linear', 'none')
-  minDistance?: number;             // Minimum distance for attenuation (meters)
-  maxDistance?: number;             // Maximum distance for attenuation (meters)
-  directivityPattern?: number;      // Directivity pattern (0 = omnidirectional, 1 = cardioid)
-  directivitySharpness?: number;    // Directivity sharpness (0-1)
 }
 
 // ShoeBox Acoustics configuration
@@ -401,14 +346,6 @@ export enum AudioMode {
   // IR mode (3 DOF rotation, static position)
   // Handles all IR types: Mono (1ch), Stereo (2ch), FOA (4ch), SOA (9ch), TOA (16ch)
   AMBISONIC_IR = 'ambisonic_ir'         // All IR convolution → rotator → binaural decoder
-}
-
-/**
- * Output decoder types
- * Note: Binaural-only in current workflow (stereo removed)
- */
-export enum OutputDecoderType {
-  BINAURAL_HRTF = 'binaural_hrtf'     // HRTF-based binaural for headphones
 }
 
 /**
@@ -464,16 +401,6 @@ export interface AuralizationConfig {
   normalize: boolean;
 }
 
-/**
- * WAV Parse Result (for custom WAV parser)
- */
-export interface WAVParseResult {
-  sampleRate: number;
-  numberOfChannels: number;
-  bitsPerSample: number;
-  audioData: Float32Array[];
-}
-
 
 // ============================================================================
 // Low-output diagnostics (AudioOrchestrator.getOutputDiagnostics → hint popover)
@@ -527,7 +454,7 @@ export type LowOutputHintId =
   | 'too-far'
   | 'generic';
 
-export type LowOutputHintAction =
+type LowOutputHintAction =
   | 'resume-audio'
   | 'raise-master'
   | 'unmute-all'

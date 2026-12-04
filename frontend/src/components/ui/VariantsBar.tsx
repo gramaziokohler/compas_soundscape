@@ -30,7 +30,7 @@
 import { RefreshCw } from 'lucide-react';
 import { DashedAddButton } from '@/components/ui/DashedAddButton';
 
-export interface VariantsBarItem {
+interface VariantsBarItem {
   /** Stable React key for the square. */
   key: string;
   /** Tooltip text (speech-line text for TTS, letter for generated variants). */

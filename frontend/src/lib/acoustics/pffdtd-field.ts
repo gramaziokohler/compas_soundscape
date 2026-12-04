@@ -9,7 +9,7 @@
 import type { PffdtdFieldBlock, PffdtdLegendBounds } from '@/types/pffdtd';
 
 /** Finite min / max of an SPL map (dB); null when nothing is finite. */
-export function splRange(spl: Float32Array): { min: number; max: number } | null {
+function splRange(spl: Float32Array): { min: number; max: number } | null {
   let min = Infinity;
   let max = -Infinity;
   for (let i = 0; i < spl.length; i++) {
@@ -66,7 +66,7 @@ export function applyLegendBounds(
 }
 
 /** Number of int8 samples per animation frame. */
-export function frameSize(nx: number, ny: number): number {
+function frameSize(nx: number, ny: number): number {
   return nx * ny;
 }
 

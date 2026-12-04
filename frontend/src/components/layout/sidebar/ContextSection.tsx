@@ -366,7 +366,7 @@ export function ContextSection({
 
   // Build action button state for a context card
   const getActionButton = useCallback(
-    (config: AnalysisConfig, originalIndex: number) => {
+    (config: AnalysisConfig, _originalIndex: number) => {
       switch (config.type) {
         case 'audio': {
           const audioConfig = config as AudioAnalysisConfig;
@@ -509,7 +509,7 @@ export function ContextSection({
           canRemove={true}
           closeButtonTitle="Remove"
           onToggleExpand={(i) => onToggleExpand(i)}
-          onUpdateConfig={(i, updates) => onUpdateConfig(originalIndex, updates)}
+          onUpdateConfig={(_i, updates) => onUpdateConfig(originalIndex, updates)}
           onRemove={() => onRemoveConfig(originalIndex)}
           error={config.error || null}
           onDismissError={() => onUpdateConfig(originalIndex, { error: null })}

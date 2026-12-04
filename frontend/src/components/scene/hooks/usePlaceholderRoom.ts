@@ -12,7 +12,6 @@ import {
 } from '@/lib/three/placeholder-room-manager';
 
 export {
-  getPlaceholderRoomBounds,
   getSandboxFramingBounds,
   getSandboxStageBounds,
   fitCameraToBounds,

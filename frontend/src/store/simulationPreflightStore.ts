@@ -83,7 +83,6 @@ export interface SimulationPreflightStoreState {
   /** Run (or re-run) the preflight for a card; resolves with the final entry. */
   runPreflight: (args: RunPreflightArgs) => Promise<PreflightEntry>;
   cancelPreflight: (configId: string) => void;
-  clearEntry: (configId: string) => void;
   setPreviewConfig: (configId: string | null) => void;
   setViewMode: (mode: PreflightViewMode) => void;
   toggleFilter: (key: keyof PreflightFilters) => void;
@@ -204,17 +203,6 @@ export const useSimulationPreflightStore = create<SimulationPreflightStoreState>
           const jobId = get().entries[configId]?.jobId;
           if (jobId) apiService.cancelSimulationPreflight(jobId).catch(console.warn);
           patch(configId, { status: 'idle', statusText: 'Cancelled' }, 'preflight/cancel');
-        },
-
-        clearEntry: (configId) => {
-          stopPoller(configId);
-          set((s) => {
-            const { [configId]: _removed, ...rest } = s.entries;
-            return {
-              entries: rest,
-              previewConfigId: s.previewConfigId === configId ? null : s.previewConfigId,
-            };
-          }, false, 'preflight/clear');
         },
 
         setPreviewConfig: (configId) =>

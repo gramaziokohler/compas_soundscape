@@ -45,9 +45,6 @@ export interface SoundConfigContentProps {
 export function SoundConfigContent({
   config,
   index,
-  isSoundGenerating,
-  isLinkingEntity,
-  linkingConfigIndex,
   onUpdateConfig,
   onUploadAudio,
   onClearUploadedAudio,

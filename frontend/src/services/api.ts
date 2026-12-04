@@ -6,7 +6,7 @@ import type { GridHeatmapDocument, GridPointIRResponse } from '@/types/gridHeatm
 import type { AcousticPathsPayload } from '@/types/acousticPaths';
 import { API_BASE_URL, JOB_NOT_FOUND_ERROR, SCENE_EDIT, SHARE_VIEW, SPECKLE_DIRECT_UPLOAD, SPECKLE_INGESTION } from '@/utils/constants';
 import { isShareViewActive, useShareViewStore } from '@/store/shareViewStore';
-import type { MeshGeometry, SoundEvent, SoundGenerationConfig, FileUploadResponse, JobType, JobRecord, FinishedSimulation, UserPreferences, BugReportPayload, BugReportCreated, ClientDiagnosticEvent, SceneEditRequestBody } from '@/types';
+import type { MeshGeometry, SoundGenerationConfig, FileUploadResponse, JobType, JobRecord, FinishedSimulation, UserPreferences, BugReportPayload, BugReportCreated, ClientDiagnosticEvent, SceneEditRequestBody } from '@/types';
 import { recordFailedRequest } from '@/lib/diagnostics/diagnosticsBuffer';
 import type { TtsCustomVoice, TtsCustomVoiceCreateRequest, TtsDialectsResponse, TtsLanguageMatch } from '@/types/ttsLanguage';
 import type { ImpulseResponseMetadata, IRMetricBlocks } from '@/types/audio';
@@ -19,7 +19,6 @@ import type {
   DirectivityRecord,
   SoundDirectivity,
 } from '@/types/directivity';
-import type { ModalAnalysisRequest, ModalAnalysisResult } from '@/types/modal';
 import type {
   SpeckleProjectModelsResponse,
   SpeckleLatestReady,
@@ -365,13 +364,13 @@ async function responseErrorDetail(response: Response, fallback: string): Promis
   return fallback;
 }
 
-export interface ServiceVersionInfo {
+interface ServiceVersionInfo {
   name: string;
   version: string;
   device?: string;
 }
 
-export interface LLMProviderInfo {
+interface LLMProviderInfo {
   name: string;
   version: string | null;
   installed: boolean;
@@ -536,23 +535,6 @@ export const apiService = {
     );
     if (!response.ok) {
       throw new Error('Failed to resolve identity');
-    }
-    return response.json();
-  },
-
-  async setDisplayName(displayName: string): Promise<CurrentUser> {
-    const response = await fetchWithErrorHandling(
-      `${API_BASE_URL}/api/me/display-name`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ display_name: displayName }),
-      },
-      'Set display name'
-    );
-    if (!response.ok) {
-      const err = await response.json().catch(() => ({ detail: 'Failed to set display name' }));
-      throw new Error(err.detail || 'Failed to set display name');
     }
     return response.json();
   },
@@ -1142,12 +1124,6 @@ export const apiService = {
     return { ...legacy, result: Array.isArray(job.result) ? (job.result as TtsCustomVoice[]) : null };
   },
 
-  async listTtsCustomVoices(): Promise<TtsCustomVoice[]> {
-    const response = await fetchWithErrorHandling(`${API_BASE_URL}/api/tts/custom-voices`, undefined, 'Custom voices');
-    if (!response.ok) return [];
-    return response.json();
-  },
-
   async deleteTtsCustomVoice(voiceId: string): Promise<void> {
     const response = await fetchWithErrorHandling(
       `${API_BASE_URL}/api/tts/custom-voices/${encodeURIComponent(voiceId)}`,
@@ -1448,58 +1424,6 @@ export const apiService = {
     }
   },
 
-  // Modal Analysis
-
-  /**
-   * Perform modal analysis on a mesh to find resonant frequencies
-   */
-  async analyzeModal(request: ModalAnalysisRequest): Promise<ModalAnalysisResult> {
-    try {
-      const response = await fetchWithErrorHandling(
-        `${API_BASE_URL}/api/modal-analysis/analyze`,
-        {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(request),
-        },
-        'Modal analysis'
-      );
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({ detail: 'Modal analysis failed' }));
-        throw new Error(error.detail || 'Modal analysis failed');
-      }
-
-      return response.json();
-    } catch (error) {
-      handleApiError(error, 'Modal analysis');
-    }
-  },
-
-  /**
-   * Get available material presets for modal analysis
-   */
-  async getModalMaterials(): Promise<{
-    materials: Record<string, { young_modulus: number; poisson_ratio: number; density: number }>;
-    description: Record<string, string>;
-  }> {
-    try {
-      const response = await fetchWithErrorHandling(
-        `${API_BASE_URL}/api/modal-analysis/materials`,
-        undefined,
-        'Get modal materials'
-      );
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch modal materials');
-      }
-
-      return response.json();
-    } catch (error) {
-      handleApiError(error, 'Get modal materials');
-    }
-  },
-
   // Pyroomacoustics Acoustic Simulation
 
   /**
@@ -1661,82 +1585,6 @@ export const apiService = {
     );
     if (!response.ok) throw new Error(await responseErrorDetail(response, 'Failed to load the preview'));
     return response.json();
-  },
-
-  /**
-   * Run Pyroomacoustics simulation
-   * 
-   * @param file - 3D model file (3dm, obj, or ifc)
-   * @param simulationName - Name for the simulation
-   * @param settings - Simulation settings (max_order, ray_tracing, air_absorption)
-   * @param sourceReceiverPairs - Array of source-receiver position pairs
-   * @param faceMaterialAssignments - Map of face index to material ID
-   */
-  async runPyroomacousticsSimulation(
-    file: File,
-    simulationName: string,
-    settings: {
-      max_order: number;
-      ray_tracing: boolean;
-      air_absorption: boolean;
-      n_rays: number;
-      scattering: number;
-      simulation_mode: string;
-      enable_grid?: boolean;
-    },
-    sourceReceiverPairs: Array<{
-      source_position: number[];
-      receiver_position: number[];
-      source_id: string;
-      receiver_id: string;
-    }>,
-    faceMaterialAssignments: Record<number, string>,
-    excludedLayers?: string[]
-  ): Promise<{
-    simulation_id: string;
-    message: string;
-    ir_files: string[];
-    results_file: string;
-    grid_plot_file?: string;
-  }> {
-    try {
-      const formData = new FormData();
-      formData.append('model_file', file);
-      formData.append('simulation_name', simulationName);
-      formData.append('max_order', settings.max_order.toString());
-      formData.append('ray_tracing', settings.ray_tracing.toString());
-      formData.append('air_absorption', settings.air_absorption.toString());
-      formData.append('n_rays', settings.n_rays.toString());
-      formData.append('scattering', settings.scattering.toString());
-
-      formData.append('simulation_mode', settings.simulation_mode);
-      formData.append('enable_grid', (settings.enable_grid ?? false).toString());
-
-      formData.append('source_receiver_pairs', JSON.stringify(sourceReceiverPairs));
-      formData.append('face_materials', JSON.stringify(faceMaterialAssignments));
-
-      if (excludedLayers && excludedLayers.length > 0) {
-        formData.append('excludedLayers', JSON.stringify(excludedLayers));
-      }
-
-      const response = await fetchWithErrorHandling(
-        `${API_BASE_URL}/api/pyroomacoustics/run-simulation`,
-        {
-          method: 'POST',
-          body: formData
-        },
-        'Run Pyroomacoustics simulation'
-      );
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({ detail: 'Simulation failed' }));
-        throw new Error(error.detail || 'Simulation failed');
-      }
-
-      return response.json();
-    } catch (error) {
-      handleApiError(error, 'Run Pyroomacoustics simulation');
-    }
   },
 
   /**
@@ -2505,30 +2353,6 @@ export const apiService = {
     return response.json();
   },
 
-  /**
-   * Load a specific Speckle model by object ID
-   * @param objectId - The Speckle object ID to load
-   * @returns Speckle model data
-   */
-  async loadSpeckleModel(objectId: string): Promise<any> {
-    try {
-      const response = await fetchWithErrorHandling(
-        `${API_BASE_URL}/api/speckle/models/${objectId}`,
-        undefined,
-        'Load Speckle model'
-      );
-
-      if (!response.ok) {
-        const error = await response.json().catch(() => ({ detail: 'Failed to load Speckle model' }));
-        throw new Error(error.detail || 'Failed to load Speckle model');
-      }
-
-      return response.json();
-    } catch (error) {
-      handleApiError(error, 'Load Speckle model');
-    }
-  },
-
   // Soundscape Data Persistence
 
   /**
@@ -2933,7 +2757,7 @@ export const apiService = {
     return response.json();
   },
 
-  async getJobStatus(jobType: JobType, jobId: string): Promise<{
+  async getJobStatus(_jobType: JobType, jobId: string): Promise<{
     completed: boolean;
     cancelled: boolean;
     error: string | null;

@@ -8,7 +8,7 @@ import { captureStudySnapshot } from '@/lib/study/snapshot';
 import { currentStudyListeningScope, readStudyListeningContext } from '@/lib/study/listeningTracker';
 import { STUDY_LOG } from '@/utils/constants';
 
-export type MomentStatus = 'idle' | 'capturing' | 'ready' | 'saving' | 'saved' | 'error';
+type MomentStatus = 'idle' | 'capturing' | 'ready' | 'saving' | 'saved' | 'error';
 
 export interface UseMomentCaptureResult {
   state: {

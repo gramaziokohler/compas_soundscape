@@ -45,11 +45,11 @@ export const PREFLIGHT_FACE_CLASS = {
   INTERIOR: 1,
   SKIPPED: 2,
 } as const;
-export type PreflightFaceClass = (typeof PREFLIGHT_FACE_CLASS)[keyof typeof PREFLIGHT_FACE_CLASS];
+type PreflightFaceClass = (typeof PREFLIGHT_FACE_CLASS)[keyof typeof PREFLIGHT_FACE_CLASS];
 
-export type PreflightSeedStatus = 'inside' | 'leaky' | 'outside';
+type PreflightSeedStatus = 'inside' | 'leaky' | 'outside';
 
-export interface PreflightSeed {
+interface PreflightSeed {
   id: string;
   kind: 'source' | 'receiver';
   position: [number, number, number];
@@ -59,7 +59,7 @@ export interface PreflightSeed {
   enclosure: number;
 }
 
-export interface PreflightLoop {
+interface PreflightLoop {
   id: number;
   /** Flat [x0,y0,z0, x1,y1,z1, ...] segment pairs. */
   segments: number[];
@@ -69,12 +69,12 @@ export interface PreflightLoop {
   leaking: boolean;
 }
 
-export interface PreflightLeakRay {
+interface PreflightLeakRay {
   origin: [number, number, number];
   end: [number, number, number];
 }
 
-export interface PreflightBlockedPath {
+interface PreflightBlockedPath {
   source_id: string;
   receiver_id: string;
   segment: [[number, number, number], [number, number, number]];
@@ -131,7 +131,7 @@ export interface PreflightPayload {
   diffraction_edges?: PreflightDiffractionEdge[] | null;
 }
 
-export interface PreflightDiffractionEdge {
+interface PreflightDiffractionEdge {
   /** [x0, y0, z0, x1, y1, z1] in model coordinates. */
   segment: number[];
   /** 'obstacle': an object inside the room; 'boundary': a corner of the room itself. */
@@ -177,7 +177,7 @@ export interface PreflightFilters {
   diffractionEdges: boolean;
 }
 
-export type PreflightRunStatus = 'idle' | 'running' | 'done' | 'error';
+type PreflightRunStatus = 'idle' | 'running' | 'done' | 'error';
 
 export interface PreflightEntry {
   status: PreflightRunStatus;

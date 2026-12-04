@@ -9,7 +9,6 @@ from config.constants import ACOUSTICS_ENGINE_DEFAULT
 from config.constants import CA_AIR_HUMIDITY_DEFAULT
 from config.constants import CA_DIFFRACTION_DEFAULT
 from config.constants import CA_RAY_ENERGY_THRESHOLD_DB_DEFAULT
-from config.constants import AUDIO_SAMPLE_RATE
 from config.constants import BUG_REPORT_MAX_DESCRIPTION_CHARS
 from config.constants import CLIENT_DIAGNOSTICS_MAX_TEXT_CHARS
 from config.constants import CUSTOM_MATERIAL_CATEGORY
@@ -58,13 +57,6 @@ from pydantic import BaseModel
 from pydantic import Field
 from pydantic import field_validator
 from pydantic import model_validator
-
-
-class PromptRequest(BaseModel):
-    prompt: str | None = None
-    num_sounds: int = 5
-    entities: list[dict] | None = None
-    llm_model: str = DEFAULT_LLM_MODEL
 
 
 class SoundGenerationRequest(BaseModel):
@@ -158,21 +150,6 @@ class UnifiedPromptGenerationRequest(BaseModel):
     llm_model: str = DEFAULT_LLM_MODEL
 
 
-# ─── 3D Model Analysis Schemas ────────────────────────────────────────────────
-
-class ModelObjectResult(BaseModel):
-    """A single identified object/group from a 3D model analysis.
-
-    object_ids maps each Speckle hex ID → {"min_bounds": [x,y,z], "max_bounds": [x,y,z]}
-    in metres, derived from entity bbox data after LLM analysis.
-    """
-    name: str
-    description: str
-    material: str
-    quantity: int
-    object_ids: dict[str, dict]  # {speckle_hex_id: {"min_bounds": [x,y,z], "max_bounds": [x,y,z]}}
-
-
 class IRFormat(str, Enum):
     """Impulse response format enumeration"""
     MONO = "mono"
@@ -206,81 +183,6 @@ class ImpulseResponseMetadata(BaseModel):
 class ImpulseResponseListResponse(BaseModel):
     """Response containing list of available IRs"""
     impulse_responses: list[ImpulseResponseMetadata]
-
-
-class ModalAnalysisRequest(BaseModel):
-    """Request for modal analysis of a mesh"""
-    vertices: list[list[float]]
-    faces: list[list[int]]
-    num_modes: Optional[int] = None
-    material: Optional[str] = None  # Material preset name or custom properties
-    young_modulus: Optional[float] = None  # Pa
-    poisson_ratio: Optional[float] = None  # dimensionless
-    density: Optional[float] = None  # kg/m³
-
-
-class ModalAnalysisResponse(BaseModel):
-    """Response containing modal analysis results"""
-    frequencies: list[float]  # Resonant frequencies in Hz
-    mode_shapes: list[list[float]]  # Mode shape vectors (FEM format)
-    mode_shape_visualizations: list[dict]  # Vertex-mapped mode shapes for visualization
-    material_properties: dict  # Material properties used
-    mesh_info: dict  # Mesh statistics
-    num_modes_computed: int
-    frequency_response: Optional[dict] = None  # Optional frequency response data
-
-
-# ============================================================================
-# Pyroomacoustics Acoustic Simulation Schemas
-# ============================================================================
-
-class PyroomacousticsSettings(BaseModel):
-    """Settings for pyroomacoustics simulation"""
-    fs: int = AUDIO_SAMPLE_RATE
-    max_order: Optional[int] = None  # Auto-calculate if None
-    use_ray_tracing: bool = False
-    rir_duration: float = 1.0
-
-
-class PyroomacousticsSimulationRequest(BaseModel):
-    """Request for pyroomacoustics acoustic simulation"""
-    room_dimensions: Optional[list[float]] = None  # [width, length, height]
-    materials: dict[str, float]  # {"north": 0.03, "south": 0.03, ...}
-    source_position: list[float]
-    receiver_position: list[float]
-    settings: PyroomacousticsSettings = PyroomacousticsSettings()
-
-
-class AcousticParameters(BaseModel):
-    """Single-number acoustic parameters of an IR (utils.acoustic_measurement.measure_ir):
-    ISO 3382-1 values, mean of the 500 Hz and 1 kHz bands; None where not measurable."""
-    t30: Optional[float] = None  # Reverberation time from the -5 to -35 dB decay (s)
-    edt: Optional[float] = None  # Early decay time (s)
-    c50: Optional[float] = None  # Speech clarity (dB)
-    c80: Optional[float] = None  # Music clarity (dB)
-    d50: Optional[float] = None  # Definition (0-1)
-    sti: Optional[float] = None  # Speech transmission index (0-1)
-
-
-class PyroomacousticsSimulationResponse(BaseModel):
-    """Response from pyroomacoustics simulation"""
-    rir_url: str
-    rir_path: str
-    acoustic_parameters: AcousticParameters
-    room_info: dict
-    computation_time: float
-
-
-class PyroomacousticsMaterial(BaseModel):
-    """Material properties for acoustic simulation"""
-    absorption: float
-    description: str
-    category: str
-
-
-class PyroomacousticsMaterialsResponse(BaseModel):
-    """Response containing material database"""
-    materials: dict[str, PyroomacousticsMaterial]
 
 
 # ============================================================================
@@ -1202,25 +1104,6 @@ class SoundscapeExistsResponse(BaseModel):
 
 # ── LLM Analysis Output Schemas ───────────────────────────────────────────────
 
-class ModelObjectResultRaw(BaseModel):
-    """Raw LLM output for a single object group — object_ids are the input group keys
-    (e.g. "G3"; legacy: hex Speckle IDs). Used only as the structured-output schema for
-    _call_llm; post-processing expands the keys to ModelObjectResult (dict-format object_ids).
-    """
-    name: str
-    description: str
-    material: str
-    quantity: int
-    object_ids: list[str]
-
-
-class ModelAnalysisOutput(BaseModel):
-    """Wrapper for 3D model analysis output (all providers require object root, not bare array)."""
-    space_title: str = ""
-    space_description: str = ""
-    objects: list[ModelObjectResultRaw]
-
-
 class ScenarioEvent(BaseModel):
     timestamp: str
     description: str
@@ -1307,10 +1190,6 @@ class FoleyOutput(BaseModel):
     # Required, not Optional: an optional field lets the LLM answer "crowd": null, which
     # silently dropped the catalogue pick (the bed then fell back to Text-to-Audio).
     crowd: FoleyCrowdChoice
-
-
-# Keep legacy alias so existing imports (FoleyResponse) still resolve
-FoleyResponse = FoleyOutput
 
 
 # ── Speech Agent Schemas ───────────────────────────────────────────────────────
@@ -1756,15 +1635,6 @@ class PreflightIssue(BaseModel):
     face_ids: list[int] = Field(default_factory=list)
     object_ids: list[str] = Field(default_factory=list)
     loop_ids: list[int] = Field(default_factory=list)
-
-
-class PreflightSummary(BaseModel):
-    preflight_id: str
-    engine: Literal["pyroomacoustics", "pffdtd"]
-    n_errors: int
-    n_warnings: int
-    n_infos: int
-    payload_file: str
 
 
 # ─── Research-study interaction logging (routers/study.py) ───────────────────

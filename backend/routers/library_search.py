@@ -132,12 +132,3 @@ async def download_library_sound(request: DownloadRequest):
     except Exception as e:
         print(f"[Library API] Download error: {e}")
         raise HTTPException(status_code=500, detail=f"Download failed: {str(e)}")
-
-
-@router.get("/health")
-async def health_check():
-    """Health check endpoint for the library search service."""
-    return {
-        "status": "healthy",
-        "search_mode": "bbc_api",
-    }

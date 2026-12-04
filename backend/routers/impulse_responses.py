@@ -1,7 +1,6 @@
 """API router for impulse response management"""
 
 from fastapi import APIRouter, UploadFile, File, HTTPException, Form, Request
-from fastapi.responses import JSONResponse
 from typing import Optional
 import json
 import os

@@ -7,7 +7,7 @@ import { ResonanceRoomBoxes } from '@/lib/three/ResonanceRoomBoxes';
 import { getPlaceholderRoomBounds } from '@/lib/three/placeholder-room-manager';
 import { GradientMapManager } from '@/lib/three/gradient-map-manager';
 import { useTransportClock } from '@/hooks/useTransportClock';
-import { useSpeckleStore, useAcousticsSimulationStore, useGridListenersStore, notifyError } from '@/store';
+import { useSpeckleStore, useGridListenersStore, notifyError } from '@/store';
 import { useAcousticMaterialStore } from '@/store';
 import { useUIStore, selectHasSaveTarget } from '@/store/uiStore';
 import { useTextGenerationStore } from '@/store/textGenerationStore';
@@ -76,11 +76,6 @@ import { HOME_STAGE, SCENE_BOTTOM_BAR, STORAGE_KEYS, UI_RIGHT_SIDEBAR, VIEWER_RE
 import type { SoundEvent, ReceiverData } from '@/types';
 import type { AuralizationConfig } from '@/types/audio';
 import type { AudioOrchestrator } from '@/lib/audio/AudioOrchestrator';
-
-// Left sidebar content width when expanded (matches Sidebar.tsx: 20rem = 320px)
-const LEFT_SIDEBAR_CONTENT_WIDTH = 320;
-// Right sidebar collapsed width
-const RIGHT_SIDEBAR_COLLAPSED_WIDTH = 40;
 
 /**
  * Props for SpeckleScene component
@@ -254,7 +249,6 @@ export function SpeckleScene({
   receivers,
   selectedReceiverId,
   onUpdateReceiverPosition,
-  onReceiverSelected,
   onReceiverModeChange,
   goToReceiverId,
   goToPosition,
@@ -266,7 +260,6 @@ export function SpeckleScene({
   onUpdateSoundPosition,
   onSelectSoundCard,
   isLinkingEntity = false,
-  linkingConfigIndex = null,
   onViewerLoaded,
   onBoundsComputed,
   isLeftSidebarExpanded = true,
@@ -470,7 +463,7 @@ export function SpeckleScene({
   }, []);
 
   // ── FPS Navigation ──
-  const { isFirstPersonMode, setIsFirstPersonMode, exitFirstPerson } = useSpeckleFPS({
+  const { isFirstPersonMode, exitFirstPerson } = useSpeckleFPS({
     isViewerReady,
     containerRef,
     exitFPSTrigger,
@@ -516,7 +509,7 @@ export function SpeckleScene({
 
   // ── Timeline ──
   const {
-    timelineSounds, soundMetadataReady, showTimeline,
+    timelineSounds, showTimeline,
     handleDownloadTimeline,
     handleCloseTimeline, handleToggleTimeline,
   } = useSpeckleTimeline({
@@ -1096,25 +1089,6 @@ export function SpeckleScene({
     cameraControllerRef,
     onResetZoom: handleResetZoom,
   });
-
-  const handleToggleAuralization = useCallback(() => {
-    const { simulationConfigs, activeSimulationIndex, handleSetActiveSimulation } = useAcousticsSimulationStore.getState();
-    if (activeSimulationIndex !== null) {
-      // Disable then immediately re-enable the same card (reset cycle)
-      const savedIndex = activeSimulationIndex;
-      handleSetActiveSimulation(null);
-      setTimeout(() => {
-        handleSetActiveSimulation(savedIndex);
-      }, 350);
-    } else {
-      // Nothing active — try to activate the first completed card
-      const restoreIndex = simulationConfigs.findIndex(c => c.state === 'completed');
-      if (restoreIndex >= 0) {
-        handleSetActiveSimulation(restoreIndex);
-        if (viewMode !== 'dark') setViewMode('acoustic');
-      }
-    }
-  }, [viewMode, setViewMode]);
 
   const handleSeek = useCallback((timeMs: number) => {
     // Seek is kill-and-restart inside Transport, never arithmetic reconstruction —

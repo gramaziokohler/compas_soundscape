@@ -25,7 +25,7 @@ function isFixedPhase(phase: ModelLoadPhase): phase is FixedPhase {
  * are placed inside resource part `partIndex` of `partCount`, so a multi-URL
  * model never moves the bar backwards between parts.
  */
-export function computeModelLoadOverall(
+function computeModelLoadOverall(
   phase: ModelLoadPhase,
   fraction: number,
   partIndex = 0,

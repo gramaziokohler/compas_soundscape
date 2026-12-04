@@ -5,7 +5,7 @@
  * allowed. Order is the signal order (index 0 is closest to the source).
  */
 
-export const STABLE_AUDIO_FX_TYPES = [
+const STABLE_AUDIO_FX_TYPES = [
   'stableAudioRestyle',
   'stableAudioInpaint',
   'stableAudioExtend',
@@ -19,12 +19,10 @@ export type StableAudioModeName = 'restyle' | 'inpaint' | 'extend';
  * Like Stable Audio they are SERVER-rendered stages: no live Web Audio node,
  * the result is produced by a Process action and cached in `renderedUrl`.
  */
-export const SERVER_POST_FX_TYPES = ['noiseReduction', 'trimSilence'] as const;
-
-export type ServerPostFxType = (typeof SERVER_POST_FX_TYPES)[number];
+const SERVER_POST_FX_TYPES = ['noiseReduction', 'trimSilence'] as const;
 
 /** Every stage that is rendered by the backend rather than Web Audio. */
-export const SERVER_RENDERED_FX_TYPES = [
+const SERVER_RENDERED_FX_TYPES = [
   ...STABLE_AUDIO_FX_TYPES,
   ...SERVER_POST_FX_TYPES,
 ] as const;
@@ -71,28 +69,9 @@ export function isStableAudioFx(type: FxType): type is StableAudioFxType {
   return (STABLE_AUDIO_FX_TYPES as readonly string[]).includes(type);
 }
 
-/** True for the backend DSP post-effects (noise reduction / trim silence). */
-export function isServerPostFx(type: FxType): type is ServerPostFxType {
-  return (SERVER_POST_FX_TYPES as readonly string[]).includes(type);
-}
-
 /** True for every server-rendered stage (Stable Audio + backend post-effects). */
-export function isServerRenderedFx(type: FxType): type is ServerRenderedFxType {
+function isServerRenderedFx(type: FxType): type is ServerRenderedFxType {
   return (SERVER_RENDERED_FX_TYPES as readonly string[]).includes(type);
-}
-
-/** Narrows an instance (and its params) to the Stable Audio variants. */
-export function isStableAudioInstance(
-  inst: FxInstance,
-): inst is Extract<FxInstance, { type: StableAudioFxType }> {
-  return isStableAudioFx(inst.type);
-}
-
-/** Narrows an instance (and its params) to the backend post-effect variants. */
-export function isServerPostInstance(
-  inst: FxInstance,
-): inst is Extract<FxInstance, { type: ServerPostFxType }> {
-  return isServerPostFx(inst.type);
 }
 
 /** Narrows an instance (and its params) to every server-rendered stage. */
@@ -113,7 +92,7 @@ export function stableAudioModeFor(type: StableAudioFxType): StableAudioModeName
   }
 }
 
-export type BiquadKind = 'highpass' | 'lowshelf' | 'peaking' | 'highshelf' | 'lowpass';
+type BiquadKind = 'highpass' | 'lowshelf' | 'peaking' | 'highshelf' | 'lowpass';
 
 export interface EqBand {
   type: BiquadKind;
@@ -179,7 +158,7 @@ export interface GainParams {
  * Shared shape for every server-rendered stage: the URL of the last processed
  * result plus a signature of the inputs that produced it (staleness check).
  */
-export interface ServerRenderedParams {
+interface ServerRenderedParams {
   /** URL of the last processed result (server static file). */
   renderedUrl?: string;
   /** Signature of the params+pre-chain that produced `renderedUrl`. */
@@ -239,7 +218,7 @@ export type FxParams =
   | NoiseReductionParams
   | TrimSilenceParams;
 
-export interface FxInstanceBase {
+interface FxInstanceBase {
   instanceId: string;
   enabled: boolean;
 }
@@ -269,10 +248,6 @@ export interface FxChain {
   /** Inclusive keep-mask. Empty / omitted = keep the whole clip. */
   regions?: FxRegion[];
   outputGainDb: number;
-}
-
-export function isFxType(value: string): value is FxType {
-  return (FX_TYPES as readonly string[]).includes(value);
 }
 
 /**

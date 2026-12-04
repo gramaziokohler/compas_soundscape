@@ -10,7 +10,6 @@ import { create } from 'zustand';
 import { temporal } from 'zundo';
 import { devtools } from 'zustand/middleware';
 import { GRID_LISTENER_CONFIG } from '@/utils/constants';
-import { computeGridPoints } from '@/lib/three/grid-listener-geometry';
 import {
   duplicateItemAt,
   moveItem,
@@ -25,7 +24,6 @@ import { UNDO_HISTORY_LIMIT, undoEquality, type RegisterTemporalStoreOptions } f
 
 // ─── Grid computation ─────────────────────────────────────────────────────────
 
-export { computeGridPoints };
 
 const GRID_ID_PREFIX = GRID_LISTENER_CONFIG.ID_PREFIX;
 
@@ -79,8 +77,6 @@ export interface GridListenersStoreState {
   /** Restore grid listener configurations from a saved soundscape (bulk replace). */
   restoreGridListeners: (savedGridListeners: GridListenerData[]) => void;
 
-  /** All active (non-hidden) grid listener points for simulation */
-  getEffectiveGridPoints: () => [number, number, number][];
 }
 
 // ─── Store ────────────────────────────────────────────────────────────────────
@@ -224,14 +220,6 @@ export const useGridListenersStore = create<GridListenersStoreState>()(
             'gridListeners/restore',
           ),
 
-        getEffectiveGridPoints: () => {
-          const { gridListeners } = get();
-          const pts: [number, number, number][] = [];
-          for (const g of gridListeners) {
-            if (!g.hiddenForSimulation) pts.push(...g.points);
-          }
-          return pts;
-        },
       }),
       { name: 'gridListenersStore' },
     ),

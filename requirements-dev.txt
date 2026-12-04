@@ -6,3 +6,6 @@
 
 # Linter. Config: backend/ruff.toml. See AGENTS.md § Run Commands for the gate.
 ruff>=0.17
+
+# Dead-code check. Allowlist: backend/vulture_allowlist.py (the command is in its header).
+vulture>=2.14

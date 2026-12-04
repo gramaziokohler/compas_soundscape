@@ -11,7 +11,7 @@ import { temporal } from 'zundo';
 import { devtools } from 'zustand/middleware';
 import type { SEDAudioInfo, DetectedSound, SEDAnalysisOptions } from '@/types';
 import { loadAudioFileWithBuffer } from '@/lib/audio/utils/audio-info';
-import { API_BASE_URL, DEFAULT_DBFS, LLM_SUGGESTED_INTERVAL_SECONDS, DEFAULT_DURATION_SECONDS } from '@/utils/constants';
+import { DEFAULT_DBFS, LLM_SUGGESTED_INTERVAL_SECONDS, DEFAULT_DURATION_SECONDS } from '@/utils/constants';
 import { apiService } from '@/services/api';
 import { startPolling, createPollRegistry } from '@/lib/poll-until-done';
 import { recordInflightJob, removeInflightJob } from '@/lib/job-tracker';
@@ -53,11 +53,9 @@ export interface SEDStoreState {
   loadAudioInfo: (file: File) => Promise<void>;
   analyzeSoundEvents: (file: File, numSounds: number) => Promise<void>;
   cancelSEDAnalysis: () => void;
-  setSedAnalysisOptions: (opts: Partial<SEDAnalysisOptions>) => void;
   toggleSEDOption: (option: keyof SEDAnalysisOptions, value: boolean) => void;
   clearSEDResults: () => void;
   formatForSoundGeneration: (steps: number) => any[];
-  resetSED: () => void;
 }
 
 // ─── Store ────────────────────────────────────────────────────────────────────
@@ -159,13 +157,6 @@ export const useSEDStore = create<SEDStoreState>()(
           }
         },
 
-        setSedAnalysisOptions: (opts) =>
-          set(
-            (s) => ({ sedAnalysisOptions: { ...s.sedAnalysisOptions, ...opts } }),
-            false,
-            'sed/setOptions',
-          ),
-
         formatForSoundGeneration: (steps) => {
           const { sedDetectedSounds } = get();
           return sedDetectedSounds.map((sound) => ({
@@ -189,20 +180,6 @@ export const useSEDStore = create<SEDStoreState>()(
           _activeSedTaskIds.clear();
           set({ isSEDAnalyzing: false, sedProgress: '' }, false, 'sed/cancel');
         },
-
-        resetSED: () =>
-          set(
-            {
-              isSEDAnalyzing: false,
-              sedAudioInfo: null,
-              sedAudioBuffer: null,
-              sedDetectedSounds: [],
-              sedError: null,
-              sedProgress: '',
-            },
-            false,
-            'sed/reset',
-          ),
 
         clearSEDResults: () =>
           set(

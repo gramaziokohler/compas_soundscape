@@ -38,7 +38,6 @@ import React, { useCallback, useEffect, useState, useRef, useMemo } from 'react'
 import { Power, ChevronDown, ChevronRight, Eye, Copy } from 'lucide-react';
 import { CardSection, type CardTypeOption } from '@/components/ui/CardSection';
 import { Card } from '@/components/ui/Card';
-import { Notice } from '@/components/ui/Notice';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 import { Bubble, BubbleAddButton, BubbleHeading } from '@/components/ui/Bubble';
 import { SimulationTypeIcon } from '@/components/ui/BubbleIcons';
@@ -285,7 +284,6 @@ export function AcousticsSection(props: AcousticsSectionProps) {
     onAudioRenderingModeChange,
     modelEntities = [],
     geometryData,
-    onAssignMaterial,
     modelFile,
     speckleData,
     soundscapeData,
@@ -338,7 +336,6 @@ export function AcousticsSection(props: AcousticsSectionProps) {
 
   // Active sound parent index from UIStore (controls which sound section is active)
   const activeSoundParentIndex = useUIStore((s) => s.activeSoundParentIndex);
-  const isInSoundsStep = useUIStore((s) => s.isInSoundsStep);
   // Home stage (no model) — ray-tracing simulation is disabled there.
   const isSandbox = useUIStore((s) => !s.globalSpeckleData);
   const soundConfigsFromStore = useSoundscapeStore((s) => s.soundConfigs);
@@ -399,39 +396,6 @@ export function AcousticsSection(props: AcousticsSectionProps) {
     speckleData?.model_id && speckleData?.version_id && !!speckleData?.url
   );
   const hasValidGeometry = hasLocalModelFile || hasSpeckleModel;
-
-  // Debug breadcrumbs — intermittently the run button reports "No geometry loaded"
-  // although the Speckle model is on screen. Log the exact gate inputs at the read
-  // site whenever they change (global.mdc debugging discipline), so a regression in
-  // which field feeds the gate is diagnosable from the console.
-  const geometryKeyRef = useRef<string | null>(null);
-  useEffect(() => {
-    const key = JSON.stringify({
-      modelFile: hasLocalModelFile,
-      speckleData: speckleData
-        ? {
-            model_id: !!speckleData.model_id,
-            version_id: !!speckleData.version_id,
-            object_id: !!speckleData.object_id,
-            url: !!speckleData.url,
-          }
-        : null,
-      valid: hasValidGeometry,
-    });
-    if (geometryKeyRef.current !== key) {
-      geometryKeyRef.current = key;
-      try {
-        const s = speckleData?.url ?? '(none)';
-        const reason = !hasValidGeometry
-          ? !hasLocalModelFile && !speckleData
-            ? 'no modelFile and no speckleData'
-            : 'no local file and speckleData missing model_id/version_id/url'
-          : 'ok';
-      } catch {
-        /* defensive */
-      }
-    }
-  }, [hasValidGeometry, hasLocalModelFile, speckleData]);
 
   // Active soundscape: exclude silenced sounds (muted, or not soloed while a solo is
   // active) and limit to the active sound section
@@ -551,7 +515,7 @@ export function AcousticsSection(props: AcousticsSectionProps) {
     if (geometryData && geometryData.face_entity_map && (mode === 'pyroomacoustics' || mode === 'pffdtd' || mode === 'hybrid')) {
       const layerFaceCounts = new Map<string, number>();
 
-      geometryData.face_entity_map.forEach((entityIndex, faceIndex) => {
+      geometryData.face_entity_map.forEach((entityIndex) => {
         const entity = modelEntities.find(e => e.index === entityIndex);
         const layerName = entity?.layer || 'Default';
         layerFaceCounts.set(layerName, (layerFaceCounts.get(layerName) || 0) + 1);

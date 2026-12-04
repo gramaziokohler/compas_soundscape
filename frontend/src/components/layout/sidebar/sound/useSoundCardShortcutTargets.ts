@@ -19,7 +19,7 @@ export function getPreGenPreviewKey(originalIndex: number): string {
  * nothing to play: the selected variant once generated, otherwise the
  * uploaded / sample audio (rendered by UploadMode / SampleAudioMode).
  */
-export function getCardPreviewKey(
+function getCardPreviewKey(
   item: ShortcutCardItem,
   generatedSound: SoundEvent | undefined,
   isGenerated: boolean,

@@ -55,7 +55,7 @@ import { CARD_REVEAL } from '@/utils/constants';
 /**
  * Get default name for a card based on its type and config
  */
-export function getCardDefaultName<TConfig extends CardBaseConfig>(
+function getCardDefaultName<TConfig extends CardBaseConfig>(
   config: TConfig,
   index: number
 ): string {
@@ -123,7 +123,6 @@ function CardView<TConfig extends CardBaseConfig>({
   index,
   isExpanded,
   hasResult,
-  result,
   isRunning = false,
   progress = 0,
   status,
@@ -151,7 +150,6 @@ function CardView<TConfig extends CardBaseConfig>({
   actionButtonLabel = 'Start Simulation',
   runProgressInBody = false,
   actionButtonDisabled = false,
-  actionButtonColor,
   actionIsAi = false,
   actionButtonDisabledReason,
   doneActionLabel,

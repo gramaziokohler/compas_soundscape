@@ -6,7 +6,7 @@ import type { TtsDialectsResponse, TtsLanguageMatch } from '@/types/ttsLanguage'
 import { TTS_LANGUAGE } from '@/utils/constants';
 
 /** Custom-voice creation in progress (backend job, ≈30 s per voice). */
-export interface TtsCustomVoiceCreation {
+interface TtsCustomVoiceCreation {
   dialect: string;
   progress: number;
   status: string;

@@ -77,7 +77,7 @@ export const useReceiversStore = create<ReceiversStoreState>()(
         receivers: [],
         selectedReceiverId: null,
 
-        addReceiver: (type = 'single', position, yaw) => {
+        addReceiver: (_type = 'single', position, yaw) => {
           const { receivers } = get();
           const newPosition: [number, number, number] =
             position ?? calculateDefaultPosition(receivers.length);

@@ -31,7 +31,7 @@ const toDeg = (rad: number) => (isNaN(rad) ? 0 : (rad * 180) / Math.PI);
 const toRad = (deg: number) => (deg * Math.PI) / 180;
 
 /** True when any angle is beyond the display epsilon. */
-export function isNonDefaultOrientation(o: OrientationValue): boolean {
+function isNonDefaultOrientation(o: OrientationValue): boolean {
   return (
     Math.abs(o.yaw) > LISTENER_ORIENTATION.EPSILON_RAD ||
     Math.abs(o.pitch) > LISTENER_ORIENTATION.EPSILON_RAD ||

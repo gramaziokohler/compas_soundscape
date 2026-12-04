@@ -21,7 +21,7 @@ export interface RoomSend {
   isPrimary: boolean;
 }
 
-export function roomVolume(bounds: { min: [number, number, number]; max: [number, number, number] }): number {
+function roomVolume(bounds: { min: [number, number, number]; max: [number, number, number] }): number {
   return Math.max(0,
     (bounds.max[0] - bounds.min[0])
     * (bounds.max[1] - bounds.min[1])

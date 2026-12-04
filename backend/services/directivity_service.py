@@ -19,7 +19,6 @@ from __future__ import annotations
 
 import importlib.util
 import json
-import os
 import re
 import shutil
 import struct
@@ -36,10 +35,8 @@ from config.constants import (
     DIRECTIVITY_DATA_DIR,
     DIRECTIVITY_ID_PREFIX,
     DIRECTIVITY_MEASURED_PRESETS,
-    DIRECTIVITY_OMNI_ID,
     DIRECTIVITY_PRESET_BUILD_MARKER_TTL_S,
     DIRECTIVITY_PRESET_DIR,
-    DIRECTIVITY_PRESET_ID_PREFIX,
     DIRECTIVITY_SOFA_DIRPAT_STEM,
     DIRECTIVITY_SOFA_FALLBACK_URL,
     DIRECTIVITY_SOFA_PATH,
@@ -286,13 +283,6 @@ def copy_library_files_to_model(user_hash: Optional[str], session_id: str, model
     return copied
 
 
-def record_for_snapshot(directivity_id: str, user_hash: Optional[str]) -> Optional[DirectivityRecord]:
-    if not is_library_id(directivity_id) or not user_hash:
-        return None
-    row = metadata_store.get_user_directivity(user_hash, directivity_id)
-    return to_api(row, origin="shared") if row else None
-
-
 # ── measured presets ────────────────────────────────────────────────────────
 
 def presets_missing() -> list[str]:
@@ -341,10 +331,3 @@ async def ensure_presets_built() -> Optional[str]:
     marker.write_text(job_id)
     print(f"[directivity] building measured presets {missing} (job {job_id})")
     return job_id
-
-
-def preset_marker_clear() -> None:
-    try:
-        os.remove(Path(DIRECTIVITY_PRESET_DIR) / _PRESET_BUILD_MARKER)
-    except OSError:
-        pass

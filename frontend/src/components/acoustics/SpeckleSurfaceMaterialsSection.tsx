@@ -17,10 +17,9 @@
 
 'use client';
 
-import { useEffect, useCallback, useRef, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { useSpeckleSurfaceMaterials } from '@/hooks/useSpeckleSurfaceMaterials';
 import { buildAssignmentIdMaps, expandSavedAssignments } from '@/utils/speckle-assignment-ids';
-import { useSpeckleFiltering } from '@/hooks/useSpeckleFiltering';
 import { useSpeckleStore } from '@/store';
 import { useAcousticMaterialStore } from '@/store';
 import type { AcousticMaterial } from '@/types/materials';
@@ -66,8 +65,6 @@ export function SpeckleSurfaceMaterialsSection({
   initialAssignments,
   initialLayerName,
   initialScatteringAssignments,
-  initialIsolatedObjectIds,
-  onIsolationChange,
   onMaterialAssignmentsChange,
 }: SpeckleSurfaceMaterialsSectionProps) {
 
@@ -77,15 +74,6 @@ export function SpeckleSurfaceMaterialsSection({
     if (propWorldTree) setWorldTree(propWorldTree);
   }, [propWorldTree]);
 
-  // Get Speckle filtering extension for layer isolation
-  const {
-    isolateObjects,
-    unIsolateObjects,
-    hideObjects,
-    hiddenObjects,
-    isolatedObjects,
-  } = useSpeckleFiltering(viewerRef, 'acoustic-materials');
-
   // Material color registration (merged with diverse/linked colors)
   const { registerMaterialColors, clearMaterialColors } = useSpeckleStore.getState();
 
@@ -94,7 +82,6 @@ export function SpeckleSurfaceMaterialsSection({
     selectedLayerId,
     layerOptions,
     getMaterialColor,
-    getAllObjectIds,
   } = useSpeckleSurfaceMaterials(viewerRef, worldTree, availableMaterials, {
     initialLayerName,
   });
@@ -245,9 +232,6 @@ export function SpeckleSurfaceMaterialsSection({
     loadAssignments(nextMaterial, nextScattering);
     useAcousticMaterialStore.temporal.getState().clear();
   }, [isActive, appIdToGeometryIds, geometryIdToAppId, initialAssignments, initialScatteringAssignments, loadAssignments]);
-
-  // Track previous layer to detect changes
-  const previousLayerIdRef = useRef<string | null>(null);
 
   // ── Reload the shared store when this card becomes the active one, or when
   // its persisted assignments change while it is already active ──

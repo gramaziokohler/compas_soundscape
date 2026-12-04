@@ -205,7 +205,7 @@ export function getAmbisonicOrderFromChannels(channels: number): AmbisonicOrder 
  * @param order - Ambisonic order (1, 2, or 3)
  * @returns Number of channels: (order + 1)^2
  */
-export function getChannelsFromAmbisonicOrder(order: AmbisonicOrder): number {
+function getChannelsFromAmbisonicOrder(order: AmbisonicOrder): number {
   return Math.pow(order + 1, 2);
 }
 
@@ -229,23 +229,5 @@ export function isAmbisonicOrderSupported(
   } catch (error) {
     console.warn(`[ModeSelector] Order ${order} (${channels}ch) not supported:`, error);
     return false;
-  }
-}
-
-/**
- * Get human-readable mode description
- * @param mode - Audio mode
- * @returns Description string
- */
-export function getModeDescription(mode: AudioMode): string {
-  switch (mode) {
-    case AudioMode.NO_IR_RESONANCE:
-      return 'ShoeBox Acoustics (6 DOF, synthetic room)';
-    case AudioMode.ANECHOIC:
-      return 'No Acoustics (6 DOF, ambisonic + HRTF)';
-    case AudioMode.AMBISONIC_IR:
-      return 'IR Convolution (3 DOF, mono/stereo/ambisonic + HRTF)';
-    default:
-      return 'Unknown mode';
   }
 }

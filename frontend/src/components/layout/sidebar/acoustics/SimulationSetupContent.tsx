@@ -61,7 +61,6 @@ interface SimulationSetupContentProps {
  */
 export function SimulationSetupContent({
   config,
-  index,
   viewerRef,
   worldTree,
   availableMaterials,

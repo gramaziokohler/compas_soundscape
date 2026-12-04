@@ -955,7 +955,7 @@ export function ImpulseResponseUpload({
     );
   };
 
-  // Go-to icon (same concentric circles as EntityInfoPanel)
+  // Go-to icon (concentric circles)
   const GoToIcon = () => (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor"
       strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">

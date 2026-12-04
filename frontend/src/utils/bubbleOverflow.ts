@@ -29,7 +29,7 @@ export function columnHeight(visible: number, overflow: boolean, withAdd = true)
 }
 
 /** Smallest height an overflowing column can shrink to (one bubble, two arrows, "+"). */
-export const MIN_OVERFLOW_COLUMN_HEIGHT = columnHeight(1, true);
+const MIN_OVERFLOW_COLUMN_HEIGHT = columnHeight(1, true);
 
 /** How many of `count` bubbles fit in `availablePx`. */
 export function windowLayout(count: number, availablePx: number): BubbleWindowLayout {

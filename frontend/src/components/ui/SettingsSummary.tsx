@@ -63,7 +63,7 @@ export interface SettingsRow {
 }
 
 /** Text palette: `on-blue` for blue cards, `neutral` for frosted / theme surfaces (light + dark). */
-export type SettingsSummaryTone = 'on-blue' | 'neutral';
+type SettingsSummaryTone = 'on-blue' | 'neutral';
 
 const TONE_COLORS: Record<SettingsSummaryTone, { muted: string; value: string }> = {
   'on-blue': { muted: 'var(--color-on-blue-muted)', value: 'var(--color-on-blue)' },

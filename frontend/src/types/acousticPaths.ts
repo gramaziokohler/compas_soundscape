@@ -4,7 +4,7 @@
  * Points are flat [x, y, z, ...] in model coordinates (metres).
  */
 
-export interface AcousticPathPoint {
+interface AcousticPathPoint {
   id: string;
   position: number[];
 }

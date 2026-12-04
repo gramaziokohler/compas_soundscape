@@ -51,7 +51,6 @@ export function buildSoundGenerationSectionProps(
     onClearLinkedEntities: props.onClearLinkedEntities,
     isLinkingEntity: props.isLinkingEntity,
     linkingConfigIndex: props.linkingConfigIndex,
-    useSpeckleViewer: props.useSpeckleViewer,
     onDuplicateConfig: props.onDuplicateConfig,
     onRegenerateSingle: props.onRegenerateSingle,
     onDeleteVariant: props.onDeleteVariant,

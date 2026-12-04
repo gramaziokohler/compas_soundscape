@@ -56,7 +56,7 @@ export function cardWaveAdjustment(config: HybridSimulationConfig): HybridWaveAd
 }
 
 /** The option the run uses (null when none runs). */
-export function appliedWaveOption(adjustment: HybridWaveAdjustment | null): HybridWaveOption | null {
+function appliedWaveOption(adjustment: HybridWaveAdjustment | null): HybridWaveOption | null {
   if (!adjustment?.applied) return null;
   return adjustment.options.find((o) => o.key === adjustment.applied) ?? null;
 }

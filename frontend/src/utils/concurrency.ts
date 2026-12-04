@@ -6,7 +6,7 @@
  * concurrency against an external API or the backend threadpool.
  */
 
-export interface MapWithConcurrencyError<T> {
+interface MapWithConcurrencyError<T> {
   item: T;
   index: number;
   error: unknown;

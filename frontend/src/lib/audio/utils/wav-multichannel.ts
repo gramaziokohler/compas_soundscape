@@ -86,7 +86,7 @@ function sampleReader(header: WavHeader): SampleReader | null {
 }
 
 /** Decode a WAV with every channel kept; throws on formats it cannot read. */
-export function decodeWavAllChannels(context: BaseAudioContext, buffer: ArrayBuffer, header: WavHeader): AudioBuffer {
+function decodeWavAllChannels(context: BaseAudioContext, buffer: ArrayBuffer, header: WavHeader): AudioBuffer {
   const read = sampleReader(header);
   if (!read) {
     throw new Error(`Unsupported WAV encoding (format 0x${header.formatTag.toString(16)}, ${header.bitsPerSample}-bit)`);

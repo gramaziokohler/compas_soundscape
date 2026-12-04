@@ -11,11 +11,10 @@ import time
 logger = logging.getLogger(__name__)
 try:
     import google.genai as genai
-    from google.genai.errors import ServerError, ClientError
+    from google.genai.errors import ClientError
     GOOGLE_GENAI_AVAILABLE = True
 except ImportError:
     genai = None
-    ServerError = None
     ClientError = None
     GOOGLE_GENAI_AVAILABLE = False
 
@@ -85,7 +84,6 @@ from config.constants import (
 from utils.spatial import clamp_position, room_extents_text
 from utils.speech_style import clean_style, speech_dbfs_band, style_level_guidance
 from utils.recurrence import (
-    clamp_copy_count,
     expand_recurrence,
     parse_mmss,
     recurrence_trigger,
@@ -93,10 +91,6 @@ from utils.recurrence import (
     rotating_variants,
 )
 from utils.entity_grouping import EntityRecord, group_entities, compact_furniture_for_prompt
-
-
-class Error(Exception):
-    pass
 
 
 def _furniture_prompt_json(furniture_list: dict | None) -> str:
@@ -583,8 +577,6 @@ class LLMService:
 
     def __init__(self, client=None):
         self.gemini_client = client
-        self.openai_client = None
-        self.anthropic_client = None
 
     @staticmethod
     def _to_json_schema(response_schema) -> dict:
@@ -2508,117 +2500,7 @@ For the duration estimation (in seconds with 0.1 precision):
 
     # ── 3D Model Analysis ─────────────────────────────────────────────────────
 
-    def analyze_3dmodel(
-        self,
-        entities: list[dict],
-        screenshots: list[str] | None = None,
-        user_context: str | None = None,
-        llm_model: str = DEFAULT_LLM_MODEL,
-    ) -> dict:
-        """
-        Identify architectural objects from 3D model entity metadata and optional
-        screenshots.
-
-        Args:
-            entities:     Speckle entity dicts (id, name, speckle_type, layer,
-                          material, bounds, …)
-            screenshots:  Optional list of base64 PNG data URIs (max 3). If None
-                          or empty, analysis runs on metadata only.
-            user_context: Optional free-text context (e.g. "open-plan office")
-            llm_model:    Provider key ("gemini-3.8-flash", "openai", "anthropic")
-
-        Returns:
-            dict with an "objects" key — list of raw dicts matching ModelObjectResult fields.
-        """
-        entities, system_prompt, user_prompt, group_map = self._prepare_analysis_prompts(
-            entities, screenshots, user_context, tag="analyze_3dmodel"
-        )
-        if not entities:
-            return {"objects": []}
-
-        # ── Retry with exponential back-off ───────────────────────────────────
-        from models.schemas import ModelAnalysisOutput
-
-        result = asyncio.run(self._call_llm(  # type: ignore[return-value]
-            user_prompt, system_prompt,
-            response_schema=ModelAnalysisOutput,
-            screenshots=screenshots,
-            operation_name="Model analysis",
-            llm_model=llm_model,
-        ))
-        # Expand group keys (G12) back to every member Speckle ID, build per-entity
-        # bounds, and drop template echoes / entries that resolve to nothing.
-        if isinstance(result, dict):
-            bbox_map = self._build_entity_bbox_map(entities)
-            kept: list = []
-            for obj in result.get("objects") or []:
-                if not isinstance(obj, dict):
-                    continue
-                if self._is_template_echo(str(obj.get("name", ""))):
-                    continue
-                if isinstance(obj.get("object_ids"), list):
-                    obj["object_ids"] = self._resolve_and_build_object_ids(
-                        obj["object_ids"], entities, bbox_map, group_map
-                    )
-                if not obj.get("object_ids"):
-                    continue
-                kept.append(obj)
-            result["objects"] = kept
-        return result  # type: ignore[return-value]
-
     # ── Scenario Generation ───────────────────────────────────────────────────
-
-    def scenarist_agent(
-        self,
-        user_context: str | None = None,
-        llm_model: str = DEFAULT_LLM_MODEL,
-        furniture_list: dict | None = None,
-        duration: int = 150,
-        people_count: int | None = None,
-        likeliness: int = 9,
-    ) -> dict:
-        """
-        Generate a single usage scenario for an architectural space using an LLM.
-
-        Args:
-            user_context:  Optional free-text description of the space
-                           (e.g. "open-plan office with kitchen corner").
-            llm_model:     Provider key ("gemini", "openai", "anthropic").
-            furniture_list: JSON result from analyze_3dmodel / save_results_json
-                            containing architectural_objects and meta (optional).
-            duration:      Approximate duration of the scenario in seconds (default: 150).
-            people_count:  Number of people in the scenario; None (default) lets the
-                           agent infer it from the context.
-            likeliness:    Likeliness score 1–10 (default: 9).
-
-        Returns:
-            dict with a "scenarios" key — list containing 1 scenario dict with:
-            title, duration, peopleCount, likeliness, events.
-        """
-        furniture_context, has_furniture, room_bounds, room_is_default = (
-            self._scenarist_furniture_context(furniture_list)
-        )
-        system_prompt, user_prompt = self._build_scenarist_prompts(
-            user_context, furniture_context, duration, people_count, likeliness,
-            has_furniture=has_furniture, room_bounds=room_bounds, room_is_default=room_is_default,
-        )
-
-        # ── Retry with exponential back-off ───────────────────────────────────
-        from models.schemas import ScenarioResponse
-
-        result = asyncio.run(self._call_llm(  # type: ignore[return-value]
-            user_prompt, system_prompt,
-            response_schema=ScenarioResponse,
-            operation_name="Scenarist",
-            llm_model=llm_model,
-        ))
-        # Normalise bare hex IDs in event descriptions
-        if isinstance(result, dict):
-            for _sc in result.get("scenarios") or []:
-                for _ev in _sc.get("events") or []:
-                    if isinstance(_ev.get("description"), str):
-                        _ev["description"] = self._normalize_object_refs(_ev["description"])
-        return result
 
     async def stream_scenarist_agent(
         self,
@@ -2731,75 +2613,6 @@ For the duration estimation (in seconds with 0.1 precision):
         yield {"type": "done", "result": result, "scenario_id": scenario_id}
 
     # ── Foley Artist ──────────────────────────────────────────────────────────
-
-    def foley_artist(
-        self,
-        scenarist_agent_result: dict,
-        furniture_list: dict | None = None,
-        scenario_ids: list[int] | None = None,
-        sound_detail: str = DEFAULT_FOLEY_SOUND_DETAIL,
-        llm_model: str = DEFAULT_LLM_MODEL,
-        liveliness: str = DEFAULT_SCENE_LIVELINESS,
-        crowd_catalog: list[str] | None = None,
-        audio_model: str | None = None,
-    ) -> dict:
-        """
-        Generate detailed foley sound events for scenarios from scenarist_agent.
-
-        Args:
-            scenarist_agent_result:   JSON output from scenarist_agent() containing
-                                      a "scenarios" list.
-            furniture_list:           3D model analysis result from analyze_3dmodel /
-                                      save_results_json, containing architectural_objects
-                                      and meta (optional).
-            scenario_ids:             Indices (0-based) of scenarios to process from
-                                      scenarist_agent_result. If None, all scenarios
-                                      are processed.
-            sound_detail:             FOLEY_SOUND_DETAIL_LEVELS key: how finely actions
-                                      are split into sound events (background and
-                                      speech are not counted).
-            llm_model:                Provider key ("gemini", "openai", "anthropic").
-
-        Returns:
-            dict with a "sound_events" key — list of sound event dicts, each containing:
-            soundName, description, duration, timestamps, category, objectsInvolved,
-            position, spl.
-        """
-        # ── Filter scenarios ──────────────────────────────────────────────────
-        all_scenarios = scenarist_agent_result.get("scenarios", [])
-        if scenario_ids is not None:
-            selected_scenarios = [
-                all_scenarios[i] for i in scenario_ids if 0 <= i < len(all_scenarios)
-            ]
-        else:
-            selected_scenarios = all_scenarios
-
-        if not selected_scenarios:
-            return {"sounds": []}
-
-        # ── Serialize inputs ──────────────────────────────────────────────────
-        scenarios_json = json.dumps({"scenarios": selected_scenarios}, indent=2)
-        furniture_json = _furniture_prompt_json(furniture_list)
-        system_prompt, user_prompt = self._build_foley_prompts(
-            scenarios_json, furniture_json, sound_detail,
-            room_extents=self._room_extents(furniture_list),
-            liveliness=liveliness,
-            crowd_catalog=crowd_catalog,
-            audio_model=audio_model,
-        )
-
-        # ── Call LLM with structured output ───────────────────────────────────
-        from models.schemas import FoleyOutput
-
-        result = asyncio.run(self._call_llm(
-            user_prompt, system_prompt,
-            response_schema=FoleyOutput,
-            operation_name="Foley artist",
-            llm_model=llm_model,
-        ))
-        if not isinstance(result, dict):
-            result = result.model_dump() if hasattr(result, "model_dump") else dict(result)
-        return self._finalize_foley_result(result, selected_scenarios, scenarios_json, furniture_list, liveliness)
 
     def _finalize_foley_result(
         self,

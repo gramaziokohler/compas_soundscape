@@ -6,7 +6,7 @@
  * Mirrors backend/models/schemas.py (SceneEditOp, SceneEditSnapshot, SceneEditResult).
  */
 
-export type SceneEditOpName =
+type SceneEditOpName =
   // mix
   | 'set_level' | 'mute' | 'unmute' | 'solo' | 'unsolo' | 'set_loopable' | 'trim'
   // timing
@@ -82,7 +82,7 @@ export interface SceneEditSnapshotCard {
 }
 
 /** A model-analysis object group the agent may anchor sounds to. */
-export interface SceneEditSnapshotObject {
+interface SceneEditSnapshotObject {
   ref: string;
   name: string;
   description: string;
@@ -127,7 +127,7 @@ export interface SceneEditRequestBody {
 }
 
 /** Status of one assistant message (the turn it answers). */
-export type SceneChatMessageStatus = 'pending' | 'applied' | 'partial' | 'failed' | 'cancelled';
+type SceneChatMessageStatus = 'pending' | 'applied' | 'partial' | 'failed' | 'cancelled';
 
 export interface SceneChatMessage {
   id: string;

@@ -16,7 +16,6 @@ from services.paths import (
     GENERATED_SOUNDS_PARENT,
     find_session_audio,
     user_audio_dir,
-    user_data_dir,
     user_model_dir,
     user_sounds_dir,
 )
@@ -47,7 +46,6 @@ from config.constants import (
     TEMP_ANALYSIS_DIR,
     TEMP_STATIC_DIR,
     STATIC_MOUNT_PATH,
-    BACKEND_DIR,
     SANDBOX_MODEL_ID,
     SOUNDSCAPE_JSON_FILENAME,
     SCENE_IMAGE_TYPES,
@@ -627,9 +625,6 @@ async def save_soundscape(request: SoundscapeSaveRequest, req: Request):
         logger.error(f"Failed to write soundscape.json: {e}")
         raise HTTPException(status_code=500, detail=f"Failed to save soundscape: {e}")
 
-    audio_base_url = f"{SOUNDSCAPE_DATA_URL_PREFIX}/{session_id}/audio"
-    ir_base_url = f"{SOUNDSCAPE_DATA_URL_PREFIX}/{session_id}/{model_id}/ir_files"
-
     # Index the model → workspace so ?model_id= bootstrap can resolve the
     # workspace owner from any user, and bump the workspace revision
     # (optimistic-concurrency token for shared sessions).
@@ -956,54 +951,6 @@ async def delete_soundscape(model_id: str, req: Request):
         "deleted_audio_files": deleted_audio,
         "deleted_ir_files": deleted_irs,
     }
-
-
-@router.delete("/workspace/{workspace_id}")
-async def delete_workspace(workspace_id: str, req: Request):
-    """
-    Delete an entire workspace (all models + media). Owner-only.
-
-    This is the destructive "delete the whole session/workspace" action, kept
-    clearly separate from deleting a single model's history.
-    """
-    user_hash = getattr(req.state, "user_hash", None)
-    if not user_hash:
-        raise HTTPException(status_code=400, detail="No identity for this session")
-
-    role = metadata_store.get_member_role(workspace_id, user_hash)
-    if role != ROLE_OWNER:
-        raise HTTPException(status_code=403, detail="Only the workspace owner can delete it")
-
-    workspace_dir = user_data_dir(workspace_id)
-    deleted = False
-    if workspace_dir.exists():
-        shutil.rmtree(str(workspace_dir))
-        deleted = True
-        logger.info(f"Deleted workspace directory: {workspace_dir}")
-
-    # Remove this workspace's IR library copies too (temp/.../impulse_responses/<ws>).
-    ws_ir_dir = _ir_library_dir(workspace_id)
-    if ws_ir_dir.exists():
-        try:
-            shutil.rmtree(str(ws_ir_dir))
-            logger.info(f"Deleted workspace IR library: {ws_ir_dir}")
-        except OSError as e:
-            logger.warning(f"Failed to delete workspace IR library {ws_ir_dir}: {e}")
-
-    # Remove the durable metadata too, and move every affected session to a
-    # workspace its user still owns (otherwise they'd point at a ghost).
-    try:
-        affected = metadata_store.delete_workspace_rows(workspace_id)
-        for uh in affected:
-            user = metadata_store.get_user(uh) or {}
-            name = f"{user.get('display_name') or 'My'}'s workspace"
-            default_ws = metadata_store.get_or_create_default_workspace(uh, name)
-            for sess in metadata_store.sessions_for_user(uh):
-                metadata_store.set_workspace_for_token_hash(sess["token_hash"], default_ws["id"])
-    except Exception as e:
-        logger.warning(f"Failed to clean up workspace metadata for {workspace_id}: {e}")
-
-    return {"success": True, "deleted_workspace": deleted}
 
 
 def _format_bytes(size: int) -> str:

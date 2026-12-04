@@ -46,7 +46,7 @@ export interface PffdtdVoxelPreviewEntry {
   points: PffdtdVoxelPoints | null;
 }
 
-export interface PffdtdOverlay {
+interface PffdtdOverlay {
   configId: string;
   kind: PffdtdOverlayKind;
   /** Completed simulation the SPL / animation data comes from (null for voxels). */
@@ -82,14 +82,14 @@ export interface PffdtdFieldCacheEntry {
 }
 
 /** Field overlay a card's results last showed (restored when the card is reopened). */
-export interface PffdtdFieldView {
+interface PffdtdFieldView {
   kind: 'spl' | 'field';
   sourceId: string;
   slice?: PffdtdSlice | null;
   legend?: PffdtdLegendBounds | null;
 }
 
-export interface RunVoxelPreviewArgs {
+interface RunVoxelPreviewArgs {
   configId: string;
   request: SimulationGeometryRequest;
   fmax: number;
@@ -115,7 +115,6 @@ export interface PffdtdVisualsStoreState {
 
   runVoxelPreview: (args: RunVoxelPreviewArgs) => Promise<void>;
   cancelVoxelPreview: (configId: string) => void;
-  clearVoxelPreview: (configId: string) => void;
   setOverlay: (overlay: PffdtdOverlay | null) => void;
   /** Show a card's field overlay (or none) and remember the choice for that card. */
   selectFieldView: (configId: string, simulationId: string, view: PffdtdFieldView | null) => void;
@@ -290,15 +289,6 @@ export const usePffdtdVisualsStore = create<PffdtdVisualsStoreState>()(
           const jobId = get().voxelPreviews[configId]?.jobId;
           if (jobId) apiService.cancelPffdtdVoxelPreview(jobId).catch(console.warn);
           patchPreview(configId, { status: 'idle', statusText: 'Cancelled' }, 'pffdtd/previewCancel');
-        },
-
-        clearVoxelPreview: (configId) => {
-          stopPoller(configId);
-          set((s) => {
-            const { [configId]: _removed, ...rest } = s.voxelPreviews;
-            const dropOverlay = s.overlay?.configId === configId && s.overlay.kind === 'voxels';
-            return { voxelPreviews: rest, overlay: dropOverlay ? null : s.overlay };
-          }, false, 'pffdtd/previewClear');
         },
 
         setOverlay: (overlay) => {

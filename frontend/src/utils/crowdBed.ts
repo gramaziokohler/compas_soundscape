@@ -59,7 +59,7 @@ function crowdPosition(speech: SpeechResult | null | undefined): number[] {
 }
 
 /** The catalogue recording the agent named (case / spacing insensitive), if any. */
-export function matchCatalogSound(
+function matchCatalogSound(
   choice: FoleyCrowdChoice | null | undefined,
   catalog: readonly CatalogSoundSelection[] | undefined,
 ): CatalogSoundSelection | undefined {

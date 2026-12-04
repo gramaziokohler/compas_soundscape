@@ -24,7 +24,7 @@ import tensorflow_hub as hub
 import numpy as np
 import csv
 import io
-from typing import List, Dict, Optional
+from typing import List, Dict
 from utils.sed_processing import (
     load_audio,
     analyze_class_segments,
@@ -263,24 +263,3 @@ class SEDService:
         except Exception as e:
             print(f"Error analyzing audio: {e}")
             return {"success": False, "error": str(e)}
-
-    def get_model_info(self) -> Dict:
-        """
-        Get information about the loaded YAMNet model.
-
-        Returns:
-            dict: {
-                "model_name": "YAMNet",
-                "num_classes": int,
-                "sample_rate": int,
-                "frame_hop_seconds": float,
-                "frame_window_seconds": float
-            }
-        """
-        return {
-            "model_name": "YAMNet",
-            "num_classes": len(self.class_names),
-            "sample_rate": TARGET_SAMPLE_RATE,
-            "frame_hop_seconds": FRAME_HOP_SECONDS,
-            "frame_window_seconds": FRAME_WINDOW_SECONDS
-        }

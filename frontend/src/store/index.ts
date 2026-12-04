@@ -21,11 +21,10 @@ import {
   acousticsSimulationUndo,
 } from './acousticsSimulationStore';
 import { usePyroomAcousticsStore } from './pyroomAcousticsStore';
-import { useSoundscapeStore, soundscapeUndo, configValidationError, orchestrateInputsSignature, applyRecoveredOrchestrateResult, resumeOrchestrateJob } from './soundscapeStore';
+import { useSoundscapeStore, soundscapeUndo, configValidationError, orchestrateInputsSignature } from './soundscapeStore';
 import { useTextGenerationStore } from './textGenerationStore';
-import { useAnalysisStore, analysisUndo, applyRecoveredLlmResult, resumeLlmJob } from './analysisStore';
+import { useAnalysisStore, analysisUndo } from './analysisStore';
 import { useSEDStore, sedUndo } from './sedStore';
-import { useModalImpactStore } from './modalImpactStore';
 import { useAreaDrawingStore, areaDrawingUndo } from './areaDrawingStore';
 import { useSoundFxStore, soundFxUndo } from './soundFxStore';
 import { useUIStore, uiUndo } from './uiStore';
@@ -52,31 +51,24 @@ registerTemporalStore('speckle', useSpeckleStore, speckleUndo);
 
 // ── Re-exports ────────────────────────────────────────────────────────────────
 export { useAcousticMaterialStore };
-export type { AcousticMaterialStoreState } from './acousticMaterialStore';
 
 export { useAudioControlsStore };
-export type { AudioControlsStoreState } from './audioControlsStore';
 
 // Non-temporal stores
-export { useShareConfigStore, selectShareConfig, pruneShareConfig, linkKey, linkedListenerIds, linkMemberCount, EMPTY_SHARE_CONFIG } from './shareConfigStore';
-export type { ShareConfigStoreState, ShareLinkEnd } from './shareConfigStore';
+export { useShareConfigStore, selectShareConfig, pruneShareConfig, linkKey, linkedListenerIds, linkMemberCount } from './shareConfigStore';
+export type { ShareLinkEnd } from './shareConfigStore';
 export { useShareViewStore, selectIsShareView } from './shareViewStore';
-export type { ShareViewStoreState } from './shareViewStore';
 
 export { useTransportTimeStore, selectTransportWholeSeconds } from './transportTimeStore';
 
 export { usePositionClipboardStore } from './positionClipboardStore';
-export type { PositionClipboardState } from './positionClipboardStore';
 
-export { useErrorsStore, notifyError, notifyAuthError, notifySectionError } from './errorsStore';
-export type { ErrorsStoreState, ErrorNotification, ErrorNotificationAction } from './errorsStore';
+export { useErrorsStore, notifyError } from './errorsStore';
+export type { ErrorNotification } from './errorsStore';
 
 export { useRightSidebarStore } from './rightSidebarStore';
-export type { RightSidebarStoreState } from './rightSidebarStore';
 
 export { useAcousticLayerStore };
-export type { AcousticLayerState } from './acousticLayerStore';
-export { resolveSimulationLayerName, resolveSimulationGeometryObjectIds, toBackendGeometryIds } from './acousticLayerStore';
 export {
   captureAcousticSelectionSnapshot,
   restoreAcousticSelectionSnapshot,
@@ -86,131 +78,79 @@ export {
 } from './acousticLayerStore';
 
 export { useUIStore };
-export { selectHasSaveTarget, selectFocusedSoundIndex } from './uiStore';
-export type { UIStoreState, SidebarNavCommand, SoundFocus, SoundFocusSource } from './uiStore';
+export { selectHasSaveTarget } from './uiStore';
 
 export {
   useSceneWorkflowStore,
-  registerSendToSoundGeneration,
   defaultSceneOptions,
   selectFocusRun,
-  selectHasRunningScene,
 } from './sceneWorkflowStore';
-export type { SceneWorkflowStoreState } from './sceneWorkflowStore';
 
 export {
   useSceneEditStore,
-  recoverSceneEditJob,
-  sceneIndexById,
-  SCENE_EDIT_JOB_KIND,
 } from './sceneEditStore';
-export type { SceneEditStoreState } from './sceneEditStore';
 
 export { useFileUploadStore } from './fileUploadStore';
-export type { FileUploadStoreState } from './fileUploadStore';
 
 export { useSpeckleStore };
-export { getAnalysisResultGroups } from './speckleStore';
-export type { SpeckleStoreState } from './speckleStore';
 
 export { useCardFlowStore };
-export type { CardFlowState } from './cardFlowStore';
 
 export { useAreaDrawingStore };
-export type { AreaDrawingStoreState } from './areaDrawingStore';
 
-export { useModelVersionStore, impactKey, bannerKey, findModelVersion, versionLabel } from './modelVersionStore';
+export { useModelVersionStore, impactKey, findModelVersion, versionLabel } from './modelVersionStore';
 export type {
-  ModelVersionStoreState,
-  ModelVersionBanner,
   ImpactEntry,
   LinkReconciliationItem,
-  LinkReconciliationReport,
 } from './modelVersionStore';
 
 export { useGridListenersStore };
-export type { GridListenersStoreState } from './gridListenersStore';
-export { computeGridPoints } from './gridListenersStore';
 
 
 // Temporal stores
 export { useReceiversStore };
-export type { ReceiversStoreState } from './receiversStore';
 
 export { useAcousticsSimulationStore };
-export type { AcousticsSimulationStoreState } from './acousticsSimulationStore';
 
 export { usePyroomAcousticsStore };
-export type {
-  PyroomAcousticsStoreState,
-  PyroomInstanceState,
-  PyroomMaterial,
-  PyroomSimulationSettings,
-} from './pyroomAcousticsStore';
 
 export {
   useSoundscapeStore,
   configValidationError,
   orchestrateInputsSignature,
-  applyRecoveredOrchestrateResult,
-  resumeOrchestrateJob,
 };
 export { promptMatchesCard } from './soundscapeStore';
-export type { SoundscapeStoreState } from './soundscapeStore';
 
 export { useTextGenerationStore };
-export type { TextGenerationStoreState } from './textGenerationStore';
 
-export { useAnalysisStore, applyRecoveredLlmResult, resumeLlmJob };
-export type { AnalysisStoreState } from './analysisStore';
+export { useAnalysisStore };
 
 export { useSEDStore };
-export type { SEDStoreState } from './sedStore';
 
 export { useScenarioPreviewStore } from './scenarioPreviewStore';
-export type { ScenarioPreviewStoreState, ScenarioPreviewParcours, ScenarioPreviewStop } from './scenarioPreviewStore';
+export type { ScenarioPreviewParcours, ScenarioPreviewStop } from './scenarioPreviewStore';
 
 export { useAnalysisPreviewStore } from './analysisPreviewStore';
-export type { AnalysisPreviewStoreState, AnalysisPreviewPoint } from './analysisPreviewStore';
 
 export { useSceneHighlightStore } from './sceneHighlightStore';
-export type { SceneHighlightStoreState } from './sceneHighlightStore';
 
 export { useSimulationPreflightStore } from './simulationPreflightStore';
 export { useAcousticPathsStore, shownPathsFocus } from './acousticPathsStore';
-export type { AcousticPathsStoreState } from './acousticPathsStore';
-export type { SimulationPreflightStoreState, RunPreflightArgs } from './simulationPreflightStore';
+export type { RunPreflightArgs } from './simulationPreflightStore';
 
 export { usePffdtdVisualsStore } from './pffdtdVisualsStore';
-export type {
-  PffdtdVisualsStoreState,
-  PffdtdVoxelPreviewEntry,
-  PffdtdOverlay,
-  PffdtdFieldCacheEntry,
-  PffdtdFieldView,
-  RunVoxelPreviewArgs,
-} from './pffdtdVisualsStore';
 
 export { usePffdtdAnimationStore } from './pffdtdAnimationStore';
 
 export { usePffdtdFreeStore } from './pffdtdFreeStore';
-export type { PffdtdFreeGridEntry, PffdtdFreeObjectStatus } from './pffdtdFreeStore';
-export type { PffdtdAnimationStoreState, PffdtdAnimationJob } from './pffdtdAnimationStore';
-
-export { useModalImpactStore };
-export type { ModalImpactStoreState } from './modalImpactStore';
+export type { PffdtdFreeObjectStatus } from './pffdtdFreeStore';
 
 export { useSoundFxStore };
-export type { SoundFxStoreState } from './soundFxStore';
 
 export { useWorkspaceStore, selectIsReadOnlyWorkspace, selectHasNewerSave } from './workspaceStore';
 
 export {
-  registerTemporalStore,
-  UNDO_HISTORY_LIMIT,
-  undoEquality,
   clearUndoHistory,
-  onUndoHistoryCleared,
   runWithoutUndo,
   rebaseUndoHistory,
   runAsLoad,
@@ -220,7 +160,6 @@ export {
   globalUndo,
   globalRedo,
   canUndo,
-  canRedo,
   pauseStore,
   commitStore,
   subscribeUndoRedo,
@@ -230,29 +169,16 @@ export {
   addUndoStepListener,
   peekUndoableSnapshots,
 } from './undoRedoRegistry';
-export type { UndoRedoOverride, RegisterTemporalStoreOptions, UndoStepNotice } from './undoRedoRegistry';
+export type { UndoStepNotice } from './undoRedoRegistry';
 
 export {
   useCustomMaterialStore,
-  isCustomMaterialId,
   customRecordToMaterial,
   findCustomMaterial,
-  customMaterialRecordsFor,
-  customMaterialDefinitions,
 } from './customMaterialStore';
-export type { CustomMaterialStoreState, CustomMaterialDialog } from './customMaterialStore';
 
 export {
   useDirectivityStore,
-  isLibraryDirectivityId,
-  isAnalyticalDirectivityId,
-  omniDirectivity,
-  findDirectivity,
-  isResolvableDirectivityId,
-  directivityLabel,
-  directivityRecordsFor,
 } from './directivityStore';
-export type { DirectivityStoreState, DirectivityDialog } from './directivityStore';
 
 export { useStudyStore } from './studyStore';
-export type { StudyStoreState } from './studyStore';

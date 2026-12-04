@@ -7,7 +7,7 @@ import type { ShareItemKind, ShareLink } from "@/types/share";
 import { boardItemKey, buildBoardSegments, type BoardRect, type BoardSegment } from "@/utils/shareBoardGeometry";
 import { SHARE_SETTINGS, UI_BORDER_RADIUS } from "@/utils/constants";
 
-export interface ShareBoardItem {
+interface ShareBoardItem {
   id: string;
   label: string;
 }

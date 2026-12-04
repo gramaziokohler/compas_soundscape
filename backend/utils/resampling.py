@@ -1,7 +1,7 @@
 """
 Single resampler for every backend service that writes audio.
 
-Model/solver-native rates (TangoFlux, AudioLDM2, Stable Audio 3, Gemini TTS,
+Model/solver-native rates (TangoFlux, Stable Audio 3, Gemini TTS,
 uploaded IRs) are converted to the master ``AUDIO_SAMPLE_RATE``
 here and nowhere else.
 

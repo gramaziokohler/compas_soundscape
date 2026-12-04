@@ -16,7 +16,6 @@ pydantic==2.12.5
 requests==2.32.3
 httpx==0.28.1
 babel==2.17.0
-aiofiles==24.1.0
 
 # --- Auth (Cloudflare Access identity) ---
 PyJWT[crypto]==2.10.1
@@ -57,7 +56,6 @@ tensorflow==2.20.0
 tf_keras~=2.20.0
 tensorflow-hub==0.16.1
 setuptools==78.1.1
-importlib
 
 # --- Room Acoustics ---
 # A commit of the fork's engine-integration branch (upstream main + our open PR branches, rebuilt by
@@ -81,7 +79,3 @@ protobuf>=6.31.1,<7
 # extra pulls in pyarrow, which the parquet artifact rail needs.
 specklepy[bundle]==2026.9.0b3
 gql==4.0.0
-
-# --- Misc ---
-numpy-stl==3.2.0
-pythonnet==3.0.5

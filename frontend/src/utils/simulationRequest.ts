@@ -25,7 +25,7 @@ import { isGeometricSimulation, type SimulationConfig } from '@/types/acoustics'
 import { GRID_HEATMAP } from '@/utils/constants';
 import { gridPointOf } from '@/utils/gridListenerPoints';
 
-export interface SourceReceiverPair {
+interface SourceReceiverPair {
   source_position: number[];
   receiver_position: number[];
   source_id: string;
@@ -107,12 +107,12 @@ const SPECKLE_MODEL_URL = /\/projects\/([^/]+)\/models\/([^/?#]+)/;
  * soon as an older version is open. The model id is only a fallback when no
  * version is known yet (local sandbox).
  */
-export function resolveSimulationVersionId(modelId: string): string {
+function resolveSimulationVersionId(modelId: string): string {
   return useSpeckleEngineStore.getState().loadedModelVersionId || modelId;
 }
 
 /** Build the geometry inputs of a simulation / preflight from a card's state. */
-export function buildSimulationGeometryRequest(args: BuildArgs): BuildResult {
+function buildSimulationGeometryRequest(args: BuildArgs): BuildResult {
   const { speckleUrl, receivers, sounds, selectedVariants, materialPrefix } = args;
   const assignments = args.materialAssignments ?? {};
   if (Object.keys(assignments).length === 0) return { ok: false, error: 'Assign materials first' };

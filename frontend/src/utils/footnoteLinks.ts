@@ -14,7 +14,7 @@ const LINK_PATTERN = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<]+
 const TRAILING_PUNCTUATION = /[.,;:!?'")\]]+$/;
 
 /** `www.example.com/a/b` → `example.com/…`; falls back to the raw URL. */
-export function shortUrlLabel(url: string): string {
+function shortUrlLabel(url: string): string {
   try {
     const { hostname, pathname, search, hash } = new URL(url);
     const host = hostname.replace(/^www\./, '');

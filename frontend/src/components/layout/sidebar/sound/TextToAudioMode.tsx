@@ -49,7 +49,7 @@ export interface TextToAudioModeProps {
  * ElevenLabs: Prompt influence / Loopable / Variants (duration is auto-detected
  * by the model, so the Duration slider is omitted for ElevenLabs).
  */
-export function TextToAudioSliders({
+function TextToAudioSliders({
   config,
   index,
   onUpdateConfig,
@@ -173,7 +173,7 @@ export function TextToAudioSliders({
 const SLIDER_FIELDS = ['duration', 'guidance_scale', 'prompt_influence', 'loop', 'seed_copies'];
 
 /** Collapsible "Additional settings" panel wrapping the generation sliders. */
-export function AdditionalSettings({
+function AdditionalSettings({
   config,
   index,
   onUpdateConfig,
@@ -211,7 +211,6 @@ export function AdditionalSettings({
 }
 
 export function TextToAudioMode({ config, index, onUpdateConfig, hideSliders }: TextToAudioModeProps) {
-  const applyNoiseReduction = useSoundscapeStore((s) => s.applyNoiseReduction);
   const isModified = useIsFieldModified();
 
   return (

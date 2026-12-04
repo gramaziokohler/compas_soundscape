@@ -11,7 +11,6 @@ on the shoebox of test_pffdtd_pipeline.
 Skipped unless the soundisblue-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
 """
 
-import json
 import sys
 from pathlib import Path
 

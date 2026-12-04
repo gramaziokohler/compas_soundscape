@@ -11,7 +11,7 @@ import type { AnalysisConfig } from '@/types/analysis';
 import { newConfigId } from '@/utils/config-id';
 
 /** A usage card that can be a sound scene (mirrors `useSoundScenes`). */
-export function isSceneConfig(config: AnalysisConfig): boolean {
+function isSceneConfig(config: AnalysisConfig): boolean {
   return (
     config.type === 'scenario' ||
     config.type === 'text' ||

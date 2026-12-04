@@ -22,7 +22,7 @@ import type { ScenarioPreviewParcours, ScenarioPreviewStop } from '@/store/scena
  * Handles optional space after "id:" e.g. (id: abc...).
  */
 export const OBJECT_REF_RE = /['"]?([A-Za-z][A-Za-z]*(?:\s+(?:and\s+[A-Z][A-Za-z]*|[A-Z][A-Za-z]*))*)['"]?(?:\s*\([^)]*\))?\s*\((?:e\.g\.,\s*)?(?:\w+:\s*(?:id:\s*)?)?[0-9a-fA-F]+(?:\s*(?:,|and)\s*(?:\w+:\s*(?:id:\s*)?)?[0-9a-fA-F]+)*\)/g;
-export const ID_HEX_RE = /[0-9a-fA-F]{8,}/g;
+const ID_HEX_RE = /[0-9a-fA-F]{8,}/g;
 /** Normalize dot-separated object refs (LLM hallucination): Doors.hexid → Doors (id:hexid) */
 export const ID_HEX_DOT_RE = /\b([A-Z][A-Za-z0-9]+(?:\s+[A-Z][A-Za-z0-9]+)*)\.([0-9a-fA-F]{24,64})\b/g;
 
@@ -32,7 +32,7 @@ export function extractIdsFromToken(raw: string): string[] {
 }
 
 /** Extract the object IDs referenced in a single scenario event description (same regex as ScenarioTextRenderer). */
-export function extractEventObjectIds(description: string): string[] {
+function extractEventObjectIds(description: string): string[] {
   const ids: string[] = [];
   const normalizedText = (description ?? '').replace(ID_HEX_DOT_RE, '$1 (id:$2)');
   const re = new RegExp(OBJECT_REF_RE.source, 'g');
@@ -47,7 +47,7 @@ export function extractEventObjectIds(description: string): string[] {
 
 /** All object-ID references in event order, WITHOUT deduplication — one parcours
  *  stop per occurrence, so repeated objects produce repeated waypoints. */
-export function extractEventObjectOccurrences(description: string): string[] {
+function extractEventObjectOccurrences(description: string): string[] {
   const ids: string[] = [];
   const normalizedText = (description ?? '').replace(ID_HEX_DOT_RE, '$1 (id:$2)');
   const re = new RegExp(OBJECT_REF_RE.source, 'g');
@@ -59,7 +59,7 @@ export function extractEventObjectOccurrences(description: string): string[] {
 }
 
 /** Collect every object ID referenced in the scenario event descriptions (same regex as ScenarioTextRenderer). */
-export function extractScenarioObjectIds(scenarioResult: ScenarioConfig['scenarioResult']): string[] {
+function extractScenarioObjectIds(scenarioResult: ScenarioConfig['scenarioResult']): string[] {
   const ids: string[] = [];
   for (const scenario of scenarioResult?.scenarios ?? []) {
     for (const event of scenario.events ?? []) {

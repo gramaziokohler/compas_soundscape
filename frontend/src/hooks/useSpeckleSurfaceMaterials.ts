@@ -14,10 +14,8 @@ import { runAsLoad } from '@/store/undoRedoRegistry';
 import type {
   SpeckleMeshObject,
   SpeckleLayerInfo,
-  SpeckleMaterialAssignment,
   ObjectColorGroup
 } from '@/types/speckle-materials';
-import type { ExplorerNode } from './useSpeckleTree';
 import type { AcousticMaterial } from '@/types/materials';
 import { getMaterialColorByAbsorption } from '@/utils/utils';
 import { getGeometryLeafIdsFromNode, getExplorerNodeId } from './useSpeckleTree';
@@ -210,7 +208,6 @@ function buildHierarchicalTree(node: any): HierarchicalMeshObject | null {
  */
 function findNodeByIdRecursive(nodes: any[], layerId: string): any | null {
   for (const node of nodes) {
-    const raw = node?.raw || node?.model?.raw || {};
     const nodeId = getExplorerNodeId(node);
 
     if (nodeId === layerId) return node;
@@ -312,7 +309,7 @@ interface UseSpeckleSurfaceMaterialsOptions {
  * Hook for managing Speckle surface materials
  */
 export function useSpeckleSurfaceMaterials(
-  viewerRef: React.RefObject<Viewer | null>,
+  _viewerRef: React.RefObject<Viewer | null>,
   worldTree: any,
   availableMaterials: AcousticMaterial[],
   options?: UseSpeckleSurfaceMaterialsOptions

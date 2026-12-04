@@ -83,17 +83,6 @@ export function parsePositionKey(posKey: string): [number, number, number] | nul
   return [parseFloat(match[1]), parseFloat(match[2]), parseFloat(match[3])];
 }
 
-/**
- * Check if two positions fall within the same precision grid cell.
- */
-export function positionsMatch(
-  pos1: [number, number, number],
-  pos2: [number, number, number],
-  precision: number = SIMULATION_POSITION_MATCH_THRESHOLD
-): boolean {
-  return computePositionKey(pos1, precision) === computePositionKey(pos2, precision);
-}
-
 /** Sound-like input of the grouping helpers (directivity optional). */
 export interface GroupableSound {
   id: string;

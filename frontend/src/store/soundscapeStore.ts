@@ -62,7 +62,7 @@ import {
 import { mapWithConcurrency } from '@/utils/concurrency';
 import { loadAudioFile, revokeAudioUrl } from '@/lib/audio/utils/audio-upload';
 import { parseTriggerExpression } from '@/lib/audio/utils/trigger-ref';
-import { calculateSoundPosition, type GeometryBounds } from '@/utils/positioning';
+import { type GeometryBounds } from '@/utils/positioning';
 import { createSoundEventFromUpload, generatedEventFieldsFromConfig } from '@/utils/event-factory';
 import { cardEventId, configIdsByPromptIndex, newConfigId, remapEventIdToConfig } from '@/utils/config-id';
 import { parseSoundCopyIndex } from '@/lib/audio/utils/variant-sound-id';
@@ -263,7 +263,7 @@ export function endSoundGeneration(): void {
 }
 
 /** Track which cards an active invocation targets (undefined = generate all). */
-export function trackGenerationTargets(targetIndices?: number[]): void {
+function trackGenerationTargets(targetIndices?: number[]): void {
   if (targetIndices === undefined) {
     _targetGlobal = true;
   } else {
@@ -273,7 +273,7 @@ export function trackGenerationTargets(targetIndices?: number[]): void {
 }
 
 /** Untrack an invocation's targeted cards (paired with trackGenerationTargets). */
-export function untrackGenerationTargets(targetIndices?: number[]): void {
+function untrackGenerationTargets(targetIndices?: number[]): void {
   if (targetIndices === undefined) {
     _targetGlobal = false;
   } else {
@@ -370,7 +370,7 @@ function reindexSoundsMulti(sounds: any[], removedIndices: number[]): any[] {
  * Pass every sound's `prompt_index` through a card IndexMapper so it keeps
  * following its card (speech lines keep their `cardIndex * 10000 + line` offset).
  */
-export function remapSoundPromptIndices<T extends { prompt_index?: number | null }>(
+function remapSoundPromptIndices<T extends { prompt_index?: number | null }>(
   sounds: T[],
   mapIndex: IndexMapper,
 ): T[] {
@@ -495,7 +495,7 @@ function effectiveCopyDuration(
   return Math.max(0, rawDur * ((trim.end ?? 1) - (trim.start ?? 0)));
 }
 
-export function buildEntryTimings(
+function buildEntryTimings(
   configs: SoundGenerationConfig[],
   generatedSounds: any[],
   bufferDurations: Record<string, number>,
@@ -827,7 +827,7 @@ function applyOrchestrateDynamics(
  * that value wins at playback anyway. Writes the bed card's `dbfs` and its events'
  * `volume_dbfs`, the same fields the orchestrator SPL writes.
  */
-export function applyBackgroundAutoLevels(cardIndices?: Iterable<number>): void {
+function applyBackgroundAutoLevels(cardIndices?: Iterable<number>): void {
   const state = useSoundscapeStore.getState();
   const audio = useAudioControlsStore.getState();
   const configs = state.soundConfigs;
@@ -1110,7 +1110,6 @@ export interface SoundscapeStoreState {
   handleCatalogSoundSelect: (index: number, sound: CatalogSoundSelection) => void;
   handleResetToDefaults: () => void;
   clearOrchestrateTrigger: (configIndex: number, iterationIndex: number) => void;
-  handleResetSoundConfig: (index: number) => void;
   /** Reload the deterministic bundled sample into any sample-audio config that
    *  lost its (blob) clip — used after a soundscape restore / page refresh. */
   rehydrateSampleAudioConfigs: () => Promise<void>;
@@ -3877,40 +3876,6 @@ export const useSoundscapeStore = create<SoundscapeStoreState>()(
             false,
             'soundscape/resetDefaults',
           ),
-
-        handleResetSoundConfig: (index) => {
-          const { soundConfigs } = get();
-          const config = soundConfigs[index];
-          if (!config) return;
-          // For upload / sample-audio cards the source clip IS the configuration —
-          // "Reset to configuration UI" must keep it loaded so the card can be
-          // re-run (or the audio edited via the ✕ button). Only non-clip card
-          // types (which never own a blob here) drop the uploaded-audio fields.
-          const keepsSourceClip = config.type === 'upload' || config.type === 'sample-audio';
-          if (!keepsSourceClip && config.uploadedAudioUrl) {
-            try { URL.revokeObjectURL(config.uploadedAudioUrl); } catch {}
-          }
-          set(
-            (s) => ({
-              soundConfigs: s.soundConfigs.map((c, i) =>
-                i === index
-                  ? {
-                      ...c,
-                      display_name: undefined,
-                      uploadedAudioBuffer: keepsSourceClip ? c.uploadedAudioBuffer : undefined,
-                      uploadedAudioInfo: keepsSourceClip ? c.uploadedAudioInfo : undefined,
-                      uploadedAudioUrl: keepsSourceClip ? c.uploadedAudioUrl : undefined,
-                      selectedLibrarySound: undefined,
-                      librarySearchState: undefined,
-                      selectedCatalogSound: undefined,
-                    }
-                  : c,
-              ),
-            }),
-            false,
-            'soundscape/resetSoundConfig',
-          );
-        },
 
         handleDuplicateConfig: (index) => {
           const { soundConfigs, soundscapeData } = get();

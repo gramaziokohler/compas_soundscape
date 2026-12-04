@@ -23,7 +23,7 @@ function rotatingVariants(count: number, copies: number): number[] {
  * Pin card `index` to start at `times` (s). Speech cards keep one occurrence per
  * line: missing times chain after the previous line, extra times are dropped.
  */
-export function setCardTimes(index: number, times: number[]): void {
+function setCardTimes(index: number, times: number[]): void {
   const config = configAt(index);
   if (!config) return;
   const sorted = [...times].sort((a, b) => a - b);

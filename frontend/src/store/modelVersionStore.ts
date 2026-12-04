@@ -24,7 +24,7 @@ import type {
   ModelVersionTolerance,
 } from '@/types/modelVersionImpact';
 
-export type ImpactStatus = 'loading' | 'ready' | 'error';
+type ImpactStatus = 'loading' | 'ready' | 'error';
 
 export interface ImpactEntry {
   status: ImpactStatus;
@@ -42,7 +42,7 @@ export interface LinkReconciliationItem {
   movedM?: number;
 }
 
-export interface LinkReconciliationReport {
+interface LinkReconciliationReport {
   /** Version the reconciliation ran for. */
   versionId: string | null;
   followed: LinkReconciliationItem[];
@@ -50,7 +50,7 @@ export interface LinkReconciliationReport {
 }
 
 /** Banner over the viewer: a version was loaded, or a newer one was published. */
-export type ModelVersionBanner =
+type ModelVersionBanner =
   /** `session` = compared with the version the soundscape was last saved on; `switch` = in-session change. */
   | { kind: 'loaded'; fromVersionId: string; toVersionId: string; reason: 'session' | 'switch' }
   | { kind: 'published'; versionId: string };
@@ -157,7 +157,7 @@ function markVersionSeen(modelId: string, versionId: string): boolean {
   return true;
 }
 
-export function bannerKey(banner: ModelVersionBanner): string {
+function bannerKey(banner: ModelVersionBanner): string {
   return banner.kind === 'loaded'
     ? `loaded:${banner.fromVersionId}:${banner.toVersionId}`
     : `published:${banner.versionId}`;

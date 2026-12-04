@@ -106,31 +106,3 @@ export function disposeMeshes(
     scene.remove(mesh);
   });
 }
-
-/**
- * Find mesh by ID in array
- */
-export function findMeshById(
-  meshes: THREE.Mesh[],
-  id: string,
-  getIdFromMesh: (mesh: THREE.Mesh) => string
-): THREE.Mesh | null {
-  return meshes.find(mesh => getIdFromMesh(mesh) === id) || null;
-}
-
-/**
- * Update position of a specific mesh by ID
- */
-export function updateMeshPosition(
-  meshes: THREE.Mesh[],
-  id: string,
-  position: [number, number, number],
-  getIdFromMesh: (mesh: THREE.Mesh) => string
-): boolean {
-  const mesh = findMeshById(meshes, id, getIdFromMesh);
-  if (mesh) {
-    mesh.position.fromArray(position);
-    return true;
-  }
-  return false;
-}

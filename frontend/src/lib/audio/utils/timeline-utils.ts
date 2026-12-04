@@ -61,7 +61,7 @@ function getIterationVariantInfo(
  * Using a hash instead of Math.random() ensures the delay is stable across renders,
  * so the timeline can show the correct offset before playback starts.
  */
-export function computeInitialDelay(soundId: string, maxDelayMs: number): number {
+function computeInitialDelay(soundId: string, maxDelayMs: number): number {
   if (maxDelayMs <= 0) return 0;
   // djb2-style hash → deterministic, sound-specific offset in [0, maxDelayMs)
   let hash = 5381;
@@ -519,7 +519,7 @@ export function extractTimelineSoundsFromData(
  * @param ms - Time in milliseconds
  * @returns Formatted time string (e.g., "1:23.4")
  */
-export function formatTimelineTime(ms: number): string {
+function formatTimelineTime(ms: number): string {
   const totalSeconds = ms / 1000;
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = (totalSeconds % 60).toFixed(1);

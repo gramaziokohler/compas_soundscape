@@ -13,7 +13,7 @@
 import { STABLE_AUDIO_MODES } from '@/utils/constants';
 import { apiService } from '@/services/api';
 import { audioBufferToWavBlob24 } from '@/lib/audio/utils/wav-encode';
-import { FX_TYPE_LABELS, isServerRenderedInstance, isStableAudioInstance, type FxChain, type FxInstance, type FxRegion, type StableAudioModeName, type StableAudioParams } from './fx-types';
+import { FX_TYPE_LABELS, isServerRenderedInstance, type FxChain, type FxInstance, type FxRegion, type StableAudioModeName, type StableAudioParams } from './fx-types';
 
 const POLL_INTERVAL_MS = 1500;
 const POLL_MAX_MS = 15 * 60 * 1000;
@@ -26,10 +26,6 @@ export function registerStableAudioSource(soundId: string, buffer: AudioBuffer):
 
 export function getStableAudioSource(soundId: string): AudioBuffer | null {
   return sourceBuffers.get(soundId) ?? null;
-}
-
-export function clearStableAudioSource(soundId: string): void {
-  sourceBuffers.delete(soundId);
 }
 
 /** Canonical signature of the inputs that affect a Stable Audio render. */
@@ -191,9 +187,4 @@ export async function renderFxChainToWav(
 /** True when the chain contains any server-rendered stage. */
 export function chainHasServerStage(chain: FxChain): boolean {
   return chain.instances.some((i) => isServerRenderedInstance(i));
-}
-
-/** @deprecated Use {@link chainHasServerStage}; kept for Stable Audio callers. */
-export function chainHasStableAudio(chain: FxChain): boolean {
-  return chain.instances.some((i) => isStableAudioInstance(i));
 }

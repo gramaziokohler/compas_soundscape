@@ -18,7 +18,7 @@ import { DIRECTION_INDICATOR_NAME } from './sound-direction-indicator';
 const _tmpBox = new THREE.Box3();
 
 /** World-space bounding box of one selectable element. */
-export function elementBounds(object: THREE.Object3D): THREE.Box3 {
+function elementBounds(object: THREE.Object3D): THREE.Box3 {
   const box = new THREE.Box3();
   object.updateWorldMatrix(true, true);
 

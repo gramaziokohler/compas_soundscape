@@ -30,7 +30,7 @@ export interface PerformanceSources {
   getCanvas: () => HTMLCanvasElement | null;
 }
 
-export interface PerformanceEvent {
+interface PerformanceEvent {
   name: 'longtask' | 'webglcontextlost' | 'webglcontextrestored';
   data?: Record<string, unknown>;
 }
@@ -233,9 +233,4 @@ export function subscribePerformance(subscriber: PerformanceSubscriber): () => v
     subscribers.delete(state);
     reschedule();
   };
-}
-
-/** Number of live subscribers (0 in the share view). */
-export function performanceSubscriberCount(): number {
-  return subscribers.size;
 }

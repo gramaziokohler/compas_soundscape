@@ -105,7 +105,7 @@ function collectPreferences(): UserPreferences {
 }
 
 /** Fan a (possibly partial) preferences object into the owning stores. */
-export function applyPreferences(prefs: UserPreferences): void {
+function applyPreferences(prefs: UserPreferences): void {
   const ui = useUIStore.getState();
   const audio = useAudioControlsStore.getState();
   const sc = useSoundscapeStore.getState();

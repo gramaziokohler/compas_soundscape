@@ -2,7 +2,7 @@ from diffusers import AutoencoderOobleck
 import torch
 import json
 from pathlib import Path
-from .model import TangoFlux, GenerationCancelled
+from .model import TangoFlux, GenerationCancelled  # noqa: F401  (public re-export: callers catch tangoflux.GenerationCancelled)
 from huggingface_hub import snapshot_download
 from safetensors.torch import load_file
 

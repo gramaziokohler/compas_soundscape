@@ -31,7 +31,6 @@ export function UploadMode({
   config,
   index,
   onUploadAudio,
-  onClearUploadedAudio,
   isPreviewPlaying = false,
   onPreviewPlayPause,
   onPreviewStop,
@@ -72,12 +71,6 @@ export function UploadMode({
     setUploadFile(file);
     await onUploadAudio(index, file);
     e.target.value = "";
-  };
-
-  const handleClearAudio = () => {
-    setUploadFile(null);
-    onPreviewStop?.();
-    onClearUploadedAudio?.(index);
   };
 
   if (!hasUploadedAudio) {

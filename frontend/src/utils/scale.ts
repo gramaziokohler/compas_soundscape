@@ -18,7 +18,7 @@
 // Non-component callers (constants, imperative code) use `getScale()`, which
 // reflects the latest viewport pushed by `useViewportScale()`.
 
-export const SCALE_REFERENCE_VIEWPORT = { width: 1920, height: 1080 } as const;
+const SCALE_REFERENCE_VIEWPORT = { width: 1920, height: 1080 } as const;
 
 export interface ViewportSize {
   width: number;
