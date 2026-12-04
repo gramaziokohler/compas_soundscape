@@ -19,29 +19,15 @@ from config.constants import (
     TANGOFLUX_DTYPE,
     TANGOFLUX_LOCAL_DIR,
     AUDIO_MODEL_TANGOFLUX,
-    AUDIO_MODEL_AUDIOLDM2,
     DEFAULT_DURATION_SECONDS,
     DEFAULT_GUIDANCE_SCALE,
     DEFAULT_DIFFUSION_STEPS,
-    DEFAULT_SEED_COPIES,
-    DEFAULT_INTERVAL_BETWEEN_SOUNDS,
-    DEFAULT_POSITION_SPACING,
-    DEFAULT_POSITION_OFFSET,
-    DEFAULT_POSITION_Y,
-    DEFAULT_POSITION_Z,
-    FILENAME_MAX_LENGTH,
-    PARAM_HASH_LENGTH,
-    DISPLAY_NAME_WORD_COUNT,
-    WINDOWS_ILLEGAL_FILENAME_CHARS,
     AUDIO_SAMPLE_RATE,
     DEFAULT_DBFS,
     DENOISING_REDUCTION_STRENGTH,
     GENERATED_SOUNDS_DIR,
-    GENERATED_SOUND_URL_PREFIX,
     FORCE_CPU_MODE
 )
-
-# AudioLDM2 is imported lazily to make it optional
 
 
 @contextmanager
@@ -107,7 +93,6 @@ class AudioService:
             self.device = 'cuda' if torch.cuda.is_available() else 'mps' if hasattr(torch.backends, 'mps') and torch.backends.mps.is_available() else 'cpu'
         print(f"AudioService using device: {self.device}")
         self.tangoflux_model = None
-        self.audioldm2_service = None
 
     def _init_tangoflux_model(self):
         """Lazy initialization of the TangoFlux model"""
@@ -128,18 +113,6 @@ class AudioService:
             torch.cuda.synchronize()
         elif hasattr(torch, 'mps') and hasattr(torch.mps, 'empty_cache') and self.device == 'mps':
             torch.mps.empty_cache()
-
-    def _init_audioldm2_service(self):
-        """Lazy initialization of the AudioLDM2 service"""
-        if self.audioldm2_service is None:
-            print("Initializing AudioLDM2 service...")
-            try:
-                from services.audioldm2_service import AudioLDM2Service
-                self.audioldm2_service = AudioLDM2Service()
-            except ImportError as e:
-                print(f"Warning: Failed to import AudioLDM2Service. Ensure dependencies are met. {e}")
-                self.audioldm2_service = None
-        return self.audioldm2_service
 
     def generate_sound_file(
         self,
@@ -166,8 +139,8 @@ class AudioService:
             steps: Number of diffusion steps
             dbfs: Target volume level in dBFS
             apply_denoising: Whether to apply noise reduction
-            audio_model: Model to use ('tangoflux' or 'audioldm2')
-            negative_prompt: Negative prompt (used by AudioLDM2)
+            audio_model: Model name (only TangoFlux is generated here)
+            negative_prompt: Unused (kept for the job payload)
             progress_callback: Callback(step, total) fired each diffusion step
             stage_callback: Callback(stage_str) fired at post-processing stages (denoising, calibration)
             should_stop: Callback() -> bool polled each diffusion step (TangoFlux only);
@@ -176,35 +149,38 @@ class AudioService:
         denoise_suffix = " + denoising" if apply_denoising else ""
         print(f"Generating sound with {audio_model}: {prompt} (Target level: {dbfs} dBFS{denoise_suffix})")
 
-        # Route to appropriate model
-        if audio_model == AUDIO_MODEL_AUDIOLDM2:
-            # Use AudioLDM2 service
-            audioldm2_service = self._init_audioldm2_service()
-            if audioldm2_service is not None:
-                audioldm2_service.generate_sound_file(
-                    prompt=prompt,
-                    output_path=output_path,
+        # Use TangoFlux (default)
+        model = self._init_tangoflux_model()
+
+        try:
+            # Clear CUDA cache before generation
+            self._clear_cuda_cache()
+
+            with _tangoflux_step_callback(model, progress_callback, steps):
+                audio = model.generate(
+                    prompt,
+                    steps=steps,
                     duration=duration,
                     guidance_scale=guidance_scale,
-                    steps=steps,
-                    dbfs=dbfs,
-                    apply_denoising=apply_denoising,
-                    negative_prompt=negative_prompt or "Low quality, distorted",
-                    progress_callback=progress_callback,
-                    stage_callback=stage_callback,
+                    should_stop=should_stop,
                 )
-            else:
-                print("AudioLDM2 service is unavailable. Falling back to TangoFlux.")
-                audio_model = AUDIO_MODEL_TANGOFLUX
 
-        if audio_model != AUDIO_MODEL_AUDIOLDM2:
-            # Use TangoFlux (default)
-            model = self._init_tangoflux_model()
+            # Clear CUDA cache after generation
+            self._clear_cuda_cache()
 
-            try:
-                # Clear CUDA cache before generation
+        except RuntimeError as e:
+            if "out of memory" in str(e).lower():
+                print(f"CUDA OOM error detected. Retrying on CPU...")
+                # Free the GPU model
+                self.tangoflux_model = None
                 self._clear_cuda_cache()
 
+                # Reinitialize on CPU
+                original_device = self.device
+                self.device = 'cpu'
+                model = self._init_tangoflux_model()
+
+                # Generate on CPU
                 with _tangoflux_step_callback(model, progress_callback, steps):
                     audio = model.generate(
                         prompt,
@@ -214,58 +190,33 @@ class AudioService:
                         should_stop=should_stop,
                     )
 
-                # Clear CUDA cache after generation
-                self._clear_cuda_cache()
+                # Restore original device preference for next generation
+                self.device = original_device
+            else:
+                raise
 
-            except RuntimeError as e:
-                if "out of memory" in str(e).lower():
-                    print(f"CUDA OOM error detected. Retrying on CPU...")
-                    # Free the GPU model
-                    self.tangoflux_model = None
-                    self._clear_cuda_cache()
+        # Resample from TangoFlux's native rate to the master output rate
+        audio = resample_tensor_to(audio, TANGOFLUX_NATIVE_SAMPLE_RATE)
 
-                    # Reinitialize on CPU
-                    original_device = self.device
-                    self.device = 'cpu'
-                    model = self._init_tangoflux_model()
+        # Mono first: loudness is measured and limited on the written signal
+        if audio.shape[0] > 1:
+            audio = audio.mean(dim=0, keepdim=True)
 
-                    # Generate on CPU
-                    with _tangoflux_step_callback(model, progress_callback, steps):
-                        audio = model.generate(
-                            prompt,
-                            steps=steps,
-                            duration=duration,
-                            guidance_scale=guidance_scale,
-                            should_stop=should_stop,
-                        )
-
-                    # Restore original device preference for next generation
-                    self.device = original_device
-                else:
-                    raise
-
-            # Resample from TangoFlux's native rate to the master output rate
-            audio = resample_tensor_to(audio, TANGOFLUX_NATIVE_SAMPLE_RATE)
-
-            # Mono first: loudness is measured and limited on the written signal
-            if audio.shape[0] > 1:
-                audio = audio.mean(dim=0, keepdim=True)
-
-            # Step 1 + 2: denoise at a normalized level (gain only), if requested
-            if apply_denoising:
-                if stage_callback:
-                    stage_callback("Applying noise reduction...")
-                print("Applying noise reduction...")
-                audio = calibrate_audio_loudness(audio, AUDIO_SAMPLE_RATE, limit=False)
-                audio = denoise_audio(audio, sample_rate=AUDIO_SAMPLE_RATE)
-
-            # Step 3: loudness calibration + true-peak limiter
+        # Step 1 + 2: denoise at a normalized level (gain only), if requested
+        if apply_denoising:
             if stage_callback:
-                stage_callback(f"Calibrating to {dbfs} dBFS...")
-            audio = calibrate_audio_loudness(audio, AUDIO_SAMPLE_RATE, target_dbfs=dbfs, label=os.path.basename(output_path))
+                stage_callback("Applying noise reduction...")
+            print("Applying noise reduction...")
+            audio = calibrate_audio_loudness(audio, AUDIO_SAMPLE_RATE, limit=False)
+            audio = denoise_audio(audio, sample_rate=AUDIO_SAMPLE_RATE)
 
-            torchaudio.save(output_path, audio.cpu(), AUDIO_SAMPLE_RATE)
-            print(f"Saved to: {output_path} (calibrated to {dbfs} dBFS{denoise_suffix})")
+        # Step 3: loudness calibration + true-peak limiter
+        if stage_callback:
+            stage_callback(f"Calibrating to {dbfs} dBFS...")
+        audio = calibrate_audio_loudness(audio, AUDIO_SAMPLE_RATE, target_dbfs=dbfs, label=os.path.basename(output_path))
+
+        torchaudio.save(output_path, audio.cpu(), AUDIO_SAMPLE_RATE)
+        print(f"Saved to: {output_path} (calibrated to {dbfs} dBFS{denoise_suffix})")
 
     def reprocess_audio_file(self, file_path: str, apply_denoising: bool):
         """Reprocess an existing audio file to add or remove denoising
@@ -316,7 +267,7 @@ class AudioService:
     ):
         """Loudness-calibrate any audio file (optional denoise, gated LUFS, true-peak limiter).
 
-        Mirrors the post-processing pipeline used by TangoFlux/AudioLDM2 so that
+        Mirrors the post-processing pipeline used by TangoFlux so that
         uploaded, library, catalog, sample, and ElevenLabs audio are treated
         identically to ML-generated audio.
 

@@ -78,14 +78,12 @@ async def update_tokens(request: TokenUpdateRequest):
             os.environ["OPENAI_API_KEY"] = request.openai_api_key
         else:
             os.environ.pop("OPENAI_API_KEY", None)
-        _reset_openai_client()
 
     if request.anthropic_api_key is not None:
         if request.anthropic_api_key:
             os.environ["ANTHROPIC_API_KEY"] = request.anthropic_api_key
         else:
             os.environ.pop("ANTHROPIC_API_KEY", None)
-        _reset_anthropic_client()
 
     logger.info("Runtime tokens updated")
     return await get_token_status()
@@ -124,23 +122,3 @@ def _reset_google_client():
             logger.warning("Cannot reset Google AI client: google-genai package not installed")
     except Exception as e:
         logger.warning(f"Could not reset Google AI client: {e}")
-
-
-def _reset_openai_client():
-    try:
-        from routers.generation import llm_service
-        if llm_service:
-            llm_service.openai_client = None
-            logger.info("OpenAI client cleared — will re-init lazily")
-    except Exception as e:
-        logger.warning(f"Could not reset OpenAI client: {e}")
-
-
-def _reset_anthropic_client():
-    try:
-        from routers.generation import llm_service
-        if llm_service:
-            llm_service.anthropic_client = None
-            logger.info("Anthropic client cleared — will re-init lazily")
-    except Exception as e:
-        logger.warning(f"Could not reset Anthropic client: {e}")

@@ -820,27 +820,6 @@ class MetadataStore:
         self._execute("DELETE FROM model_workspace WHERE model_id = ?", (model_id,))
         self._execute("DELETE FROM model_workspaces WHERE model_id = ?", (model_id,))
 
-    def delete_workspace_rows(self, workspace_id: str) -> list[str]:
-        """Remove all metadata owned by a workspace; returns affected session
-        user_hashes so the caller can rebind those sessions."""
-        with self._lock:
-            conn = self._connect()
-            affected = [
-                r["user_hash"]
-                for r in conn.execute(
-                    "SELECT DISTINCT user_hash FROM sessions WHERE workspace_id = ?", (workspace_id,)
-                ).fetchall()
-            ]
-            conn.execute("DELETE FROM invites WHERE workspace_id = ?", (workspace_id,))
-            conn.execute("DELETE FROM workspace_members WHERE workspace_id = ?", (workspace_id,))
-            conn.execute("DELETE FROM model_workspace WHERE workspace_id = ?", (workspace_id,))
-            conn.execute("DELETE FROM model_workspaces WHERE workspace_id = ?", (workspace_id,))
-            conn.execute("DELETE FROM blob_refs WHERE workspace_id = ?", (workspace_id,))
-            conn.execute("DELETE FROM model_shares WHERE workspace_id = ?", (workspace_id,))
-            conn.execute("DELETE FROM workspaces WHERE id = ?", (workspace_id,))
-            conn.commit()
-            return affected
-
     # ── invites ──────────────────────────────────────────────────────────
     def create_invite(
         self,

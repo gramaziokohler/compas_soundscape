@@ -183,7 +183,7 @@ class StableAudioService:
         # pingpong sampler. Feeding it a negative prompt while guidance is > ~3
         # overflows the guided prediction to NaN, which after PCM write becomes an
         # all -1.0 (silent / "flat") file. The negative prompt in this app is a
-        # TangoFlux/AudioLDM2 concept, so Stable Audio 3 deliberately ignores it.
+        # TangoFlux concept, so Stable Audio 3 deliberately ignores it.
         if negative_prompt:
             print("[sa3] ignoring negative prompt (destabilizes the distilled small-sfx model)")
 

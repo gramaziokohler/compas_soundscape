@@ -17,7 +17,6 @@ import json
 import traceback
 import uuid
 from pathlib import Path
-from typing import List
 from typing import Optional
 
 from config.constants import ACOUSTICS_ENGINE_COMPAS_ACOUSTICS
@@ -63,8 +62,6 @@ from models.schemas import GridPointIRRequest
 from models.schemas import GridPointIRResponse
 from models.schemas import JobEnqueueResponse
 from models.schemas import MeshPrepSettings
-from models.schemas import SourceReceiverPair
-from pydantic import BaseModel
 from services.custom_materials_service import inline_custom_materials
 from services.directivity_service import attach_directivity_specs
 from services.job_store import job_store
@@ -133,26 +130,6 @@ def validate_engine_settings(
 
 
 # ─── Pydantic models (local use only) ─────────────────────────────────────────
-
-class SimulationSettings(BaseModel):
-    max_order: int = PYROOMACOUSTICS_DEFAULT_MAX_ORDER
-    ray_tracing: bool = PYROOMACOUSTICS_DEFAULT_RAY_TRACING
-    air_absorption: bool = PYROOMACOUSTICS_DEFAULT_AIR_ABSORPTION
-
-
-class RunSimulationRequest(BaseModel):
-    simulation_name: str
-    settings: SimulationSettings
-    source_receiver_pairs: List[SourceReceiverPair]
-    selected_material_id: Optional[str] = None
-
-
-class SimulationResult(BaseModel):
-    simulation_id: str
-    message: str
-    ir_files: List[str]
-    results_file: str
-
 
 # ─── Materials endpoint ────────────────────────────────────────────────────────
 
@@ -575,8 +552,4 @@ async def run_simulation_geometry(body: PyroomacousticsGeometryRequest, http_req
     except Exception as exc:
         print(f"Pyroomacoustics geometry setup error: {traceback.format_exc()}")
         raise HTTPException(status_code=500, detail=f"Simulation setup failed: {str(exc)}")
-
-
-def init_pyroomacoustics_router():
-    return router
 

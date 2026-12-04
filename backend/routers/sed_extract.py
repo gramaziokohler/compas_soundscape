@@ -9,13 +9,11 @@ can be directly used as upload-type sound cards.
 import os
 import json
 import uuid
-import numpy as np
 import soundfile as sf
 import librosa
 from pathlib import Path
 from fastapi import APIRouter, File, UploadFile, HTTPException, Form, Request
 from fastapi.concurrency import run_in_threadpool
-from typing import Optional
 from utils.audio_processing import ensure_mono
 from services.paths import GENERATED_SOUNDS_PARENT, find_session_audio, user_sounds_dir
 

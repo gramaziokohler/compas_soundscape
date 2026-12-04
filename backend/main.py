@@ -4,7 +4,6 @@ import asyncio
 import os
 import sys
 from contextlib import asynccontextmanager
-from pathlib import Path
 from dotenv import load_dotenv, find_dotenv
 
 # --- Load environment variables FIRST ---
@@ -33,7 +32,6 @@ from utils.console import configure_utf8_stdio
 
 configure_utf8_stdio()
 
-from starlette.requests import Request
 from starlette.responses import Response
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
@@ -50,10 +48,9 @@ from services.io_jobs import sweep_orphaned_io_jobs
 from services.metadata_store import metadata_store
 from services.directivity_service import ensure_presets_built
 from services.study_log_store import study_log_store
-# from services.modal_analysis_service import ModalAnalysisService
 
 # Import routers
-from routers import upload, generation, sounds, stable_audio, sed_analysis, sed_extract, library_search, reprocess, impulse_responses, modal_analysis, pffdtd, pffdtd_free, pyroomacoustics, simulation_preflight, acoustics_engines, hybrid, speckle, soundscape, tokens, tts, tts_voices, loop_analysis, jobs, auth, workspaces, preferences, materials, directivities, bug_reports, study, share, client_diagnostics, scene_edit
+from routers import upload, generation, sounds, stable_audio, sed_analysis, sed_extract, library_search, reprocess, impulse_responses, pffdtd, pffdtd_free, pyroomacoustics, simulation_preflight, acoustics_engines, hybrid, speckle, soundscape, tokens, tts, tts_voices, loop_analysis, jobs, auth, workspaces, preferences, materials, directivities, bug_reports, study, share, client_diagnostics, scene_edit
 
 # Import constants
 from config.constants import (
@@ -127,7 +124,6 @@ scene_edit_service = SceneEditService(llm_service)
 audio_service = AudioService()
 ir_service = ImpulseResponseService()
 tts_service_instance = TTSService()
-# modal_service = ModalAnalysisService()
 
 # Initialize routers with services
 generation.init_generation_router(llm_service)
@@ -137,7 +133,6 @@ reprocess.init_reprocess_router(audio_service)
 impulse_responses.init_impulse_response_router(ir_service)
 sed_extract.init_sed_extract_router(audio_service)
 tts.init_tts_router(tts_service_instance)
-# modal_analysis.init_modal_analysis_router(modal_service)
 
 # --- Ensure all directories exist before mounting static files ---
 ensure_all_temp_directories()
@@ -337,7 +332,6 @@ app.include_router(sed_extract.router)
 app.include_router(library_search.router)
 app.include_router(reprocess.router)
 app.include_router(impulse_responses.router)
-# app.include_router(modal_analysis.router)
 app.include_router(pffdtd.router)
 app.include_router(pffdtd_free.router)
 app.include_router(pyroomacoustics.router)
@@ -367,7 +361,6 @@ def get_service_versions(llm_model: str = None):
     from services.pyroomacoustics_service import PyroomacousticsService
     from services.compas_acoustics_engine import get_service_version_info as compas_acoustics_version_info
     from services.audio_service import AudioService
-    from services.audioldm2_service import AudioLDM2Service
     from services.stable_audio_service import StableAudioService
     from services.bbc_service import get_service_version_info as bbc_version_info
     from services.llm_service import LLMService
@@ -379,7 +372,6 @@ def get_service_versions(llm_model: str = None):
         "pyroomacoustics": PyroomacousticsService.get_service_version_info(),
         "compas_acoustics": compas_acoustics_version_info(),
         "tangoflux": AudioService.get_service_version_info(),
-        "audioldm2": AudioLDM2Service.get_service_version_info(),
         "stable_audio_3": StableAudioService.get_service_version_info(),
         "bbc": bbc_version_info(),
         "llm_providers": LLMService.get_service_version_info(),

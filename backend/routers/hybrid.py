@@ -9,12 +9,6 @@ POST /hybrid/run-simulation-speckle
   Enqueues one job on the PFFDTD queue (payload variant "hybrid", services/hybrid_job.py).
   Returns {job_id, position, total}; poll GET /api/jobs/{job_id}. Results are read through
   the PFFDTD file endpoint (GET /api/pffdtd/get-result-file/...).
-
-GET /hybrid/status
-  Whether both engines are installed.
-
-GET /hybrid/crossover-estimate
-  The crossover a room of a given volume and decay time would get, for the card's read-out.
 """
 from __future__ import annotations
 
@@ -42,7 +36,6 @@ from config.constants import (
     HYBRID_PARTS_RAYS,
     HYBRID_RAYS_VARIANT,
     JOB_TYPE_PYROOMACOUSTICS,
-    HYBRID_WAVE_FMAX_MARGIN,
     JOB_TYPE_PFFDTD,
     PFFDTD_DEFAULT_PPW,
     PFFDTD_PRECISION_DEFAULT,
@@ -69,7 +62,7 @@ from routers.pyroomacoustics import normalize_tail, validate_engine_settings, va
 from services.job_store import job_store
 from services.pffdtd_job import pffdtd_available
 from services.pyroomacoustics_service import PyroomacousticsService
-from utils.hybrid_crossover import CROSSOVER_MANUAL, plan_crossover
+from utils.hybrid_crossover import CROSSOVER_MANUAL
 from utils.request_parsing import parse_excluded_edges, parse_mesh_settings
 import json
 
@@ -84,32 +77,6 @@ def hybrid_unavailable(parts: str = HYBRID_PARTS_BOTH) -> Optional[str]:
     if importlib.util.find_spec("compas_acoustics") is None:
         return "compas_acoustics (the geometric engine) is not installed"
     return None
-
-
-@router.get("/hybrid/status")
-async def get_status():
-    reason = hybrid_unavailable()
-    return {
-        "available": reason is None,
-        "reason": reason,
-        "wave_fmax_margin": HYBRID_WAVE_FMAX_MARGIN,
-        "crossover_min_hz": HYBRID_CROSSOVER_MIN_HZ,
-        "crossover_max_hz": HYBRID_CROSSOVER_MAX_HZ,
-    }
-
-
-@router.get("/hybrid/crossover-estimate")
-async def crossover_estimate(
-    volume: float,
-    rt60: float,
-    mode: str = "schroeder",
-    crossover_hz: Optional[float] = None,
-    factor: float = HYBRID_CROSSOVER_FACTOR_DEFAULT,
-):
-    try:
-        return plan_crossover(mode, rt60, volume, manual_hz=crossover_hz, factor=factor).as_dict()
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc))
 
 
 @router.post("/hybrid/run-simulation-speckle", response_model=JobEnqueueResponse)
