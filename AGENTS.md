@@ -57,8 +57,9 @@ paths (a `cd frontend` issued from `backend/` lands in `backend/frontend`).
 | compas_acoustics | the `devflow:ca-workflow` check suite | — | every CA commit |
 
 CI (`.github/workflows/pr-checks.yml`) reruns tsc, vitest, the ruff hard-error lint and the backend pytest suite
-(CPU torch; GPU / compas-pffdtd tests skip) on every PR into `master`; all four are required checks, so a red
-PR cannot be merged. The local gates above still come first: CI is the backstop, not the test loop.
+(CPU torch; GPU / compas-pffdtd tests skip) on every PR into `master`. Its three jobs are required checks (branch
+protection), so a red PR cannot be merged; admins can still push a hotfix directly. The local gates above still
+come first: CI is the backstop, not the test loop.
 
 Pitfalls seen in past runs (each cost a failed command):
 - Bare `python` is a system Python 3.9 on the dev PC and has no ruff; `ruff`, `redis-cli` and `pnpm` may not be on
