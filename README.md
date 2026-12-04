@@ -1,5 +1,8 @@
 # Sound is blue
-<img src="docs/assets/soundisblue-cover.png" alt="App cover" width="800">
+
+**Website:** [soundisblue.com](https://soundisblue.com)
+
+<img src="docs/assets/soundisblue-cover.webp" alt="Sound is blue: soundscape with acoustic metrics and impulse responses over a 3D office model" width="800">
 
 A web application for populating architectural models with contextualized sounds, enabling acoustic simulation and spatial audio rendering. Load 3D models via Speckle, assign acoustic materials, simulate room acoustics, and generate immersive soundscapes with AI-powered audio.
 
