@@ -328,9 +328,6 @@ class MetadataStore:
         rows = self._query("SELECT * FROM users WHERE user_hash = ?", (user_hash,))
         return dict(rows[0]) if rows else None
 
-    def set_display_name(self, user_hash: str, display_name: str) -> None:
-        self._execute("UPDATE users SET display_name = ? WHERE user_hash = ?", (display_name, user_hash))
-
     # ── user preferences ─────────────────────────────────────────────────
     def get_preferences(self, user_hash: str) -> dict:
         """Return the user's stored preferences blob (empty dict when unset)."""

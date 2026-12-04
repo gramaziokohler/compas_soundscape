@@ -172,7 +172,7 @@ class AudioService:
 
         except RuntimeError as e:
             if "out of memory" in str(e).lower():
-                print(f"CUDA OOM error detected. Retrying on CPU...")
+                print("CUDA OOM error detected. Retrying on CPU...")
                 # Free the GPU model
                 self.tangoflux_model = None
                 self._clear_cuda_cache()

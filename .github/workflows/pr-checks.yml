@@ -1,4 +1,5 @@
-# Checks every PR into master: frontend type check + unit tests, backend hard-error lint + pytest.
+# Checks every PR into master: frontend type check + unit tests + unused code (knip), backend lint + unused code
+# (vulture) + API surface + pytest, and the agent-doc checks (code map, rule pointers, doc paths, CSS tokens).
 # All jobs are required status checks on master (branch protection), since master deploys to production.
 # Replaces the package template's CHANGELOG.md check (this repo keeps no changelog: the squash
 # commit and PR body are the change record).
@@ -23,7 +24,9 @@ jobs:
     outputs:
       frontend: ${{ steps.diff.outputs.frontend }}
       backend: ${{ steps.diff.outputs.backend }}
+      surface: ${{ steps.diff.outputs.surface }}
       backend_deps: ${{ steps.diff.outputs.backend_deps }}
+      docs: ${{ steps.diff.outputs.docs }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +41,10 @@ jobs:
           ci='^\.github/workflows/pr-checks\.yml$'
           echo "frontend=$(has "^frontend/|$ci")" >> "$GITHUB_OUTPUT"
           echo "backend=$(has "^backend/|$ci")" >> "$GITHUB_OUTPUT"
-          echo "backend_deps=$(has "^backend/|^requirements[^/]*\.txt$|^pyproject\.toml$|$ci")" >> "$GITHUB_OUTPUT"
+          echo "backend_deps=$(has "^backend/|^requirements[^/]*\.txt$|$ci")" >> "$GITHUB_OUTPUT"
+          # The API-surface check reads both sides, so a frontend change runs the backend lint job too.
+          echo "surface=$(has "^backend/|^frontend/src/|^scripts/check_api_surface\.py$|$ci")" >> "$GITHUB_OUTPUT"
+          echo "docs=$(has "^backend/|^frontend/src/|^scripts/|^docs/|^\.cursor/rules/|^\.claude/rules/|^[A-Z]+\.md$|$ci")" >> "$GITHUB_OUTPUT"
 
   frontend:
     name: Frontend (tsc + vitest)
@@ -63,11 +69,14 @@ jobs:
         run: node node_modules/typescript/bin/tsc --noEmit --pretty false
       - name: Unit tests
         run: ./node_modules/.bin/vitest run
+      # Unused files, exports and dependencies (frontend/knip.json holds the entry points and the allowlist).
+      - name: Unused code (knip)
+        run: ./node_modules/.bin/knip --no-progress
 
   backend-lint:
     name: Backend (ruff hard errors)
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.surface == 'true'
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -77,10 +86,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install "ruff>=0.17"
-      # Syntax errors and undefined names only (the full F,E9 set has ~1,300 legacy hits).
-      # pffdtd_backend is vendored; tasks.py is an unreadable file pending the cleanup.
-      - run: ruff check --select E9,F63,F7,F82 --extend-exclude pffdtd_backend,tasks.py --output-format github .
+      - run: pip install "ruff>=0.17" "vulture>=2.14"
+      # Rule selection and exclusions come from backend/ruff.toml (F, E9; vendored pffdtd_backend excluded):
+      # the same command as the local gate.
+      - name: Lint (ruff)
+        run: ruff check --output-format github .
+      # Unused functions, classes and constants; backend/vulture_allowlist.py lists what is used invisibly.
+      - name: Unused code (vulture)
+        run: vulture . vulture_allowlist.py --exclude "*/pffdtd_backend/*,*/temp/*,*/data/*" --min-confidence 80
+      # Every route must have a frontend caller or an EXTERNAL_CALLERS entry.
+      - name: API surface
+        run: python ../scripts/check_api_surface.py
 
   backend-tests:
     name: Backend (pytest)
@@ -105,14 +121,34 @@ jobs:
           path: ~/.venv-ci
           key: venv-${{ runner.os }}-py${{ steps.py.outputs.python-version }}-${{ hashFiles('requirements.txt', 'requirements-test.txt', '.github/workflows/pr-checks.yml') }}
       # requirements.txt pins CUDA torch wheels (+cu121) for the GPU hosts. The runner has no GPU,
-      # so install the CPU build of the same version and drop the Windows-only pythonnet.
+      # so install the CPU build of the same version.
       - name: Install dependencies
         if: steps.venv-cache.outputs.cache-hit != 'true'
         run: |
           python -m venv ~/.venv-ci
-          grep -v -E '^(torch|torchaudio)==|^--(extra-index-url|find-links)|^pythonnet' ../requirements.txt > /tmp/requirements-ci.txt
+          grep -v -E '^(torch|torchaudio)==|^--(extra-index-url|find-links)' ../requirements.txt > /tmp/requirements-ci.txt
           ~/.venv-ci/bin/python -m pip install torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
           ~/.venv-ci/bin/python -m pip install -r /tmp/requirements-ci.txt -r ../requirements-test.txt
       # GPU / soundisblue-pffdtd tests skip themselves when their engine or env is missing.
       - name: Run tests
         run: ~/.venv-ci/bin/python -m pytest tests -q -p no:cacheprovider
+
+  docs:
+    name: Agent docs (map, rules, paths, tokens)
+    needs: changes
+    if: needs.changes.outputs.docs == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Standard library only: no install step.
+      - name: Code map is current
+        run: python scripts/gen_code_map.py --check
+      - name: Claude rule pointers are in sync
+        run: python scripts/sync_claude_rules.py --check
+      - name: Docs name only files and symbols that exist
+        run: python scripts/check_doc_paths.py
+      - name: CSS tokens are used and dark palettes match
+        run: python scripts/check_css_tokens.py

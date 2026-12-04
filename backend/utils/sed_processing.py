@@ -46,7 +46,7 @@ def load_audio(file_path: str, target_sr: int = TARGET_SAMPLE_RATE) -> Tuple[Opt
 
         # Validate loaded audio
         if waveform is None or len(waveform) == 0:
-            raise ValueError(f"Audio file loaded with 0 samples. File may be corrupted or have invalid format.")
+            raise ValueError("Audio file loaded with 0 samples. File may be corrupted or have invalid format.")
 
         print(f"Audio loaded: {len(waveform)} samples at {sr_orig} Hz")
 
@@ -57,7 +57,7 @@ def load_audio(file_path: str, target_sr: int = TARGET_SAMPLE_RATE) -> Tuple[Opt
             waveform = librosa.resample(y=waveform, orig_sr=sr_orig, target_sr=target_sr)
 
             if waveform is None or len(waveform) == 0:
-                raise ValueError(f"Resampling failed - output is empty")
+                raise ValueError("Resampling failed - output is empty")
 
             print(f"Resampled to: {len(waveform)} samples at {target_sr} Hz")
 
