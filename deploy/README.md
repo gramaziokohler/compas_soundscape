@@ -237,7 +237,7 @@ Download a release, then start it **from the repo root** so the relative log/dir
 paths in the config work, or run it from anywhere with:
 
 ```powershell
-redis-server.exe C:\path\to\compas_soundscape\deploy\redis\redis.windows.conf
+redis-server.exe C:\path\to\soundisblue\deploy\redis\redis.windows.conf
 ```
 
 `deploy/redis/redis.windows.conf` binds `127.0.0.1:6379` with `maxmemory 256mb`

@@ -35,7 +35,7 @@ classifiers = [
 Homepage = "https://soundisblue.com"
 Repository = ""
 Changelog = ""
-Issues = "https://github.com//compas_soundscape/issues"
+Issues = "https://github.com/gramaziokohler/soundisblue/issues"
 
 # ============================================================================
 # setuptools config

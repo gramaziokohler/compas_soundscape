@@ -47,13 +47,13 @@ if ($p -and (Get-Process -Id $p -ErrorAction SilentlyContinue)) { Stop-Process -
 ## 2. Launch Backend (FastAPI, port 8000)
 
 ```powershell
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Write-Host 'Backend'; mamba run -n soundisblue uvicorn main:app --reload" -WorkingDirectory "C:\Users\tbouizargan\repos\compas_soundscape\backend"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Write-Host 'Backend'; mamba run -n soundisblue uvicorn main:app --reload" -WorkingDirectory "C:\Users\tbouizargan\repos\soundisblue\backend"
 ```
 
 ## 3. Launch Frontend (Next.js, port 3000)
 
 ```powershell
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Write-Host 'Frontend'; mamba run -n soundisblue cmd /c 'pnpm dev'" -WorkingDirectory "C:\Users\tbouizargan\repos\compas_soundscape\frontend"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Write-Host 'Frontend'; mamba run -n soundisblue cmd /c 'pnpm dev'" -WorkingDirectory "C:\Users\tbouizargan\repos\soundisblue\frontend"
 ```
 ## 4. Wait and verify
 

@@ -108,5 +108,5 @@ SOURCE_PHASE_FLOOR_DB = -60.0                   # below this |H| (re max) the ph
 
 # ── Outputs ───────────────────────────────────────────────────────────────────
 # outside the repository (a sibling folder of the clone), so runs and caches never touch git
-OUTPUT_ROOT = Path(os.environ.get("BRAS_OUTPUT_ROOT", BACKEND_DIR.parent.parent / "compas_soundscape_benchmarks" / "bras"))
+OUTPUT_ROOT = Path(os.environ.get("BRAS_OUTPUT_ROOT", BACKEND_DIR.parent.parent / "soundisblue_benchmarks" / "bras"))
 CACHE_DIR = OUTPUT_ROOT / "_cache"                  # directivity balloons, loudspeaker phase (<scene>/ beside it)

@@ -15,8 +15,8 @@ A web application for populating architectural models with contextualized sounds
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/gramaziokohler/compas_soundscape.git
-cd compas_soundscape
+git clone https://github.com/gramaziokohler/soundisblue.git
+cd soundisblue
 ```
 
 ### 2. Backend Setup
@@ -77,7 +77,7 @@ Frontend runs at: `http://localhost:3000`
 
 At least one LLM package must be installed (see Backend Setup) to use text/prompt generation. Keys can be set two ways:
 
-Fill in the key(s) in ./compas_soundscape/.env :
+Fill in the key(s) in ./soundisblue/.env :
 ```env
 GOOGLE_API_KEY="your_key_here"
 OPENAI_API_KEY="your_key_here"
@@ -99,7 +99,7 @@ ANTHROPIC_API_KEY="your_key_here"
 See [ARCHITECTURE.md](ARCHITECTURE.md) for the full project structure and architecture diagrams.
 
 ```
-compas_soundscape/
+soundisblue/
 ├── backend/            # FastAPI server (routers, services, utils)
 ├── frontend/           # Next.js app (components, hooks, lib, contexts)
 ├── ARCHITECTURE.md     # Detailed architecture & file tree
@@ -108,4 +108,4 @@ compas_soundscape/
 
 ## Issue Tracker
 
-If you find a bug or have a problem running the code, please file an issue on the [Issue Tracker](https://github.com/bouiz/compas_soundscape/issues).
+If you find a bug or have a problem running the code, please file an issue on the [Issue Tracker](https://github.com/gramaziokohler/soundisblue/issues).

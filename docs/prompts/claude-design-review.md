@@ -8,7 +8,7 @@ Paste everything below the line into Claude Design. Attach:
 
 ---
 
-You are the design lead for **Sound is blue** (repo `compas_soundscape`), a web app where architects and acoustic
+You are the design lead for **Sound is blue** (repo `soundisblue`), a web app where architects and acoustic
 designers open a 3D building model, place sound sources and listeners, generate or search sounds, simulate room
 acoustics, and listen to the result spatially. Users are architects, acousticians and students; sessions are
 long and the 3D viewport is the centre of attention. The UI must feel calm, precise and scientific, never gamey.

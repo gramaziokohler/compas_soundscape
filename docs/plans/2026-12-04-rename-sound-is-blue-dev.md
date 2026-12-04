@@ -161,3 +161,20 @@ The production names are written here from the naming map before they exist; Pla
 5. To check with the user: the compas_acoustics clone, if its docs or scripts name `compas_soundscape`.
 
 Final check: `git grep -IinP 'compas(?![_ -]?acoustics)'` returns only the "What stays" list.
+
+## Progress (2026-12-04)
+
+- A0, A1, A2 done and merged (#20, #21, #22); devflow plugin 0.4.2 (bouiz/claude-toolkit#5) installed on both machines.
+- Dev PC environments: `soundisblue`, `soundisblue-sa3`, `soundisblue-pffdtd`; the `compas-*` ones are removed.
+- GitHub repo renamed to `gramaziokohler/soundisblue` (branch protection and the three required checks kept);
+  `origin` on the dev PC points to it. A3 step 3 (URLs and folder names in the repo) is this PR.
+- Left on the dev PC, done from outside the clone (the folder cannot be renamed by a session running in it):
+  1. close every Claude session, editor and terminal open in `repos\compas_soundscape`;
+  2. rename `repos\compas_soundscape` to `repos\soundisblue` and `repos\compas_soundscape_benchmarks` to
+     `repos\soundisblue_benchmarks`;
+  3. rename `~\.claude\projects\C--Users-tbouizargan-repos-compas-soundscape` to
+     `C--Users-tbouizargan-repos-soundisblue` (memory and session history);
+  4. in a new session in `repos\soundisblue`: `claude plugin update devflow@claude-toolkit --scope project`,
+     the backend suite once, then the CS clone path in `bouiz/claude-toolkit` `ca-workflow/SKILL.md`, and set
+     this plan to `status: done`.
+- Production: steps 8 (delete old envs and `C:\compas\`) and 9 (clone folder) of the production plan.

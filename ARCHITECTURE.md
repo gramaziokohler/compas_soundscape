@@ -1,9 +1,9 @@
 # Architecture Overview
 
-System architecture of [the repository](https://github.com/bouiz/compas_soundscape)
+System architecture of [the repository](https://github.com/gramaziokohler/soundisblue)
 
 ```
-compas_soundscape/
+soundisblue/
 ├── backend/
 │   ├── main.py                      # FastAPI app initialization
 │   ├── tasks.py                     # Background tasks

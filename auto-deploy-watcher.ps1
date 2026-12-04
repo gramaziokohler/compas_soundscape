@@ -9,7 +9,7 @@
 #   powershell -ExecutionPolicy Bypass -File auto-deploy-watcher.ps1
 # Leave the window open. Press Ctrl+C to stop it.
 
-$RepoPath     = "C:\Users\tbouizargan\repos\compas_soundscape"
+$RepoPath     = "C:\Users\tbouizargan\repos\soundisblue"
 $FrontendPath = Join-Path $RepoPath "frontend"
 $PollSeconds  = 60
 $LogFile      = Join-Path $RepoPath "auto-deploy-watcher.log"

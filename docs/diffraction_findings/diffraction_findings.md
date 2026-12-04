@@ -386,9 +386,9 @@ The benchmark used a bounding-box version of this (`PraSpec.panels`, boxes ≤ 6
 
 ## Appendix A — Reproduction
 
-- **Benchmark driver:** `backend/tests/benchmarks/bras/bras_final.py` (Sound is blue). Outputs go to `compas_soundscape_benchmarks/bras/final/<scene>/` (`results.json`, `report.md`, `plots/`).
+- **Benchmark driver:** `backend/tests/benchmarks/bras/bras_final.py` (Sound is blue). Outputs go to `soundisblue_benchmarks/bras/final/<scene>/` (`results.json`, `report.md`, `plots/`).
 - **Shared gain and panels:** `FinalSpec.ga_shared_gain`; `PraSpec.panels` / `bras_geometry.panel_boxes` (uncommitted in Sound is blue).
-- **BTMS test:** a scratch script patching `Mono._with_diffraction` in-process (with `parallel=False`) to render `btms_paths` contributions. Outputs are in `compas_soundscape_benchmarks/bras/btms_test/RS6/` (`summary.json`, cached responses). The UDFA-without-pattern variant uses the same patch with `diffraction_paths(..., source_gain=None)`.
+- **BTMS test:** a scratch script patching `Mono._with_diffraction` in-process (with `parallel=False`) to render `btms_paths` contributions. Outputs are in `soundisblue_benchmarks/bras/btms_test/RS6/` (`summary.json`, cached responses). The UDFA-without-pattern variant uses the same patch with `diffraction_paths(..., source_gain=None)`.
 - **Box versus panel:** a compas_acoustics-only re-run of RS2–RS5 written to the benchmark cache (`<scene>/f2500/runs`).
 - **Figures:** generated from the files above; figures 10–18 are the benchmark's own plots, from the run with boxes and one gain per engine.
 
