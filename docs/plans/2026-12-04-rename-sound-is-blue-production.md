@@ -31,10 +31,21 @@ Nothing named `compas_acoustics` changes.
 Self-contained: the committed file repeats the infrastructure rows of the naming map. Start it with
 "run the production rename plan".
 
-**Before starting:** services are stopped; PRs A1 and A2 are merged on `master`; an elevated
-(Administrator) PowerShell is available.
+**Before starting:** PRs A1 and A2 are merged on `master`; an elevated (Administrator) PowerShell is
+available (the SYSTEM scheduled tasks are not visible without it).
 
-1. **Freeze.** Disable the `CompasSupervisor` scheduled task so nothing pulls or restarts during the work.
+Facts reported by the production host on 2026-12-04 (read-only check):
+- `compas stop` stops the 8 nssm services only. The `CompasSupervisor` task keeps running: its health check
+  restarted every service about 4 minutes later, and it still pulls `master` every 2 minutes.
+- Backups pass `--dest $CompasConfig.BackupDir` (`C:\compasackups`, `compas-lib.ps1` `Invoke-CompasBackupPy`);
+  no `COMPAS_BACKUP_DIR` variable is set anywhere, so the env var rename needs nothing here.
+- Files to rename or edit in `C:\compas\`: `compas.ps1`, `compas.cmd`, `compas-lib.ps1`, `compas-supervisor.ps1`,
+  `compas-install.ps1`, `compas-uninstall.ps1`, `config.psd1` (task names at `TaskName`, `BackupTaskName`,
+  `BackupOffsiteTaskName`), `README.md`; logs named `Compas<Service>.{out,err}.log`; `logs\health-state.json`;
+  `backups\last-run.json`. The `.bak-*` copies and `logs\pre-*-edit\` folders are old copies: leave them.
+
+1. **Freeze.** Disable the `CompasSupervisor` scheduled task first (otherwise it restarts whatever is
+   stopped and redeploys on every commit), then `compas stop`.
 2. **Inventory.** List every `compas` / `Compas` name in `C:\compas\*.ps1`, `config.psd1`, `README.md`, the
    nssm services, scheduled tasks, PATH/profile entries and machine environment variables. Anything not in
    the naming map is reported to the user before going on.
@@ -43,7 +54,7 @@ Self-contained: the committed file repeats the infrastructure rows of the naming
    stable-audio-3) and one import per env. Old envs are kept until step 8.
 4. **Scripts folder.** Copy `C:\compas\` to `C:\soundisblue\` (logs included); rename the four scripts and
    the CLI command (PATH entry or shim); update `config.psd1` (env paths, service and task names, log
-   paths, `SOUNDISBLUE_BACKUP_DIR`) and every `compas` name inside the scripts and their README.
+   paths, `BackupDir`) and every `compas` name inside the scripts and their README.
 5. **Services and tasks.** Remove the `Compas*` nssm services and scheduled tasks; reinstall them as
    `SoundIsBlue*` with the install script; re-register the event-log source and the backup tasks
    (`soundisblue backup-setup`).
