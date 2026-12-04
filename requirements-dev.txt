@@ -4,5 +4,5 @@
 #   python -m pip install -r requirements-dev.txt
 # =============================================================================
 
-# Linter. Config: [tool.ruff] in pyproject.toml. See AGENTS.md § Run Commands for the gate.
+# Linter. Config: backend/ruff.toml. See AGENTS.md § Run Commands for the gate.
 ruff>=0.17
