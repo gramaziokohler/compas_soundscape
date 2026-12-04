@@ -118,7 +118,8 @@ Step 0 (no PR): `git tag pre-cleanup-2026-12 master && git push origin pre-clean
   `benchmark`. Add `vulture` to `requirements-dev.txt` + `backend/vulture_allowlist.py` +
   `scripts/check_api_surface.py`.
 
-### PR 5 — `docs/architecture-split`
+### PR 5 — `docs/architecture-overview` (changed 2026-12-04 on the owner's request: a short overview only, no
+`docs/architecture/` folder; feature sections triaged into scoped rules or deleted. The text below is the original plan.)
 - `ARCHITECTURE.md` (117 KB, ~35 dead paths, hand-written file trees) → root overview of ≤ 8 KB (system
   diagram, data flows, index) + `docs/architecture/<domain>.md` (audio-generation, acoustics-simulation,
   spatial-audio, speckle, jobs-and-workers, persistence, share-view, auth-workspaces, deploy). Delete all file
