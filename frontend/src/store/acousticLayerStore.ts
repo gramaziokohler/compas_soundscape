@@ -68,10 +68,10 @@ const initialState = {
   modelFaceCounts: {} as Record<string, number>,
 };
 
-export type AcousticLayerState = typeof initialState;
+type AcousticLayerState = typeof initialState;
 
 /** Payload for a full acoustic selection commit (manual picks or auto-detect). */
-export interface AcousticSelectionPayload {
+interface AcousticSelectionPayload {
   /** Selected tree-node ids — layers and/or leaf objects (primary first). */
   nodeIds: string[];
   /** Display names, parallel to `nodeIds`. */
@@ -103,7 +103,7 @@ type AcousticLayerStoreState = AcousticLayerState & AcousticLayerActions;
 
 // The selection (and the geometry it resolved to, restored as a coherent pair).
 // Derived geometry ids / face counts never create a step on their own.
-export const acousticLayerPartialize = (state: AcousticLayerStoreState) => ({
+const acousticLayerPartialize = (state: AcousticLayerStoreState) => ({
   selectedAcousticLayerId: state.selectedAcousticLayerId,
   selectedAcousticLayerName: state.selectedAcousticLayerName,
   selectedAcousticLayerIds: state.selectedAcousticLayerIds,

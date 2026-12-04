@@ -6,13 +6,13 @@
     "dev": "next dev --turbopack --hostname 0.0.0.0",
     "build": "next build --turbopack",
     "start": "next start",
-    "test": "vitest run"
+    "test": "vitest run",
+    "knip": "knip"
   },
   "dependencies": {
     "@elevenlabs/elevenlabs-js": "^2.80.0",
     "@next/env": "^16.2.4",
     "@speckle/viewer": "^2.26.9",
-    "dotenv": "^17.2.4",
     "earcut": "^3.0.1",
     "fuse.js": "^7.5.0",
     "html-to-image": "^1.11.13",
@@ -32,13 +32,13 @@
     "zustand": "^5.0.10"
   },
   "devDependencies": {
-    "@playwright/cli": "^0.1.17",
     "@playwright/test": "^1.57.0",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.180.0",
+    "knip": "^6.51.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.0.1"

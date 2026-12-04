@@ -17,7 +17,6 @@ import { devtools } from 'zustand/middleware';
 import { temporal } from 'zundo';
 import { UNDO_HISTORY_LIMIT, undoEquality, runWithoutUndo, type RegisterTemporalStoreOptions } from './undoRedoRegistry';
 import { FilteringExtension, CameraController, SelectionExtension, type Viewer } from '@speckle/viewer';
-import type React from 'react';
 import type { ArchitecturalObject } from '@/types/analysis';
 import type { SavedObjectVisibility } from '@/types/card';
 import { useUIStore } from './uiStore';
@@ -25,7 +24,7 @@ import { useSoundscapeStore } from './soundscapeStore';
 
 // ─── Types (re-exported for consumers) ───────────────────────────────────────
 
-export interface SelectedEntityInfo {
+interface SelectedEntityInfo {
   objectId: string;
   objectName: string;
   objectType: string;
@@ -36,7 +35,7 @@ export interface SelectedEntityInfo {
 
 export type ViewMode = 'acoustic' | 'default' | 'dark';
 
-export interface ColorGroup {
+interface ColorGroup {
   objectIds: string[];
   color: string;
 }
@@ -61,10 +60,6 @@ let _analysisObjectGroupsRef: ColorGroup[] = [];
 let _analysisResultGroupsRef: ArchitecturalObject[] = [];
 let _viewModeRef: ViewMode = 'default';
 
-/** Read current analysis result groups (for EntityInfoPanel lookup — no re-render) */
-export function getAnalysisResultGroups(): ArchitecturalObject[] {
-  return _analysisResultGroupsRef;
-}
 /** True while setUserObjectColors is active on the FilteringExtension (cleared by removeUserObjectColors) */
 let _userColorsApplied = false;
 
@@ -119,10 +114,6 @@ export function setSelectionPreviewIds(ids: string[] | null): void {
   _selectionPreviewIds = ids;
 }
 
-export function getAllModelGeometryIds(): string[] {
-  return _allModelGeometryIds;
-}
-
 export function setAllModelGeometryIds(ids: string[]): void {
   _allModelGeometryIds = ids;
 }
@@ -133,15 +124,6 @@ export function getAcousticLayerAllIds(): string[] {
 
 export function setAcousticLayerAllIds(ids: string[]): void {
   _acousticLayerAllIds = ids;
-}
-
-export function getAcousticExplorerHiddenIds(): Set<string> {
-  return _acousticExplorerHiddenIds;
-}
-
-export function clearAcousticExplorerHiddenIds(): void {
-  _acousticExplorerHiddenIds = new Set<string>();
-  resetAutoHidden();
 }
 
 function resetAutoHidden(): void {
@@ -209,9 +191,6 @@ function readFilteringIsolated(): string[] | null {
   return null;
 }
 
-/** Model fileName from SpeckleViewerContext */
-let _modelFileNameRef: string | null = null;
-
 /** worldTreeVersion held as a ref so we can increment without re-read */
 let _worldTreeVersion = 0;
 
@@ -269,7 +248,6 @@ export interface SpeckleStoreState {
 
   // Actions — colors
   applyFilterColors: () => void;
-  clearFilterColors: () => void;
   registerMaterialColors: (colors: ColorGroup[]) => void;
   clearMaterialColors: () => void;
   // ── Unified visibility model ──────────────────────────────────────────────
@@ -358,7 +336,7 @@ function scheduleApplyColors(applyFn: () => void) {
 // Only the user's visibility intent is undoable (Hide / Isolate / Exclude from
 // acoustic layer). Selection, hover, colors and view mode are not.
 
-export const speckleVisibilityPartialize = (state: SpeckleStoreState) => ({
+const speckleVisibilityPartialize = (state: SpeckleStoreState) => ({
   userHiddenIds: state.userHiddenIds,
   userIsolatedIds: state.userIsolatedIds,
   acousticExplorerHiddenIds: state.acousticExplorerHiddenIds,
@@ -437,7 +415,6 @@ export const useSpeckleStore = create<SpeckleStoreState>()(
       },
 
       setModelFileName: (name) => {
-        _modelFileNameRef = name;
         set({ modelFileName: name }, false, 'speckle/setModelFileName');
       },
 
@@ -817,16 +794,6 @@ export const useSpeckleStore = create<SpeckleStoreState>()(
           try {
             _viewerRef.getExtension(SelectionExtension)?.selectObjects(reassertSelIds);
           } catch { /* non-critical */ }
-        }
-      },
-
-      clearFilterColors: () => {
-        if (!_viewerRef) return;
-        const filteringExt = _viewerRef.getExtension(FilteringExtension);
-        if (filteringExt) {
-          filteringExt.removeUserObjectColors();
-          _userColorsApplied = false;
-          _viewerRef.requestRender();
         }
       },
 

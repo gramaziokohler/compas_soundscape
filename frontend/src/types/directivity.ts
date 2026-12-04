@@ -18,8 +18,8 @@ export interface SoundDirectivity {
   roll: number;
 }
 
-export type DirectivityKind = 'analytical' | 'measured';
-export type DirectivityOrigin = 'builtin' | 'library' | 'shared';
+type DirectivityKind = 'analytical' | 'measured';
+type DirectivityOrigin = 'builtin' | 'library' | 'shared';
 
 /** A directivity the picker can assign (GET /api/me/directivities, soundscape snapshot). */
 export interface DirectivityRecord {

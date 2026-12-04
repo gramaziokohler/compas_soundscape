@@ -1,15 +1,12 @@
 import { useEffect, useRef } from 'react';
-import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { getExplorerNodeId } from '@/hooks/useSpeckleTree';
 
 export function useSpeckleSelection({
   worldTree,
   selectedSpeckleObjectIds,
-  setSelectedSpeckleObjectIds,
   setSelectedEntity,
   setSelectedObjectIds,
   getObjectLinkState,
-  isViewerReady,
   selectedEntity,
   skipDeselectionRef,
 }: {

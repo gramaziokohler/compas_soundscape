@@ -15,7 +15,7 @@ import type { DrawnArea } from '@/types/area-drawing';
 type BBox = { min: [number, number, number]; max: [number, number, number] };
 
 /** Points of a surface grid from its boundary (drawn area or bounding box). */
-export function layoutSurfacePoints(g: GridListenerData): [number, number, number][] {
+function layoutSurfacePoints(g: GridListenerData): [number, number, number][] {
   if (g.drawnArea) return computeGridPointsInArea(g.drawnArea, g.xSpacing, g.ySpacing, g.zOffset);
   if (g.boundingBox) return computeGridPoints(g.boundingBox, g.xSpacing, g.ySpacing, g.zOffset);
   return [];

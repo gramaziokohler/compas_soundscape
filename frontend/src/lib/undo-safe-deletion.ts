@@ -37,7 +37,7 @@ export function scheduleUndoSafeDeletion(key: string, deletion: PendingDeletion)
 }
 
 /** Run every pending deletion whose resource is no longer referenced. */
-export function flushUndoSafeDeletions(): void {
+function flushUndoSafeDeletions(): void {
   const entries = [..._pending.values()];
   _pending.clear();
   for (const { isReferenced, run } of entries) {

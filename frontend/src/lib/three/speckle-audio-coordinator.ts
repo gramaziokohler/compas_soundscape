@@ -59,9 +59,6 @@ export class SpeckleAudioCoordinator {
   private gridReceiverManager: GridReceiverManager | null = null;
 
   private isInitialized: boolean = false;
-  private scaleForSounds: number = 1.0;
-  private prevSoundscapeDataLength: number = 0;
-  private prevReceiversLength: number = 0;
 
   // Simulation-based acoustics state (mirrors AudioOrchestrator)
   private simulationMode: AcousticSimulationMode = 'none';
@@ -110,8 +107,6 @@ export class SpeckleAudioCoordinator {
 
   public initialize(scaleForSounds: number = 1.0): void {
     if (this.isInitialized) return;
-
-    this.scaleForSounds = scaleForSounds;
 
     this.adapter = new SpeckleSceneAdapter(this.viewer, this.audioOrchestrator);
     this.speckleCameraController = new SpeckleCameraController(this.viewer, this.cameraController);
@@ -250,7 +245,7 @@ export class SpeckleAudioCoordinator {
       }
     });
 
-    this.dragHandler.setOnDragEnd((objects: THREE.Object3D[], position: THREE.Vector3) => {
+    this.dragHandler.setOnDragEnd((objects: THREE.Object3D[], _position: THREE.Vector3) => {
       for (const object of objects) {
         const objectType = object.userData.customObjectType;
         if (objectType === 'sound') {
@@ -337,9 +332,6 @@ export class SpeckleAudioCoordinator {
   ): void {
     if (!this.soundSphereManager) return;
 
-    const currentLength = soundscapeData?.length || 0;
-    this.prevSoundscapeDataLength = currentLength;
-    this.scaleForSounds = scaleForSounds;
     const newlyPlacedPositions = this.soundSphereManager.updateSoundSpheres(
       soundscapeData,
       selectedVariants,
@@ -382,9 +374,6 @@ export class SpeckleAudioCoordinator {
   public updateReceivers(receivers: ReceiverData[]): void {
     if (!this.receiverManager) return;
 
-    const currentLength = receivers.length;
-    this.prevReceiversLength = currentLength;
-
     // Placement strategy is now camera-based (handled by caller before addReceiver).
     // setBoundingBox / spiral placement removed.
     this.receiverManager.updateReceivers(receivers);
@@ -403,7 +392,6 @@ export class SpeckleAudioCoordinator {
   }
 
   public updateScale(scaleForSounds: number): void {
-    this.scaleForSounds = scaleForSounds;
     if (this.receiverManager) {
       this.receiverManager.updateScale(scaleForSounds);
     }
@@ -587,7 +575,6 @@ export class SpeckleAudioCoordinator {
    */
   public zoomToPosition(position: THREE.Vector3, distance: number = 2): void {
     const cam = this.viewer.getRenderer().renderingCamera as THREE.PerspectiveCamera;
-    const currentDist = cam.position.distanceTo(position);
     // Direction from target to current camera (keeps the same viewing angle)
     const offset = new THREE.Vector3().subVectors(cam.position, position).normalize().multiplyScalar(distance);
     const newCamPos = new THREE.Vector3().addVectors(position, offset);

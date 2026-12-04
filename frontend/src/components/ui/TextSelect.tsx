@@ -1,6 +1,6 @@
 "use client";
 
-export interface TextSelectOption {
+interface TextSelectOption {
   value: string;
   label: string;
   disabled?: boolean;

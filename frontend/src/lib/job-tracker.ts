@@ -105,11 +105,3 @@ export function getStoredJobs(): JobRecord[] {
     return [];
   }
 }
-
-export function clearAllJobs(): void {
-  try {
-    localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // noop
-  }
-}

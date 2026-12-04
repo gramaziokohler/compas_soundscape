@@ -45,21 +45,21 @@ export interface SolverEntryInput {
   manualTimestamps?: (number | null | undefined)[];
 }
 
-export interface SolverEntryResult {
+interface SolverEntryResult {
   /** Resolved start time (seconds) per iteration; `null` = excluded/unresolved. */
   timestamps: (number | null)[];
   /** Iteration indices dropped because a constraint could not be satisfied. */
   excludedIndices: number[];
 }
 
-export interface SolverExclusion {
+interface SolverExclusion {
   orchestrateId: string;
   entryId: string;
   iterationIndex: number;
   reason: string;
 }
 
-export interface SolverFallback {
+interface SolverFallback {
   orchestrateId: string;
   entryId: string;
   iterationIndex: number;

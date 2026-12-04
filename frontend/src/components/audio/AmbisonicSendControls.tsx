@@ -159,5 +159,3 @@ export function AmbisonicSendControls() {
     </div>
   );
 }
-
-export default AmbisonicSendControls;

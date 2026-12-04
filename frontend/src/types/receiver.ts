@@ -91,17 +91,3 @@ export interface ListenerExpandRequest {
   id: string;
   seq: number;
 }
-
-/**
- * ReceiverOverlay
- *
- * UI overlay data for displaying receiver information in 2D.
- * Used for projecting 3D receiver positions to screen space.
- */
-export interface ReceiverOverlay {
-  id: string;
-  x: number;
-  y: number;
-  visible: boolean;
-  receiver: ReceiverData;
-}

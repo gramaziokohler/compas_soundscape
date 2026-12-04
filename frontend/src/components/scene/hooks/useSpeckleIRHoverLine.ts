@@ -3,7 +3,6 @@ import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { getCssColorHex } from '@/utils/utils';
 import { IR_HOVER_LINE } from '@/utils/constants';
-import { computePositionKey } from '@/utils/positionKey';
 import type { ReceiverData } from '@/types';
 
 interface IRHoverLineProps {

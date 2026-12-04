@@ -80,5 +80,3 @@ export function Checkbox({
     </button>
   );
 }
-
-export default Checkbox;

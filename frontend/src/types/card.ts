@@ -134,11 +134,6 @@ export const CARD_TYPE_DESCRIPTIONS: Record<CardType, string> = {
 // ============================================================================
 
 /**
- * Card visual states
- */
-export type CardState = 'pending' | 'running' | 'completed' | 'error';
-
-/**
  * Standard execution state for any card that runs a process.
  * Use this mixin to ensure consistency for simulation/generation cards.
  */
@@ -441,61 +436,10 @@ export interface CardProps<TConfig extends CardBaseConfig = CardBaseConfig, TRes
 // Card Header Props (for sub-component)
 // ============================================================================
 
-/**
- * Props for the CardHeader sub-component
- */
-export interface CardHeaderProps {
-  /** Display name (with index if showIndex is true) */
-  displayName: string;
-  /** Whether the name is currently being edited */
-  isEditingName: boolean;
-  /** Current editing value */
-  editingValue: string;
-  /** Collapsed info text */
-  collapsedInfo?: string;
-  /** Whether card is expanded */
-  isExpanded: boolean;
-  /** Whether card has result */
-  hasResult: boolean;
-
-  // Callbacks
-  onStartEdit: () => void;
-  onSaveEdit: () => void;
-  onCancelEdit: () => void;
-  onEditChange: (value: string) => void;
-  onToggleExpand: () => void;
-}
-
 // ============================================================================
 // Card Button Bar Props (for sub-component)
 // ============================================================================
 
-/**
- * Props for the CardButtonBar sub-component
- */
-export interface CardButtonBarProps {
-  /** Whether to show reset button */
-  showReset: boolean;
-  /** Whether to show close button */
-  showClose: boolean;
-  /** Menu items shown in the kebab dropdown */
-  customButtons?: CustomMenuItem[];
-
-  // Callbacks
-  onReset: () => void;
-  onClose: () => void;
-}
-
 // ============================================================================
 // Utility Types
 // ============================================================================
-
-/**
- * Extract the result type from a CardProps type
- */
-export type CardResultType<T extends CardProps> = T extends CardProps<infer C, infer R> ? R : never;
-
-/**
- * Extract the config type from a CardProps type
- */
-export type CardConfigType<T extends CardProps> = T extends CardProps<infer C, infer R> ? C : never;

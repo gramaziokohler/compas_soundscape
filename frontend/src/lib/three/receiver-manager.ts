@@ -2,10 +2,8 @@ import * as THREE from "three";
 import { SpeckleStandardMaterial } from "@speckle/viewer";
 import { disposeMesh } from "@/lib/three/mesh-cleanup";
 import { updateDraggableMeshes, disposeMeshes } from "@/lib/three/draggable-mesh-manager";
-// import { calculateSpiralPositions } from "@/lib/three/spiral-placement"; // Replaced by camera-based placement
 import type { ReceiverData } from "@/types";
 import { isShareViewActive } from "@/store/shareViewStore";
-// import type { BoundingBoxBounds } from "@/lib/three/BoundingBoxManager"; // Unused after spiral placement removal
 import { RECEIVER_CONFIG, OBJECT_LABEL, OCCLUSION_GHOST } from "@/utils/constants";
 import { attachOcclusionGhost, syncOcclusionGhostGeometry } from "@/lib/three/occlusion-ghost";
 import { getCssColorHex } from "@/utils/utils";
@@ -58,9 +56,6 @@ export class ReceiverManager {
   private headphonesGeomResult: HeadphonesGeometryResult | null = null;
   private headphonesLoadInitiated = false;
 
-  // Bounding box (retained for potential future use; not used by current placement strategy)
-  // private boundingBox: BoundingBoxBounds | null = null;
-
   // Preview cube for placement
   private previewReceiver: THREE.Mesh | null = null;
 
@@ -70,11 +65,6 @@ export class ReceiverManager {
     this.parentGroup = parentGroup || null;
     this.ensureHeadphonesGeometry();
   }
-
-  // setBoundingBox removed — spiral/bounding-box placement replaced by camera-based placement.
-  // public setBoundingBox(bounds: BoundingBoxBounds | null): void {
-  //   this.boundingBox = bounds;
-  // }
 
   /**
    * Update stored receiver position (called when receiver is dragged)
@@ -111,16 +101,6 @@ export class ReceiverManager {
     // ── Spiral / bounding-box placement removed ──────────────────────────────
     // Receivers are now placed 2 m in front of the camera by the caller
     // (see handleAddReceiver in page.tsx using RECEIVER_CONFIG.CAMERA_PLACEMENT_DISTANCE_M).
-    // let spiralPositionMap: Map<string, [number, number, number]> = new Map();
-    // const hasNewReceivers = receivers.some(r => !this.receiverPositions.has(r.id));
-    // if (useSpiralPlacement && this.boundingBox && hasNewReceivers) {
-    //   const allSpiralPositions = calculateSpiralPositions(this.boundingBox, receivers.length);
-    //   receivers.forEach((receiver, index) => {
-    //     if (!this.receiverPositions.has(receiver.id)) {
-    //       spiralPositionMap.set(receiver.id, allSpiralPositions[index].toArray() as [number, number, number]);
-    //     }
-    //   });
-    // }
     // ─────────────────────────────────────────────────────────────────────────
 
     // Update receiver data with correct positions.
@@ -458,8 +438,6 @@ export class ReceiverManager {
     const baseHalfSize = this.headphonesGeomResult
       ? this.headphonesGeomResult.baseHalfSize
       : RECEIVER_CONFIG.CUBE_SIZE_MULTIPLIER * this.scaleForSounds;
-    const target = this.parentGroup || this.scene;
-
     this.receiverMeshes.forEach(mesh => {
       const distance = camera.position.distanceTo(mesh.position);
       if (distance < 0.01) return;

@@ -85,21 +85,6 @@ export function unprojectPoint2DTo3D(
 }
 
 /**
- * Compute the signed area of a 2D polygon using the shoelace formula.
- */
-export function shoelaceArea2D(points: [number, number][]): number {
-  const n = points.length;
-  if (n < 3) return 0;
-  let area = 0;
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    area += points[i][0] * points[j][1];
-    area -= points[j][0] * points[i][1];
-  }
-  return Math.abs(area) / 2;
-}
-
-/**
  * Test if a 2D point is inside a polygon using ray-casting algorithm.
  */
 export function isPointInPolygon2D(
@@ -170,34 +155,4 @@ export function computePolygonBounds(
 export function triangulatePolygon2D(points: [number, number][]): number[] {
   const flat = points.flatMap(([x, y]) => [x, y]);
   return earcut(flat);
-}
-
-/**
- * Test if a 3D point falls inside a vertically extruded polygon.
- * The polygon is defined on a plane; the extrusion is along the plane normal.
- *
- * For Z-up scenes: the polygon lies on the surface, and we extrude
- * ±extrudeDistance along Z (or the plane normal) to capture objects
- * above/below the surface.
- */
-export function isPointInsideExtrudedPolygon(
-  point3D: THREE.Vector3,
-  polygon2D: [number, number][],
-  planeOrigin: THREE.Vector3,
-  planeNormal: THREE.Vector3,
-  extrudeDistance: number
-): boolean {
-  // Check distance from plane
-  const diff = new THREE.Vector3().subVectors(point3D, planeOrigin);
-  const distFromPlane = diff.dot(planeNormal);
-
-  if (Math.abs(distFromPlane) > extrudeDistance) {
-    return false;
-  }
-
-  // Project point onto 2D plane and test containment
-  const [axisU, axisV] = chooseProjectionAxes(planeNormal);
-  const projectedPoint: [number, number] = [diff.dot(axisU), diff.dot(axisV)];
-
-  return isPointInPolygon2D(projectedPoint, polygon2D);
 }

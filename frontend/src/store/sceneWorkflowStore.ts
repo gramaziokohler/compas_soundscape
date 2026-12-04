@@ -228,11 +228,6 @@ export function defaultSceneOptions(): SceneWorkflowOptions {
 
 // ─── Selectors ────────────────────────────────────────────────────────────────
 
-/** Whether any scene's pipeline is running. */
-export function selectHasRunningScene(s: Pick<SceneWorkflowStoreState, 'runs'>): boolean {
-  return Object.values(s.runs).some((r) => r.status === 'running');
-}
-
 /**
  * The running scene that drives the expert sidebar / DAW / 3D highlights: the
  * one whose Simple-mode panel is open, else the most recently started.

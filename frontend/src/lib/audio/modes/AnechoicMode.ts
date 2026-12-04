@@ -75,7 +75,6 @@ export class AnechoicMode implements IAudioMode {
   /** Independent, transient playback voices per source (see startVoice/IAudioMode). */
   private voices: Map<string, Set<AudioBufferSourceNode>> = new Map();
   private listenerPosition: Position = { x: 0, y: 0, z: 0 } as Position;
-  private listenerOrientation: Orientation = { yaw: 0, pitch: 0, roll: 0 };
 
   // Ambisonic mix bus: sums all encoder outputs
   // Using GainNode instead of ChannelMerger because we are mixing multi-channel sources
@@ -92,9 +91,7 @@ export class AnechoicMode implements IAudioMode {
   // and can precede createSource.
   private sourceDirectivities: Map<string, RealtimeDirectivity> = new Map();
 
-  private enabled: boolean = false;
   private debug: boolean = false;
-  private prevListenerPosition: Position | null = null;
 
   /**
    * Initialize mode with audio context
@@ -269,7 +266,7 @@ export class AnechoicMode implements IAudioMode {
    * Update listener position and orientation
    * Called every frame for camera movement
    */
-  updateListener(position: Position, orientation: Orientation): void {
+  updateListener(position: Position, _orientation: Orientation): void {
     const positionChanged =
       position.x !== this.listenerPosition.x ||
       position.y !== this.listenerPosition.y ||
@@ -277,7 +274,6 @@ export class AnechoicMode implements IAudioMode {
 
     // Store plain-object snapshots — caller passes a live THREE.Vector3 mutated each frame
     this.listenerPosition = { x: position.x, y: position.y, z: position.z } as Position;
-    this.listenerOrientation = orientation;
 
     // Re-encode only when listener moves; orientation is handled by OmnitoneDecoder.setRotationMatrix3
     if (positionChanged) {
@@ -572,7 +568,6 @@ export class AnechoicMode implements IAudioMode {
    * Enable mode (unmute mixer)
    */
   enable(): void {
-    this.enabled = true;
     if (this.masterGain && this.audioContext) {
       this.masterGain.gain.setValueAtTime(1.0, this.audioContext.currentTime);
     }
@@ -583,7 +578,6 @@ export class AnechoicMode implements IAudioMode {
    * Disable mode (mute mixer)
    */
   disable(): void {
-    this.enabled = false;
     if (this.masterGain && this.audioContext) {
       this.masterGain.gain.setValueAtTime(0.0, this.audioContext.currentTime);
     }

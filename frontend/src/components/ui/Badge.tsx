@@ -19,7 +19,7 @@ import type { ReactNode } from "react";
  */
 import type { MouseEventHandler } from "react";
 
-export type BadgeVariant = "info" | "success" | "warning" | "error" | "primary" | "neutral";
+type BadgeVariant = "info" | "success" | "warning" | "error" | "primary" | "neutral";
 
 export interface BadgeProps {
   variant?: BadgeVariant;
@@ -72,5 +72,3 @@ export function Badge({
     </span>
   );
 }
-
-export default Badge;

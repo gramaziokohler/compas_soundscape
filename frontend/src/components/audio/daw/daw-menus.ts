@@ -14,7 +14,7 @@ import type { NestedMenuItem } from '@/components/ui/NestedMenu';
  * so a user who learned one menu knows the other.
  */
 
-export interface DawMenuVariant {
+interface DawMenuVariant {
   id: string;
   /** "A", "B", ... */
   label: string;

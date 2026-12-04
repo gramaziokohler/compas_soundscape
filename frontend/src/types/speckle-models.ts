@@ -2,14 +2,14 @@
 // TypeScript types for Speckle project model browsing
 
 /** Author metadata for a Speckle model */
-export interface SpeckleModelAuthor {
+interface SpeckleModelAuthor {
   id: string;
   name: string;
   avatar?: string;
 }
 
 /** Summary of a single Speckle model version */
-export interface SpeckleVersionSummary {
+interface SpeckleVersionSummary {
   id: string;
   message?: string;
   source_application?: string;
@@ -40,16 +40,6 @@ export interface SpeckleProjectModelsResponse {
   models: SpeckleModelDetail[];
   total_count: number;
   auth_token?: string;
-}
-
-/** Response from GET /api/speckle/models/{model_id}/latest */
-export interface SpeckleModelLatestVersion {
-  version_id: string;
-  object_id: string;
-  created_at?: string;
-  author_name?: string;
-  source_application?: string;
-  message?: string;
 }
 
 /**
@@ -104,7 +94,7 @@ export interface SpeckleIngestionStatus {
 }
 
 /** Client-side stages of a model upload, from file POST to viewer load. */
-export type SpeckleUploadStage = 'uploading' | 'queued' | 'processing' | 'materializing' | 'loading';
+type SpeckleUploadStage = 'uploading' | 'queued' | 'processing' | 'materializing' | 'loading';
 
 /** Live progress of a model upload, surfaced in the scene loading overlay. */
 export interface SpeckleUploadProgress {

@@ -53,7 +53,7 @@ export function describeSavedObjectVisibility(s: SavedObjectVisibility): string 
 }
 
 /** Snapshot of the Object Explorer's current hide / isolate / exclude intent. */
-export function captureObjectVisibility(): SavedObjectVisibility {
+function captureObjectVisibility(): SavedObjectVisibility {
   return cloneSnapshot(useSpeckleStore.getState().getVisibilitySnapshot());
 }
 

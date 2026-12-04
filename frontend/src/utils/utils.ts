@@ -88,37 +88,6 @@ export function triangulate(faces: number[][]): number[] {
   return indices;
 }
 
-/**
- * Triangulate faces and create mapping from triangle index to original face index
- * @param faces - Array of face vertex indices
- * @returns Object containing triangle indices and triangle-to-face mapping
- */
-export function triangulateWithMapping(faces: number[][]): {
-  indices: number[];
-  triangleToFaceMap: number[];
-} {
-  const indices: number[] = [];
-  const triangleToFaceMap: number[] = [];
-
-  for (let faceIndex = 0; faceIndex < faces.length; faceIndex++) {
-    const face = faces[faceIndex];
-    if (face.length < 3) continue;
-
-    const v0 = face[0];
-    for (let i = 1; i < face.length - 1; i++) {
-      indices.push(v0, face[i], face[i + 1]);
-      triangleToFaceMap.push(faceIndex); // Map this triangle to the original face
-    }
-  }
-
-  return { indices, triangleToFaceMap };
-}
-
-export function validateFileExtension(filename: string, validExtensions: string[]): boolean {
-  const fileExtension = filename.toLowerCase().substring(filename.lastIndexOf('.'));
-  return validExtensions.includes(fileExtension);
-}
-
 export function calculateGeometryBounds(vertices: number[][]): { min: [number, number, number], max: [number, number, number] } {
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];

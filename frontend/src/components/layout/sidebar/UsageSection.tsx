@@ -587,7 +587,7 @@ export function UsageSection({
           canRemove={true}
           closeButtonTitle="Remove"
           onToggleExpand={(i) => onToggleExpand(i)}
-          onUpdateConfig={(i, updates) => onUpdateConfig(originalIndex, updates)}
+          onUpdateConfig={(_i, updates) => onUpdateConfig(originalIndex, updates)}
           onRemove={() => onRemoveConfig(originalIndex)}
           customButtons={canEdit ? buildVisibilityMenu(config, originalIndex) : undefined}
           error={config.error || null}

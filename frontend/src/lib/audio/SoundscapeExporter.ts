@@ -47,7 +47,7 @@ import type { ResonanceExportRoom } from '@/types/audio';
 // Public Types
 // ============================================================================
 
-export type MixExportFormat = 'mono' | 'binaural' | 'foa' | 'toa';
+type MixExportFormat = 'mono' | 'binaural' | 'foa' | 'toa';
 
 /** `stems` is the dry per-track zip, not a render of the spatial mix. */
 export type ExportFormat = MixExportFormat | 'stems';
@@ -564,7 +564,6 @@ async function buildAnechoicGraph(
 
 function resolveIROrder(
   sounds: TimelineSound[],
-  sourceRegistry: Map<string, { buffer: AudioBuffer; position: import('@/types/audio').Position }>,
   irBuffer: AudioBuffer | null | undefined,
   perSourceIRBuffers: Map<string, AudioBuffer> | undefined,
 ): AmbisonicOrder | null {
@@ -597,7 +596,7 @@ async function buildAmbisonicIRGraph(
   // Derive the convolver order from the IR channel count, not the export
   // format order.  A FOA IR (4ch) must use an order-1 convolver even when
   // exporting binaural (which would otherwise demand order 3).
-  const irOrder = resolveIROrder(sounds, sourceRegistry, irBuffer, perSourceIRBuffers);
+  const irOrder = resolveIROrder(sounds, irBuffer, perSourceIRBuffers);
   if (irOrder === null) {
     console.warn('[SoundscapeExporter] Could not determine IR order — skipping');
     return;
@@ -841,7 +840,7 @@ async function buildSimpleMixGraph(
   offlineCtx: OfflineAudioContext,
   sounds: TimelineSound[],
   config: SoundscapeExportConfig,
-  fmt: FormatDescriptor,
+  _fmt: FormatDescriptor,
   destinationNode: AudioNode,
   onProgress?: ExportProgressCallback
 ): Promise<void> {
@@ -882,27 +881,6 @@ function setupMonoWExtract(
 
   mixBus.connect(splitter);
   splitter.connect(destinationNode, 0, 0);
-}
-
-// ============================================================================
-// Orientation helper
-// ============================================================================
-
-function orientationFromForwardVector(forward: Position3D): Orientation {
-  const mag = Math.hypot(forward.x, forward.y, forward.z);
-  if (mag < 1e-6) {
-    return { yaw: 0, pitch: 0, roll: 0 };
-  }
-
-  const nx = forward.x / mag;
-  const ny = forward.y / mag;
-  const nz = forward.z / mag;
-
-  return {
-    yaw: Math.atan2(-nx, -ny),
-    pitch: Math.asin(nz),
-    roll: 0,
-  };
 }
 
 // ============================================================================

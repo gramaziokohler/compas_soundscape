@@ -27,16 +27,11 @@ export interface SampleAudioModeProps {
 export function SampleAudioMode({
   config,
   index,
-  onClearUploadedAudio,
   isPreviewPlaying = false,
   onPreviewPlayPause,
   onPreviewStop,
   silent = false,
 }: SampleAudioModeProps) {
-  const handleClearAudio = () => {
-    onPreviewStop?.();
-    onClearUploadedAudio?.(index);
-  };
 
   return (
     <>

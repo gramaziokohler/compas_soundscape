@@ -140,7 +140,7 @@ describe('app stores', () => {
   it('streamed LLM results undo in one step', () => {
     interact(() => useAnalysisStore.getState().handleAddConfig('text'));
     for (let i = 1; i <= 5; i++) {
-      useAnalysisStore.setState((st) => ({
+      useAnalysisStore.setState((_st) => ({
         analysisResults: [{ configIndex: 0, prompts: Array.from({ length: i }, (_, k) => ({ id: `p${k}`, text: `t${k}`, selected: true })) }],
       }));
       vi.advanceTimersByTime(300);

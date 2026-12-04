@@ -340,5 +340,3 @@ export function CardSelect({
     </div>
   );
 }
-
-export default CardSelect;

@@ -32,7 +32,7 @@ export interface MaterialOption {
   isShared?: boolean;
 }
 
-export type MaterialSelectVariant = 'explorer' | 'resonance';
+type MaterialSelectVariant = 'explorer' | 'resonance';
 
 interface MaterialSelectProps {
   value: string;

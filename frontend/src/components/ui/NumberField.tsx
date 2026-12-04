@@ -133,5 +133,3 @@ export function NumberField({
     </span>
   );
 }
-
-export default NumberField;

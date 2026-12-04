@@ -69,7 +69,7 @@ export function movedFreeObjects(
 }
 
 /** IR metadata of one re-derived WAV (served next to the run's IRs, copied on save like them). */
-export function freeIRMetadata(
+function freeIRMetadata(
   file: string,
   data: PffdtdFreeIRResponse,
   name: string,
@@ -93,7 +93,7 @@ export function freeIRMetadata(
 }
 
 /** Every IR id referenced by a mapping. */
-export function mappingIRIds(mapping: SourceReceiverIRMapping): Set<string> {
+function mappingIRIds(mapping: SourceReceiverIRMapping): Set<string> {
   const ids = new Set<string>();
   for (const receivers of Object.values(mapping)) for (const ir of Object.values(receivers)) ids.add(ir.id);
   return ids;

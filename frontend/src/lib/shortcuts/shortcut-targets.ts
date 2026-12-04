@@ -18,7 +18,7 @@ export interface PlaybackTarget {
   rewind?: () => void;
 }
 
-export interface SoundCardsTarget {
+interface SoundCardsTarget {
   /** Expand the next (+1) / previous (-1) card. */
   step: (direction: 1 | -1) => void;
   /** Collapse the expanded card. Returns false when nothing was expanded. */
@@ -29,7 +29,7 @@ export interface SoundCardsTarget {
   zoomToExpanded: () => boolean;
 }
 
-export interface ViewerTarget {
+interface ViewerTarget {
   frameSelection: () => void;
 }
 

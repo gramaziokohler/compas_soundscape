@@ -126,7 +126,6 @@ export class ResonanceMode implements IAudioMode {
   private ResonanceAudio: ResonanceAudioClass | null = null;
   private masterGain: GainNode | null = null;
   private ambisonicSumBus: GainNode | null = null;
-  private enabled: boolean = true;
   private speedOfSound: number = DEFAULT_SPEED_OF_SOUND;
 
   private rooms: Map<string, RoomEntry> = new Map();
@@ -668,14 +667,12 @@ export class ResonanceMode implements IAudioMode {
   }
 
   enable(): void {
-    this.enabled = true;
     if (this.masterGain && this.audioContext) {
       this.masterGain.gain.setValueAtTime(1, this.audioContext.currentTime);
     }
   }
 
   disable(): void {
-    this.enabled = false;
     if (this.masterGain && this.audioContext) {
       this.masterGain.gain.setValueAtTime(0, this.audioContext.currentTime);
     }

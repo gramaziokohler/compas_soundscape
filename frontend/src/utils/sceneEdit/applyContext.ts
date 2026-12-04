@@ -10,7 +10,7 @@ import type { SoundGenerationConfig } from '@/types';
 import { cardIndexByConfigId } from './sceneCards';
 
 /** Audio work queued by the ops, keyed by card config_id (indices shift). */
-export interface SceneEditRegenWork {
+interface SceneEditRegenWork {
   /** Cards with no audio yet (added by the plan). */
   generateNew: Set<string>;
   /** Cards whose whole variant set is rebuilt (new prompt, voice, line count). */
@@ -53,7 +53,7 @@ export function createApplyContext(
 }
 
 /** Live card index of a ref, or -1 (removed earlier in the plan / unknown). */
-export function resolveRef(ctx: SceneEditApplyContext, ref: string): number {
+function resolveRef(ctx: SceneEditApplyContext, ref: string): number {
   const configId = ctx.refMap.cards[ref];
   return configId ? cardIndexByConfigId(configId) : -1;
 }

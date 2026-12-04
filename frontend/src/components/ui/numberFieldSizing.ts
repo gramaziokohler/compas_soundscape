@@ -26,7 +26,7 @@ export function estimateFieldWidthCh(min: number, max: number, precision: number
 }
 
 /** Matches NumberField axis-prefix gutter (`pl-4`, includes prefix `pr-1`). */
-export const PREFIXED_NUMBER_FIELD_PREFIX_REM = 1;
+const PREFIXED_NUMBER_FIELD_PREFIX_REM = 1;
 
 /** CSS width for a prefixed NumberField — prefix gutter + digit columns only. */
 export function estimatePrefixedNumberFieldWidth(value: number, precision: number): string {

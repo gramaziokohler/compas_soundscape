@@ -13,7 +13,7 @@
  */
 import { FOCUS_SCROLL } from '@/utils/constants';
 
-export type ScrollAlign = 'start' | 'nearest';
+type ScrollAlign = 'start' | 'nearest';
 
 export interface ScrollIntoContainerOptions {
   align?: ScrollAlign;

@@ -14,7 +14,7 @@ export type UIMode = 'simple' | 'expert';
 export type SceneWorkflowStep = 'analyze' | 'scenario' | 'foley' | 'generate';
 
 /** A reference image attached in the composer (fed to model analysis as a screenshot). */
-export interface SceneReferenceImage {
+interface SceneReferenceImage {
   name: string;
   /** base64 data URI — the format model analysis accepts for screenshots. */
   dataUrl: string;
@@ -44,7 +44,7 @@ export interface SceneWorkflowOptions {
   reanalyze: boolean;
 }
 
-export type SceneRunStatus = 'running' | 'error' | 'stopped';
+type SceneRunStatus = 'running' | 'error' | 'stopped';
 
 /**
  * Runtime state of one scene workflow, keyed by its scenario card index.
@@ -67,7 +67,7 @@ export interface SceneRun {
 }
 
 /** Derived per-scene display state for a bubble. */
-export type SceneBubbleStatus = 'running' | 'error' | 'incomplete' | 'done';
+type SceneBubbleStatus = 'running' | 'error' | 'incomplete' | 'done';
 
 export interface SceneProgress {
   status: SceneBubbleStatus;

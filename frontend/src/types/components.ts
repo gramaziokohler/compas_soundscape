@@ -6,29 +6,20 @@
  */
 
 import type {
-  MeshGeometry,
   SoundEvent,
   SoundGenerationConfig,
   LoadTab,
-  SoundState,
   SEDAudioInfo,
   SEDAnalysisOptions,
   DetectedSound,
   LibrarySearchResult,
   CatalogSoundSelection,
   ReceiverData,
-  EntityData,
   AnalysisConfig,
   AnalysisResult,
   CardType,
 } from "./index";
 import type { AudioAnalysisConfig } from "./analysis";
-import type { GridListenerData } from "./receiver";
-import type { AuralizationConfig, ResonanceAudioConfig, ResonanceRoomDimensions, ResonanceRoomMaterial } from "./audio";
-import type { ModalAnalysisResult, ModeVisualizationState } from "./modal";
-import type { AudioRenderingMode } from "@/components/audio/AudioRenderingModeSelector";
-import type { SelectedGeometry, AcousticMaterial } from "./materials";
-import type { SimulationConfig, AcousticSimulationMode } from "./acoustics";
 
 /**
  * Sidebar Component Props
@@ -118,8 +109,6 @@ export interface SidebarProps {
   onClearLinkedEntities?: (configIndex: number) => void;
   isLinkingEntity?: boolean;
   linkingConfigIndex?: number | null;
-  // Speckle viewer mode - enables entity linking for Speckle objects
-  useSpeckleViewer?: boolean;
   onDuplicateConfig?: (index: number) => void;
   onRegenerateSingle?: (index: number) => Promise<void>;
   onDeleteVariant?: (promptIndex: number, variantIdx: number) => void;
@@ -153,44 +142,6 @@ export interface SidebarProps {
   onWidthChange?: (width: number) => void;
   // Step advance trigger: increment to programmatically advance to step 2 (Sounds)
   stepAdvanceTrigger?: number;
-}
-
-/**
- * Model Load Section Component Props
- */
-export interface ModelLoadSectionProps {
-  modelEntities: any[];
-  activeLoadTab: LoadTab;
-  // Separate model and audio file states
-  modelFile: File | null;
-  audioFile: File | null;
-  isDragging: boolean;
-  isUploading: boolean;
-  isAnalyzingModel: boolean;
-  uploadError: string | null;
-  analysisProgress: string;
-  // SED-specific props
-  isSEDAnalyzing?: boolean;
-  sedAudioInfo?: SEDAudioInfo | null;
-  sedAudioBuffer?: AudioBuffer | null;
-  sedDetectedSounds?: DetectedSound[];
-  sedError?: string | null;
-  sedAnalysisOptions?: SEDAnalysisOptions;
-  // File handlers (single upload area)
-  onFileChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  onDragOver: (e: React.DragEvent<HTMLDivElement>) => void;
-  onDragLeave: (e: React.DragEvent<HTMLDivElement>) => void;
-  onDrop: (e: React.DragEvent<HTMLDivElement>) => void;
-  onUploadModel: () => void;
-  onLoadSampleIfc: () => void;
-  setActiveLoadTab: (tab: LoadTab) => void;
-  // SED-specific handlers
-  onAnalyzeSoundEvents?: () => void;
-  onToggleSEDOption?: (option: keyof SEDAnalysisOptions, value: boolean) => void;
-  onLoadSoundsFromSED?: () => void;
-  llmProgress?: string;
-  numSounds?: number;
-  onStopGeneration?: () => void;
 }
 
 /**
@@ -240,8 +191,6 @@ export interface SoundGenerationSectionProps {
   onClearLinkedEntities?: (configIndex: number) => void;
   isLinkingEntity?: boolean;
   linkingConfigIndex?: number | null;
-  // Speckle viewer mode - enables entity Entity linking for Speckle objects
-  useSpeckleViewer?: boolean;
   onDuplicateConfig?: (index: number) => void;
   onRegenerateSingle?: (index: number) => Promise<void>;
   onDeleteVariant?: (promptIndex: number, variantIdx: number) => void;

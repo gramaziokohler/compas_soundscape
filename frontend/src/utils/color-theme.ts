@@ -10,22 +10,7 @@ export type ResolvedColorTheme = 'light' | 'dark';
 export const COLOR_THEME_STORAGE_KEY = 'soundisblue-color-theme';
 
 /** Dispatched on window after `applyColorTheme` updates `html[data-theme]`. */
-export const COLOR_THEME_EVENT = 'soundisblue-color-theme';
-
-export function isColorThemePreference(value: string | null): value is ColorThemePreference {
-  return value === 'system' || value === 'light' || value === 'dark';
-}
-
-export function readStoredColorTheme(): ColorThemePreference {
-  if (typeof window === 'undefined') return 'system';
-  try {
-    const stored = localStorage.getItem(COLOR_THEME_STORAGE_KEY);
-    if (isColorThemePreference(stored)) return stored;
-  } catch {
-    /* private mode / blocked storage */
-  }
-  return 'system';
-}
+const COLOR_THEME_EVENT = 'soundisblue-color-theme';
 
 export function resolveColorTheme(pref: ColorThemePreference): ResolvedColorTheme {
   if (pref === 'light' || pref === 'dark') return pref;

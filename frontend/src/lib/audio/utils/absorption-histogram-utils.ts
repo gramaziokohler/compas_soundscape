@@ -123,26 +123,3 @@ export function buildMiniHistogramSVG(
 /* ------------------------------------------------------------------ */
 /*  Legacy canvas API (kept for any remaining canvas consumers)       */
 /* ------------------------------------------------------------------ */
-
-/**
- * @deprecated Use `buildAbsorptionHistogramSVG` for vector rendering.
- */
-export function drawAbsorptionHistogram(
-  canvas: HTMLCanvasElement,
-  coeffs: number[],
-  centerFreqs: number[],
-): void {
-  const ctx = canvas.getContext('2d');
-  if (!ctx || coeffs.length === 0) return;
-
-  const svg = buildAbsorptionHistogramSVG(coeffs, centerFreqs);
-  const img = new Image();
-  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
-  const url = URL.createObjectURL(blob);
-  img.onload = () => {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    URL.revokeObjectURL(url);
-  };
-  img.src = url;
-}

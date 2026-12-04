@@ -73,7 +73,6 @@ export class BoundingBoxManager {
   private gumballGroups: THREE.Group[] = [];
   /** Live dimension readout shown in the bbox middle while an arrow is dragged. */
   private dimensionLabel: THREE.Sprite | null = null;
-  private dimensionLabelAxis: 'x' | 'y' | 'z' | null = null;
   /** Camera from the most recent updateScreenSpaceScale() — used to size freshly
    *  created sprites immediately so they never render one frame at the rough
    *  creation scale (which is huge relative to their correct screen-space size). */
@@ -138,7 +137,6 @@ export class BoundingBoxManager {
       const depth = maxZ - minZ;
       
       // Ensure minimum size
-      const minSize = RESONANCE_AUDIO.BOUNDING_BOX.AUTO_BBOX_MIN_SIZE;
       const centerX = (minX + maxX) / 2;
       const centerY = (minY + maxY) / 2;
       const centerZ = (minZ + maxZ) / 2;
@@ -640,7 +638,6 @@ export class BoundingBoxManager {
     if (this.dimensionLabel) {
       disposeLabelSprite(this.dimensionLabel);
       this.dimensionLabel = null;
-      this.dimensionLabelAxis = null;
     }
     // Gumball group meshes are disposed by the generic child loop above; just drop refs.
     this.gumballGroups = [];
@@ -713,7 +710,6 @@ export class BoundingBoxManager {
       this.dimensionLabel.layers.enable(4);
       this.boundingBoxGroup.add(this.dimensionLabel);
     }
-    this.dimensionLabelAxis = axis;
     this.dimensionLabel.visible = true;
     this.applyDimensionLabel(bounds, axis);
     // Size the readout to its correct screen-space scale immediately so it never
@@ -729,7 +725,6 @@ export class BoundingBoxManager {
    */
   public updateDimensionLabel(bounds: BoundingBoxBounds, axis: 'x' | 'y' | 'z'): void {
     if (!this.dimensionLabel) return;
-    this.dimensionLabelAxis = axis;
     this.applyDimensionLabel(bounds, axis);
   }
 
@@ -738,7 +733,6 @@ export class BoundingBoxManager {
     if (this.dimensionLabel) {
       this.dimensionLabel.visible = false;
     }
-    this.dimensionLabelAxis = null;
   }
 
   private applyDimensionLabel(bounds: BoundingBoxBounds, axis: 'x' | 'y' | 'z'): void {

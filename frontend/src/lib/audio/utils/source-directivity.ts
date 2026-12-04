@@ -64,7 +64,7 @@ export function parseBalloon(id: string, buffer: ArrayBuffer): DirectivityBalloo
 const balloonCache = new Map<string, Promise<DirectivityBalloon | null>>();
 
 /** Fetch (once) the balloon of a measured directivity id; null when it cannot be loaded. */
-export function loadBalloon(id: string): Promise<DirectivityBalloon | null> {
+function loadBalloon(id: string): Promise<DirectivityBalloon | null> {
   let pending = balloonCache.get(id);
   if (!pending) {
     pending = apiService
@@ -80,12 +80,7 @@ export function loadBalloon(id: string): Promise<DirectivityBalloon | null> {
   return pending;
 }
 
-/** Forget a cached balloon (deleted / re-imported entry). */
-export function evictBalloon(id: string): void {
-  balloonCache.delete(id);
-}
-
-export function analyticalP(id: string): number | undefined {
+function analyticalP(id: string): number | undefined {
   return DIRECTIVITY.ANALYTICAL_PRESETS.find((preset) => preset.id === id)?.p;
 }
 

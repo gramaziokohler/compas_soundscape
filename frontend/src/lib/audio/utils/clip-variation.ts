@@ -16,7 +16,7 @@ import type { ClipVariation, ClipVariationMode, ClipVariationOverride } from '@/
 import { CLIP_VARIATION } from '@/utils/constants';
 import { computeIterationJitter } from './timeline-utils';
 
-export const NO_VARIATION: ClipVariation = { detuneCents: 0, gainDb: 0 };
+const NO_VARIATION: ClipVariation = { detuneCents: 0, gainDb: 0 };
 
 /** True for categories whose occurrences are varied (sound events only). */
 export function isVariedCategory(category: string | undefined): boolean {
@@ -25,7 +25,7 @@ export function isVariedCategory(category: string | undefined): boolean {
 }
 
 /** Range multiplier of a per-sound mode. */
-export function variationScale(mode: ClipVariationMode | undefined): number {
+function variationScale(mode: ClipVariationMode | undefined): number {
   const m = mode ?? CLIP_VARIATION.DEFAULT_MODE;
   return CLIP_VARIATION.MODES.find((o) => o.value === m)?.scale ?? 1;
 }
@@ -60,11 +60,6 @@ export function clipVariation(
 /** Playback-rate factor of a detune (a detuned voice plays shorter / longer by this). */
 export function detuneRate(detuneCents: number): number {
   return Math.pow(2, detuneCents / 1200);
-}
-
-/** Linear gain of a dB offset. */
-export function dbToGain(db: number): number {
-  return Math.pow(10, db / 20);
 }
 
 /** Short clip label, e.g. "+32 ct · −1.2 dB" ("" when there is no variation). */

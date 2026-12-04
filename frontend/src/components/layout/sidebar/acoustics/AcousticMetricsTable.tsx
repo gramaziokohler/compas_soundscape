@@ -46,7 +46,7 @@ export function acousticMetricMeta(key: string | null | undefined): AcousticMetr
 }
 
 /** A single number in its unit (D50 is stored 0-1 and shown in %). */
-export function formatAcousticMetric(meta: AcousticMetricMeta, value: number): string {
+function formatAcousticMetric(meta: AcousticMetricMeta, value: number): string {
   return `${(meta.key === 'd50' ? value * 100 : value).toFixed(meta.digits)}${meta.unit}`;
 }
 
@@ -64,7 +64,7 @@ function metricWarning(params: AcousticParameters, key: AcousticParameterKey): s
   return warnings.length > 0 ? warnings.join(' · ') : undefined;
 }
 
-export type AcousticMetricsTableTone = 'blue' | 'surface';
+type AcousticMetricsTableTone = 'blue' | 'surface';
 
 /** Text and hairline tokens for the blue sidebar card and the neutral panel surface. */
 const TONES: Record<AcousticMetricsTableTone, { muted: string; text: string; border: string }> = {

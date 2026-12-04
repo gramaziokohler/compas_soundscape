@@ -14,11 +14,11 @@ import type { IRAcousticParameters, IRBandMetrics, IRMetricBlocks, SourceReceive
 import type { AcousticParameters } from '@/utils/acousticMetrics';
 import { isLowEnergyIR } from '@/utils/irEnergy';
 
-export const BAND_METRIC_FREQUENCIES = [125, 250, 500, 1000, 2000, 4000, 8000] as const;
+const BAND_METRIC_FREQUENCIES = [125, 250, 500, 1000, 2000, 4000, 8000] as const;
 
 export type BandMetricKey = 'T30' | 'EDT' | 'C50' | 'C80' | 'D50' | 'STI';
 
-export const BAND_METRIC_KEYS: readonly BandMetricKey[] = ['T30', 'EDT', 'C50', 'C80', 'D50', 'STI'];
+const BAND_METRIC_KEYS: readonly BandMetricKey[] = ['T30', 'EDT', 'C50', 'C80', 'D50', 'STI'];
 
 export interface BandMetrics {
   frequencies: number[];

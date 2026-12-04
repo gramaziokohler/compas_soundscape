@@ -68,7 +68,7 @@ export function notifyError(
  * Auth-error variant of `notifyError` — adds a "Configure API token" action
  * that opens the Advanced Settings token section.
  */
-export function notifyAuthError(
+function notifyAuthError(
   message: string,
   type: ErrorNotification['type'] = 'error',
 ): void {

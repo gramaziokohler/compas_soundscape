@@ -22,7 +22,7 @@ import { isSinkSelectionSupported } from "@/lib/audio/output-device";
 import { clearOutputChannelCache, probeOutputChannels } from "@/lib/audio/output/probe-output-channels";
 import { AUDIO_OUTPUT } from "@/utils/constants";
 
-export interface OutputDeviceOption {
+interface OutputDeviceOption {
   deviceId: string;
   label: string;
 }

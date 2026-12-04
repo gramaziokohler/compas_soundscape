@@ -35,7 +35,7 @@ function findIndicator(sphere: THREE.Object3D): THREE.Mesh | undefined {
 }
 
 /** Remove (and dispose the material of) the indicator of a sphere, if any. */
-export function removeDirectionIndicator(sphere: THREE.Object3D): void {
+function removeDirectionIndicator(sphere: THREE.Object3D): void {
   const cone = findIndicator(sphere);
   if (!cone) return;
   sphere.remove(cone);

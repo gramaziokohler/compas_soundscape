@@ -89,7 +89,7 @@ export function resolveSilhouettePalette(onBlueBackground: boolean): SilhouetteP
  * its extreme positive (top) and negative (bottom) edges, then scales so the
  * loudest column fills the full height (mirrors wavesurfer `normalize: true`).
  */
-export function buildSilhouetteEnvelope(
+function buildSilhouetteEnvelope(
   channels: number,
   length: number,
   sampleAt: (channelIndex: number, sampleIndex: number) => number,

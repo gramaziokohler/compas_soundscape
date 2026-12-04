@@ -20,7 +20,6 @@ import {
   PYROOMACOUSTICS_SCATTERING_MAX,
 } from '@/utils/constants';
 
-export { OBJECT_EXPLORER_SCATTERING_FIELD_CH };
 
 interface TreeItemAcousticControlsProps {
   geometryIds: string[];

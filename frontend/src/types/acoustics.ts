@@ -4,10 +4,8 @@
  * Types for acoustic simulation configurations, modes, and states.
  */
 
-import type { ReceiverData, SoundEvent, MeshGeometry } from './index';
 import type { ImpulseResponseMetadata, SourceReceiverIRMapping, ResonanceRoomMaterial } from './audio';
-import type { AcousticMaterial } from './materials';
-import type { CardBaseConfig, CardType, CardExecutionState, SavedObjectVisibility } from './card';
+import type { CardBaseConfig, CardExecutionState, SavedObjectVisibility } from './card';
 import type { PffdtdPrecision, PffdtdSettings, PffdtdVoxelProblem } from './pffdtd';
 import type { SoundDirectivity } from './directivity';
 
@@ -37,7 +35,7 @@ export type AcousticSimulationMode = 'resonance' | 'pyroomacoustics' | 'pffdtd' 
 /**
  * Simulation states for UI display
  */
-export type SimulationState = 'idle' | 'before-simulation' | 'running' | 'completed' | 'error';
+type SimulationState = 'idle' | 'before-simulation' | 'running' | 'completed' | 'error';
 
 /**
  * Snapshot of the acoustic region (Object Explorer selection) a simulation was
@@ -55,7 +53,7 @@ export interface SimulationAcousticSelection {
 /**
  * Base configuration for all acoustic simulations
  */
-export interface BaseSimulationConfig extends CardBaseConfig {
+interface BaseSimulationConfig extends CardBaseConfig {
   id: string;
   type: AcousticSimulationMode;
   state: SimulationState;
@@ -415,40 +413,3 @@ export type SimulationConfig =
   | PffdtdSimulationConfig
   | HybridSimulationConfig
   | ImportIRsSimulationConfig;
-
-/**
- * Props for SimulationTab component (analogous to SoundTab)
- */
-export interface SimulationTabProps {
-  config: SimulationConfig;
-  index: number;
-  isExpanded: boolean;
-  isActive: boolean; // Whether this simulation is currently applied to audio orchestrator
-  
-  // Callbacks
-  onToggleExpand: (index: number) => void;
-  onUpdateConfig: (index: number, updates: Partial<SimulationConfig>) => void;
-  onRemove: (index: number) => void;
-  onActivate: (index: number) => void;
-  onUpdateName: (index: number, name: string) => void;
-  
-  // Simulation execution
-  onRunSimulation?: (index: number) => Promise<void>;
-  onCancelSimulation?: (index: number) => void;
-  
-  // Shared props for all modes
-  modelFile?: File | null;
-  geometryData?: MeshGeometry | null;
-  receivers?: ReceiverData[];
-  soundscapeData?: SoundEvent[] | null;
-  
-  // Material assignment (for Pyroomacoustics)
-  availableMaterials?: AcousticMaterial[];
-  modelEntities?: any[];
-  modelType?: '3dm' | 'obj' | 'ifc' | null;
-  
-  // IR Library
-  onIRImported?: () => void;
-  irRefreshTrigger?: number;
-  onSelectIRFromLibrary?: (irMetadata: ImpulseResponseMetadata) => Promise<void>;
-}

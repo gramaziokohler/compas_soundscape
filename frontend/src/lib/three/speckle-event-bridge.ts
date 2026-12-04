@@ -68,7 +68,6 @@ export class SpeckleEventBridge {
   private onReceiverDoubleClicked: ((receiverId: string) => void) | null = null;
   private onCustomObjectDoubleClicked: ((position: THREE.Vector3, type: 'sound' | 'receiver') => void) | null = null;
   private onSpeckleObjectSelected: ((objectIds: string[], intersectionPoint?: THREE.Vector3) => void) | null = null;
-  private lastIntersectionPoint: THREE.Vector3 | null = null;
   private onSoundSphereClicked: ((promptKey: string) => void) | null = null;
   /** Share view, model picking blocked: a model object was clicked (not selected). */
   private onBlockedModelClicked: ((objectId: string) => void) | null = null;
@@ -747,14 +746,6 @@ export class SpeckleEventBridge {
       this.onSelectionCleared?.();
     }
   }
-
-  private handleSelectionChange = (): void => {
-    // This method is kept for potential future use
-    // Currently selection is handled via canvas click detection
-    if (this.onSelectionCleared) {
-      this.onSelectionCleared();
-    }
-  };
 
   private handleCanvasClick = (event: MouseEvent): void => {
     if (this.wasOrbiting) {

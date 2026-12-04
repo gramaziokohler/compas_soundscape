@@ -20,7 +20,7 @@ export interface BubbleIconProps {
 const STROKE = { stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round" as const, strokeLinejoin: "round" as const, fill: "none" };
 
 /** Resonance — a shoebox room. */
-export function ShoeboxIcon({ size = 18 }: BubbleIconProps) {
+function ShoeboxIcon({ size = 18 }: BubbleIconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path {...STROKE} d="M4 8l8-4 8 4v8l-8 4-8-4z" />
@@ -30,7 +30,7 @@ export function ShoeboxIcon({ size = 18 }: BubbleIconProps) {
 }
 
 /** Ray tracing (pyroomacoustics) — a ray bouncing inside a room. */
-export function RaysIcon({ size = 18 }: BubbleIconProps) {
+function RaysIcon({ size = 18 }: BubbleIconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <rect {...STROKE} x="3.5" y="4.5" width="17" height="15" rx="1" strokeWidth={1.2} opacity={0.55} />
@@ -41,7 +41,7 @@ export function RaysIcon({ size = 18 }: BubbleIconProps) {
 }
 
 /** Imported impulse responses — an impulse spike with its decay. */
-export function ImpulseIcon({ size = 18 }: BubbleIconProps) {
+function ImpulseIcon({ size = 18 }: BubbleIconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <path {...STROKE} d="M3 16h5l1.5-11 1.5 11 1.2-4 1 4h7.8" />
@@ -50,7 +50,7 @@ export function ImpulseIcon({ size = 18 }: BubbleIconProps) {
 }
 
 /** Wave-based simulation (PFFDTD) — propagating wave fronts. */
-export function WaveFrontIcon({ size = 18 }: BubbleIconProps) {
+function WaveFrontIcon({ size = 18 }: BubbleIconProps) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
       <circle cx="6" cy="12" r="1.6" fill="currentColor" />

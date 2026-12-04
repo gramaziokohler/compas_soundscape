@@ -9,7 +9,7 @@ import { useCanEdit } from '@/hooks/useCanEdit';
 
 const NO_MESSAGES: SceneChatMessage[] = [];
 
-export interface SceneEditChatState {
+interface SceneEditChatState {
   messages: SceneChatMessage[];
   /** Running turn of this scene, or null. */
   turn: SceneEditTurn | null;

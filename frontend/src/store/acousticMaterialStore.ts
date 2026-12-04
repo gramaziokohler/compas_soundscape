@@ -8,7 +8,7 @@
  * undo / redo reflects assignment changes only (not structural/layer data).
  *
  * Producer : SpeckleSurfaceMaterialsSection (calls setLayerData / deactivate)
- * Consumers: EntityInfoPanel, ObjectExplorer (read state, call actions)
+ * Consumers: ObjectExplorer (read state, call actions)
  */
 
 import { create } from 'zustand';
@@ -87,7 +87,6 @@ export interface AcousticMaterialStoreState {
 
   // ── Scattering assignment actions ──
   assignScattering: (objectId: string, value: number) => void;
-  assignScatteringToAll: (value: number) => void;
   assignScatteringToObjects: (objectIds: string[], value: number) => void;
 
   // ── Helper ──
@@ -96,7 +95,7 @@ export interface AcousticMaterialStoreState {
 
 // ─── Partialize (exported for snapshot registry) ────────────────────────────
 
-export const acousticMaterialPartialize = (state: AcousticMaterialStoreState) => ({
+const acousticMaterialPartialize = (state: AcousticMaterialStoreState) => ({
   materialAssignments: state.materialAssignments,
   scatteringAssignments: state.scatteringAssignments,
 });
@@ -249,18 +248,6 @@ export const useAcousticMaterialStore = create<AcousticMaterialStoreState>()(
             },
             false,
             'acoustic/assignScattering',
-          ),
-
-        assignScatteringToAll: (value) =>
-          set(
-            (state) => {
-              const allIds = collectAllObjectIds(state.meshObjects);
-              const next = new Map<string, number>();
-              allIds.forEach((id) => next.set(id, value));
-              return { scatteringAssignments: next };
-            },
-            false,
-            'acoustic/assignScatteringToAll',
           ),
 
         assignScatteringToObjects: (objectIds, value) =>

@@ -67,7 +67,6 @@ export function SimulationSummaryBar() {
   const soloedSounds = useAudioControlsStore((s) => s.soloedSounds);
   const selectedVariants = useAudioControlsStore((s) => s.selectedVariants);
   const activeSoundParentIndex = useUIStore((s) => s.activeSoundParentIndex);
-  const isInSoundsStep = useUIStore((s) => s.isInSoundsStep);
   const receivers = useReceiversStore((s) => s.receivers);
   const gridListeners = useGridListenersStore((s) => s.gridListeners);
   const materialAssignments = useAcousticMaterialStore((s) => s.materialAssignments);

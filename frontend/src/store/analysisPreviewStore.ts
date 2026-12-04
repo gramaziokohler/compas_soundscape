@@ -16,7 +16,7 @@ import { devtools } from 'zustand/middleware';
  * Not persisted and not undoable.
  */
 
-export interface AnalysisPreviewPoint {
+interface AnalysisPreviewPoint {
   promptId: string;
   position: [number, number, number];
   label: string;

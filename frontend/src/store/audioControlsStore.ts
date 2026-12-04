@@ -2,7 +2,7 @@
  * Audio Controls Store
  *
  * Replaces useAudioControls hook. Manages all audio playback state globally so
- * SpeckleScene, SoundGenerationSection, WaveSurferTimeline, and EntityInfoPanel
+ * SpeckleScene, SoundGenerationSection, and WaveSurferTimeline
  * can all read from one source of truth without prop drilling through page.tsx.
  *
  * Sync:  page.tsx must call syncGeneratedSounds() whenever soundGen.generatedSounds
@@ -244,8 +244,6 @@ export interface AudioControlsStoreState {
   /** Re-derive every iteration link's stored `entityPosition` from the current
    *  config entity bounds (called after a model update moves linked objects). */
   refreshIterationEntityPositions: () => void;
-  /** Break trigger link for a single iteration (clears iterationLink + orchestrateMeta trigger). */
-  breakIterationTriggerLink: (soundId: string, iterationIndex: number, promptIndex: number) => void;
   handleMute: (soundId: string) => void;
   handleSolo: (soundId: string) => void;
   setSoundTrim: (soundId: string, trim: TrimRange) => void;
@@ -296,7 +294,6 @@ export interface AudioControlsStoreState {
   setAmbisonicSendTransport: (transport: AmbisonicSendTransport) => void;
   /** WebSocket URL of the local ASIO bridge (persisted). */
   ambisonicSendBridgeUrl: string;
-  setAmbisonicSendBridgeUrl: (url: string) => void;
   /** Send order: 3 (16 ch, dome) … 1 (4 ch, small virtual devices). Persisted. */
   ambisonicSendOrder: AmbisonicOrder;
   setAmbisonicSendOrder: (order: AmbisonicOrder) => void;
@@ -349,7 +346,6 @@ export interface AudioControlsStoreState {
   pauseAll: () => void;
   stopAll: () => void;
   isAnyPlaying: () => boolean;
-  forceStopAll: () => void;
   /** Restore per-sound volumes after a soundscape load. */
   restoreVolumes: (volumes: Record<string, number>) => void;
   /** Restore the stored per-track timestamps after a soundscape load. Tracks without an entry stay "auto". */
@@ -824,13 +820,6 @@ export const useAudioControlsStore = create<AudioControlsStoreState>()(
             'audio/refreshIterationEntityPositions',
           ),
 
-        breakIterationTriggerLink: (soundId, iterationIndex, promptIndex) => {
-          get().clearIterationLink(soundId, iterationIndex);
-          if (promptIndex >= 0) {
-            useSoundscapeStore.getState().clearOrchestrateTrigger(promptIndex, iterationIndex);
-          }
-        },
-
         handleMute: (soundId) =>
           set(
             (state) => {
@@ -1020,9 +1009,6 @@ export const useAudioControlsStore = create<AudioControlsStoreState>()(
 
         setAmbisonicSendTransport: (transport) =>
           set({ ambisonicSendTransport: transport }, false, 'audio/setAmbisonicSendTransport'),
-
-        setAmbisonicSendBridgeUrl: (url) =>
-          set({ ambisonicSendBridgeUrl: url }, false, 'audio/setAmbisonicSendBridgeUrl'),
 
         setAmbisonicSendOrder: (order) =>
           set({ ambisonicSendOrder: order }, false, 'audio/setAmbisonicSendOrder'),
@@ -1763,13 +1749,6 @@ export const useAudioControlsStore = create<AudioControlsStoreState>()(
 
         isAnyPlaying: () =>
           Object.values(get().individualSoundStates).some((s) => s === 'playing'),
-
-        forceStopAll: () =>
-          set(
-            { individualSoundStates: {}, soundVolumes: {} },
-            false,
-            'audio/forceStopAll',
-          ),
 
         restoreVolumes: (volumes) =>
           set(

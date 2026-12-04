@@ -6,7 +6,7 @@
  * Lists the audio output devices connected to the machine and lets the user
  * route Web Audio playback to a chosen device / sound card. The selected device
  * id is persisted in `audioControlsStore`; `page.tsx` feeds it to
- * `applyOutputDevice()`, which routes the orchestrator, modal-impact, and
+ * `applyOutputDevice()`, which routes the orchestrator and
  * WaveSurfer preview outputs.
  *
  * Device labels are only exposed by the browser after a media permission grant;
@@ -74,5 +74,3 @@ export function OutputDeviceSelector() {
     </div>
   );
 }
-
-export default OutputDeviceSelector;

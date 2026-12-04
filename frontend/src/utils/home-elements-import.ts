@@ -49,7 +49,7 @@ const MS_PER_SECOND = 1000;
 // ─── Snapshot types ─────────────────────────────────────────────────────────────
 
 /** DAW state of the Home sounds (wiped by the domain reset before the model loads). */
-export interface HomeAudioControlsSnapshot {
+interface HomeAudioControlsSnapshot {
   soundVolumes: Record<string, number>;
   soundTimestamps: Record<string, number[]>;
   iterationLinks: Record<string, IterationLink>;
@@ -61,7 +61,7 @@ export interface HomeAudioControlsSnapshot {
 }
 
 /** Card-flow lineage of the Home cards (indices are Home card / sound-card indices). */
-export interface HomeCardFlowSnapshot {
+interface HomeCardFlowSnapshot {
   contextAdvanced: Set<number>;
   usageAdvanced: Set<number>;
   contextToUsageMap: Map<number, number[]>;
@@ -81,14 +81,14 @@ export interface HomeElementsSnapshot {
 }
 
 /** What the model already holds when the Home elements are appended. */
-export interface HomeImportBase {
+interface HomeImportBase {
   soundConfigCount: number;
   analysisConfigCount: number;
   configIds: ReadonlySet<string>;
   eventIds: ReadonlySet<string>;
 }
 
-export type RemappedHomeElements = Omit<HomeElementsSnapshot, 'receivers' | 'gridListeners'> & {
+type RemappedHomeElements = Omit<HomeElementsSnapshot, 'receivers' | 'gridListeners'> & {
   /** Home event id → its new id, only for the ids renamed to avoid a collision. */
   renamedEventIds: Map<string, string>;
 };
@@ -171,7 +171,7 @@ function rekeyIterationRecord<V>(
  * Remap the Home elements for appending after `base`. Pure: config ids are only
  * minted (`newConfigId`) for cards whose ids collide with the model's.
  */
-export function remapHomeElements(home: HomeElementsSnapshot, base: HomeImportBase): RemappedHomeElements {
+function remapHomeElements(home: HomeElementsSnapshot, base: HomeImportBase): RemappedHomeElements {
   const shiftCard: IndexMapper = (i) => i + base.analysisConfigCount;
   const shiftSound = (i: number) => i + base.soundConfigCount;
 
@@ -264,7 +264,7 @@ export function remapHomeElements(home: HomeElementsSnapshot, base: HomeImportBa
  * Timeline length (ms) that fits every stored schedule, mirroring the soundscape
  * restore path; 0 when there is nothing scheduled. Unresolved solver sentinels are ignored.
  */
-export function timelineDurationForTimestamps(timestamps: Readonly<Record<string, number[]>>): number {
+function timelineDurationForTimestamps(timestamps: Readonly<Record<string, number[]>>): number {
   let maxEndSec = 0;
   for (const list of Object.values(timestamps)) {
     for (const ts of list) {

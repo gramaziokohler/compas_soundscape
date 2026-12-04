@@ -396,7 +396,7 @@ function analysisConfigProjection(config: AnalysisConfig): Record<string, unknow
   return out;
 }
 
-export const analysisPartialize = (state: AnalysisStoreState) => ({
+const analysisPartialize = (state: AnalysisStoreState) => ({
   analysisConfigs: state.analysisConfigs,
   analysisResults: state.analysisResults,
 });
@@ -696,7 +696,6 @@ export interface AnalysisStoreState {
    * history snapshot so undoing the edits a message made keeps the conversation.
    */
   setSceneChat: (usageIndex: number, messages: SceneChatMessage[]) => void;
-  setActiveAnalysisTab: (index: number) => void;
   /** Find an existing freeform usage card linked to a context, or create one (idempotent). Returns its index.
    *  `displayName`, when provided, seeds the new card's title (ignored if a card already exists). */
   ensureUsageCardForContext: (contextIndex: number, displayName?: string) => number;
@@ -1079,9 +1078,6 @@ export const useAnalysisStore = create<AnalysisStoreState>()(
           );
         },
 
-        setActiveAnalysisTab: (index) =>
-          set({ activeAnalysisTab: index }, false, 'analysis/setActiveTab'),
-
         handleAudioFileUpload: async (index, file) => {
           const { analysisConfigs, handleUpdateConfig } = get();
           const config = analysisConfigs[index] as AudioAnalysisConfig;
@@ -1256,7 +1252,7 @@ export const useAnalysisStore = create<AnalysisStoreState>()(
         },
 
         handleAnalyze: async (index) => {
-          const { analysisConfigs, analysisResults, handleUpdateConfig } = get();
+          const { analysisConfigs } = get();
           const config = analysisConfigs[index];
           if (!config) return;
 
@@ -1635,7 +1631,6 @@ export const useAnalysisStore = create<AnalysisStoreState>()(
 
                 const pos = entry.position;
                 const involvedIds = entry.objectsInvolved?.filter(Boolean) ?? [];
-                const variantCount = Math.max(...entry.variants, 1);
 
                 const speechLines = isSpeech
                   ? entry.description.split(';').map((s) => s.trim()).filter(Boolean)

@@ -8,7 +8,7 @@ import { useOneTimeHint } from '@/hooks/useOneTimeHint';
 import { useAnchorRect, type AnchorRect } from '@/hooks/useAnchorRect';
 import { SCENE_BOTTOM_BAR, SHARE_TUTORIAL, SIMPLE_MODE, VIEW_MODE_TOOLBAR_ID } from '@/utils/constants';
 
-export type ShareTutorialStepId = keyof typeof SHARE_TUTORIAL.STEPS;
+type ShareTutorialStepId = keyof typeof SHARE_TUTORIAL.STEPS;
 /** Side of the anchor the tip sits on. */
 export type ShareTutorialPlacement = 'right' | 'left' | 'above' | 'below';
 

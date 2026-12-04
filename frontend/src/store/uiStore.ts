@@ -31,7 +31,7 @@ import type { SpeckleUploadProgress } from '@/types/speckle-models';
 import type { SimulationMeshSettings } from '@/types/simulationPreflight';
 
 /** One-shot request for the expert left sidebar to jump to a wizard step/card. */
-export interface SidebarNavCommand {
+interface SidebarNavCommand {
   seq: number;
   step: 0 | 1 | 2;
   contextIndex: number | null;
@@ -40,10 +40,10 @@ export interface SidebarNavCommand {
 
 /** Settings the Advanced Settings panel can be opened directly on. */
 /** Which surface focused a sound: the 3D scene (sphere / linked object), the DAW, or a sound card. */
-export type SoundFocusSource = 'scene' | 'daw' | 'card';
+type SoundFocusSource = 'scene' | 'daw' | 'card';
 
 /** The focused sound — see `UIStoreState.soundFocus`. */
-export interface SoundFocus {
+interface SoundFocus {
   /** Original sound card index (`soundConfigs` index). */
   index: number;
   source: SoundFocusSource;
@@ -58,7 +58,7 @@ export interface SoundFocus {
 }
 
 /** The focused listener — see `UIStoreState.listenerFocus`. */
-export interface ListenerFocus {
+interface ListenerFocus {
   /** Receiver id, or grid listener point id (`${gridId}-${index}`). */
   id: string;
   /** Bumped on every focus, so the same listener re-applies. */
@@ -83,8 +83,6 @@ export interface UIStoreState {
   // ── Bounding box ──────────────────────────────────────────────────────────
   showBoundingBox: boolean;
   refreshBoundingBoxTrigger: number;
-  setShowBoundingBox: (show: boolean) => void;
-  triggerBoundingBoxRefresh: () => void;
 
   // ── Room scale ────────────────────────────────────────────────────────────
   roomScale: { x: number; y: number; z: number };
@@ -95,9 +93,7 @@ export interface UIStoreState {
   setAudioRenderingMode: (mode: AudioRenderingMode) => void;
 
   // ── Speckle viewer ────────────────────────────────────────────────────────
-  useSpeckleViewer: boolean;
   speckleModelUrl: string | undefined;
-  setUseSpeckleViewer: (use: boolean) => void;
   setSpeckleModelUrl: (url: string | undefined) => void;
 
   // ── Global model ──────────────────────────────────────────────────────────
@@ -185,10 +181,6 @@ export interface UIStoreState {
   advancedSettingsFocus: { target: AdvancedSettingsFocusTarget; seq: number } | null;
   openAdvancedSettingsAt: (target: AdvancedSettingsFocusTarget) => void;
 
-  // ── Timeline disabled flag (user closed the DAW panel) ─────────────────────
-  isTimelineDisabled: boolean;
-  setIsTimelineDisabled: (v: boolean) => void;
-
   // ── Spectrogram display (replaces amplitude waveform in WaveSurfer components)
   showSpectrograms: boolean;
   setShowSpectrograms: (v: boolean) => void;
@@ -203,7 +195,6 @@ export interface UIStoreState {
   /** Simulation mesh preparation (weld / merge / two-sided) for every engine. */
   simulationMeshSettings: SimulationMeshSettings;
   setSimulationMeshSettings: (patch: Partial<SimulationMeshSettings>) => void;
-  resetSimulationMeshSettings: () => void;
 
   // ── Listener orientation (FPS look-at offset from receiver; survives refresh) ─
   listenerOrientation: { x: number; y: number; z: number };
@@ -353,7 +344,7 @@ export interface UIStoreState {
 }
 
 /** A card single number the gradient map can show (keys of `AcousticParameters`), or a grid heatmap's level / G / T20. */
-export type GradientMetric = 't30' | 'edt' | 'c50' | 'c80' | 'd50' | 'sti' | 'spl' | 'g' | 't20';
+type GradientMetric = 't30' | 'edt' | 'c50' | 'c80' | 'd50' | 'sti' | 'spl' | 'g' | 't20';
 /** The gradient metrics a simulation result card offers (IR single numbers). */
 export type SimulationGradientMetric = Exclude<GradientMetric, 'spl' | 'g' | 't20'>;
 
@@ -403,13 +394,6 @@ export const useUIStore = create<UIStoreState>()(
       // ── Bounding box ────────────────────────────────────────────────────
       showBoundingBox: false,
       refreshBoundingBoxTrigger: 0,
-      setShowBoundingBox: (show) => set({ showBoundingBox: show }, false, 'ui/setShowBoundingBox'),
-      triggerBoundingBoxRefresh: () =>
-        set(
-          (s) => ({ refreshBoundingBoxTrigger: s.refreshBoundingBoxTrigger + 1 }),
-          false,
-          'ui/triggerBoundingBoxRefresh',
-        ),
 
       // ── Room scale ──────────────────────────────────────────────────────
       roomScale: { x: 1, y: 1, z: 1 },
@@ -421,9 +405,7 @@ export const useUIStore = create<UIStoreState>()(
         set({ audioRenderingMode: mode }, false, 'ui/setAudioRenderingMode'),
 
       // ── Speckle viewer ──────────────────────────────────────────────────
-      useSpeckleViewer: true,
       speckleModelUrl: undefined,
-      setUseSpeckleViewer: (use) => set({ useSpeckleViewer: use }, false, 'ui/setUseSpeckleViewer'),
       setSpeckleModelUrl: (url) => set({ speckleModelUrl: url }, false, 'ui/setSpeckleModelUrl'),
 
       // ── Global model ────────────────────────────────────────────────────
@@ -531,9 +513,6 @@ export const useUIStore = create<UIStoreState>()(
           'ui/openAdvancedSettingsAt',
         ),
 
-      isTimelineDisabled: false,
-      setIsTimelineDisabled: (v) => set({ isTimelineDisabled: v }, false, 'ui/setIsTimelineDisabled'),
-
       showSpectrograms: false,
       setShowSpectrograms: (v) => set({ showSpectrograms: v }, false, 'ui/setShowSpectrograms'),
 
@@ -550,8 +529,6 @@ export const useUIStore = create<UIStoreState>()(
           false,
           'ui/setSimulationMeshSettings',
         ),
-      resetSimulationMeshSettings: () =>
-        set({ simulationMeshSettings: { ...SIMULATION_MESH_SETTINGS_DEFAULTS } }, false, 'ui/resetSimulationMeshSettings'),
       listenerOrientation: { ...DEFAULT_LISTENER_ORIENTATION },
       setListenerOrientation: (orientation) =>
         set({ listenerOrientation: orientation }, false, 'ui/setListenerOrientation'),

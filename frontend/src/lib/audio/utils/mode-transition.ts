@@ -12,7 +12,7 @@ import type { IAudioMode } from '../core/interfaces/IAudioMode';
 /**
  * Default crossfade window for an overlapping mode handover.
  */
-export const DEFAULT_CROSSFADE_DURATION = 0.08; // 80ms
+const DEFAULT_CROSSFADE_DURATION = 0.08; // 80ms
 
 /**
  * Perform an overlapping crossfade between audio modes.
@@ -113,18 +113,6 @@ function rampOutputGain(
  */
 function delay(ms: number): Promise<void> {
   return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-/**
- * Safely disconnect audio nodes
- * Handles errors if nodes are already disconnected
- */
-export function safeDisconnect(node: AudioNode): void {
-  try {
-    node.disconnect();
-  } catch (error) {
-    // Node already disconnected, ignore
-  }
 }
 
 /**

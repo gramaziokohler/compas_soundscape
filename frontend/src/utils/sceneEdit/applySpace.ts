@@ -18,7 +18,7 @@ export function resolvePlacement(op: SceneEditOp): Vec3 | null {
 }
 
 /** Move card `index` to `position`, dropping its object links (the sound now sits at a point). */
-export function placeCard(index: number, position: Vec3): void {
+function placeCard(index: number, position: Vec3): void {
   const store = useSoundscapeStore.getState();
   const config = configAt(index);
   if (!config) return;

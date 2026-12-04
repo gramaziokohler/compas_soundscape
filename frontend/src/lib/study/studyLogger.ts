@@ -82,10 +82,6 @@ export function isStudyFeatureEnabled(feature: keyof StudyFeatures): boolean {
   return _state === 'enabled' && _config?.features?.[feature] === true;
 }
 
-export function getStudyConfig(): StudyConfig | null {
-  return _config;
-}
-
 /**
  * Log one study event. Returns the event id (for linking, e.g. moments), or
  * null when the study is disabled. Never throws.
@@ -124,7 +120,7 @@ function batchSize(): number {
 }
 
 /** Send one batch now (no-op while a send is in flight or backing off). */
-export async function flushStudyEvents(): Promise<void> {
+async function flushStudyEvents(): Promise<void> {
   if (_state !== 'enabled' || _inFlight) return;
   if (_dropped > 0) {
     const dropped = _dropped;

@@ -30,7 +30,7 @@ export interface AcousticParameters {
 }
 
 /** The single-number keys a card averages (and the gradient map can show). */
-export const ACOUSTIC_PARAMETER_KEYS = ['t30', 'edt', 'c50', 'c80', 'd50', 'sti'] as const;
+const ACOUSTIC_PARAMETER_KEYS = ['t30', 'edt', 'c50', 'c80', 'd50', 'sti'] as const;
 export type AcousticParameterKey = (typeof ACOUSTIC_PARAMETER_KEYS)[number];
 
 /**
@@ -114,7 +114,7 @@ function aggregateParamList(allParams: any[]): AcousticParameters | null {
  * @param mapping - The card's imported IRs; pairs tagged low energy are skipped
  * @returns Acoustic parameters or null if fetch fails
  */
-export async function fetchPyroomAcousticMetrics(
+async function fetchPyroomAcousticMetrics(
   simulationId: string,
   mapping?: SourceReceiverIRMapping,
 ): Promise<AcousticParameters | null> {
@@ -146,7 +146,7 @@ export function acousticParametersOfIR(params: IRAcousticParameters | null | und
  * @param includeC80 - Whether to include C80 in output (default: false)
  * @returns Formatted string with acoustic metrics
  */
-export function formatAcousticMetrics(
+function formatAcousticMetrics(
   params: AcousticParameters | null,
 ): string {
   if (!params) return '';
@@ -371,7 +371,7 @@ async function fetchPairMetricBlocks(
 }
 
 /** Aggregate acoustic metrics of a wave-based simulation (same per-pair shape as pyroomacoustics). */
-export async function fetchPffdtdAcousticMetrics(
+async function fetchPffdtdAcousticMetrics(
   simulationId: string,
   mapping?: SourceReceiverIRMapping,
 ): Promise<AcousticParameters | null> {
