@@ -2,7 +2,7 @@
 PFFDTD voxel preview -- runs in a CPU-worker child process (variant "pffdtd_voxel_preview").
 
 Same inputs and mesh preparation as the simulation (services/pffdtd_job.py), then the
-compas-pffdtd pipeline in ``voxel_preview`` mode: voxelise only (no materials fit, no GPU)
+soundisblue-pffdtd pipeline in ``voxel_preview`` mode: voxelise only (no materials fit, no GPU)
 and check the grid (seed clearance / clashes, leaks, unreachable listeners, materials lost
 to thin geometry, voxeliser stability). Writes into the caller's workspace folder:
 

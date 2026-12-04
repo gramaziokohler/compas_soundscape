@@ -1,6 +1,6 @@
 """Pre-simulation geometry check of the BRAS scenes: one figure per scene and fmax stage.
 
-From backend/, with the compas-soundscape (or compas-toy) python:
+From backend/, with the soundisblue python:
 
     python tests/benchmarks/bras/bras_geometry_check.py                      # every scene, every stage
     python tests/benchmarks/bras/bras_geometry_check.py --scenes RS5 RS7 --stages 500
@@ -9,7 +9,7 @@ From backend/, with the compas-soundscape (or compas-toy) python:
 Each figure (``<BRAS_OUTPUT_ROOT>/_geometry_check/<scene>_f<fmax>.png``) shows, from two viewpoints:
 
 * PFFDTD: the boundary nodes of the solver's own voxelisation (``pffdtd_backend.sim_prepare.voxelise_only``
-  in the compas-pffdtd env) on the benchmark's grid and padded domain, coloured by material; the floor of
+  in the soundisblue-pffdtd env) on the benchmark's grid and padded domain, coloured by material; the floor of
   a hemi-anechoic chamber is drawn as a plane. The voxelisation goes into the solver's voxel cache, so the
   run that follows reuses it.
 * Geometric acoustics: the walls the engine builds (the app's mesh preparation of the scene inside its
@@ -20,7 +20,7 @@ Each figure (``<BRAS_OUTPUT_ROOT>/_geometry_check/<scene>_f<fmax>.png``) shows, 
   and the numbers: grid, voxels per material, seed clearance, closure, edges, warnings, problems.
 
 ``index.md`` in the same folder lists every figure and its problems. The voxelisation also runs on its own
-with ``--voxelise-job <job.json>`` (that is how the compas-pffdtd env is called).
+with ``--voxelise-job <job.json>`` (that is how the soundisblue-pffdtd env is called).
 """
 from __future__ import annotations
 
@@ -56,10 +56,10 @@ LOS_COLOR = "#9a9890"
 CLEAR = (0.0, 0.0, 0.0, 0.0)
 
 
-# ── voxelisation (runs in the compas-pffdtd env) ────────────────────────────
+# ── voxelisation (runs in the soundisblue-pffdtd env) ────────────────────────────
 
 def _voxelise_job(job_path: str) -> int:
-    """compas-pffdtd side: ``voxelise_only`` on the job's grid and domain; writes ``job["out"]`` (npz)."""
+    """soundisblue-pffdtd side: ``voxelise_only`` on the job's grid and domain; writes ``job["out"]`` (npz)."""
     from pffdtd_backend.sim_prepare import SimSpec, voxelise_only
 
     job = json.loads(Path(job_path).read_text())
@@ -77,7 +77,7 @@ def _voxelise_job(job_path: str) -> int:
 
 
 def pffdtd_python() -> str:
-    """The compas-pffdtd interpreter: PFFDTD_PYTHON (config), else the env beside this one."""
+    """The soundisblue-pffdtd interpreter: PFFDTD_PYTHON (config), else the env beside this one."""
     from config.constants import PFFDTD_ENV_NAME, PFFDTD_PYTHON
 
     if PFFDTD_PYTHON and Path(PFFDTD_PYTHON).exists():
@@ -85,7 +85,7 @@ def pffdtd_python() -> str:
     exe = "python.exe" if os.name == "nt" else "bin/python"
     guess = Path(sys.executable).resolve().parent.parent / PFFDTD_ENV_NAME / exe
     if not guess.exists():
-        raise RuntimeError(f"compas-pffdtd python not found: set PFFDTD_PYTHON (tried {guess})")
+        raise RuntimeError(f"soundisblue-pffdtd python not found: set PFFDTD_PYTHON (tried {guess})")
     return str(guess)
 
 
@@ -563,7 +563,7 @@ def main(argv=None) -> int:
     ap.add_argument("--ga-diffraction", choices=("udfa", "off"), default=None)
     ap.add_argument("--voxelise-job", help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
-    if args.voxelise_job:   # compas-pffdtd side
+    if args.voxelise_job:   # soundisblue-pffdtd side
         return _voxelise_job(args.voxelise_job)
 
     import warnings

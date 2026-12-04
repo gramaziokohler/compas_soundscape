@@ -24,8 +24,8 @@ The long version: [`ARCHITECTURE.md`](../ARCHITECTURE.md). A one-line-per-file m
 
 ## Get it running (dev PC)
 
-1. Follow [`deploy/README.md`](../deploy/README.md) once: conda/mamba envs (`compas-toy`, `compas-sa3`,
-   `compas-pffdtd`), Memurai (Redis), `pnpm install` in `frontend/`, `.env` keys.
+1. Follow [`deploy/README.md`](../deploy/README.md) once: conda/mamba envs (`soundisblue`, `soundisblue-sa3`,
+   `soundisblue-pffdtd`), Memurai (Redis), `pnpm install` in `frontend/`, `.env` keys.
 2. Start Redis, the backend, the frontend, and the workers you need — commands in
    [`AGENTS.md` § Run Commands](../AGENTS.md). Open `http://localhost:3000`.
 3. A real scene to try things on: `http://localhost:3000/?model_id=d6aae1de14`.

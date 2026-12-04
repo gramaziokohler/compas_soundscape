@@ -1,10 +1,10 @@
 """
-On-demand PFFDTD wave animation -- runs as a child of workers/pffdtd_runner.py (compas-toy env),
+On-demand PFFDTD wave animation -- runs as a child of workers/pffdtd_runner.py (soundisblue env),
 job type "pffdtd_animation" on the pffdtd queue.
 
 A finished simulation keeps its voxelisation and prepared run in
 <PFFDTD_TEMP_DIR>/<simulation_id>/<PFFDTD_ANIM_BASE_DIR_NAME> (services/pffdtd_job.py). This job
-runs the compas-pffdtd pipeline in ``animation`` mode on it: one short band-limited pulse run per
+runs the soundisblue-pffdtd pipeline in ``animation`` mode on it: one short band-limited pulse run per
 source, snapshots of the horizontal plane at ``plane_z`` only (no voxelisation, no IR). The
 frames and the plane mask go to PFFDTD_FIELD_DIR under fresh names (no stale browser cache), the
 results JSON ``field`` block is rewritten to that plane, and the previous animation's files are

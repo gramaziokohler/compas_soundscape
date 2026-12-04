@@ -49,8 +49,8 @@ within which memory budget, and that short jobs and the GPU have their own lanes
 
 ### Phase 0: interim slot count (done 2026-11-21)
 
-`C:\compas\compas-lib.ps1`: CPU worker `--slots 2`, so `PYROOMACOUSTICS_MAX_PROCESSES` = 16 // 2 = 8 (commit fe06c03
-makes it cores // slots). Applied by `compas restart cpu` (Administrator) or the next deploy. Short jobs can still wait
+`C:\soundisblue\soundisblue-lib.ps1`: CPU worker `--slots 2`, so `PYROOMACOUSTICS_MAX_PROCESSES` = 16 // 2 = 8 (commit fe06c03
+makes it cores // slots). Applied by `soundisblue restart cpu` (Administrator) or the next deploy. Short jobs can still wait
 behind two simulations until phase 1.
 
 ### Phase 1: light lane (done 2026-11-21)
@@ -114,12 +114,12 @@ T60 (`sim_scheduler.simulation_processes`, calibrated on the benchmark). The car
   same time; the automatic (measured T60) mode keeps today's order.
 - Cap numba threads in the PFFDTD worker's children (`NUMBA_NUM_THREADS`, e.g. 4) so voxelisation does not take every
   core from running simulations.
-- Production: `compas-lib.ps1` pffdtd slots; no new service.
+- Production: `soundisblue-lib.ps1` pffdtd slots; no new service.
 
 ## Verification
 
-- Each phase: unit tests above, `pnpm exec tsc --noEmit`, the backend suite in `compas-toy`.
+- Each phase: unit tests above, `pnpm exec tsc --noEmit`, the backend suite in `soundisblue`.
 - Phases 2-4: re-run benchmark subsets with `driver.py` (2 jobs from two workspaces, 8 from one), check
   first-result times, total time and peak memory against the 2026-11-21 tables; a preflight submitted during a full
   batch must start within seconds; a wave job submitted during a hybrid's ray part must start its solve at once.
-- Production: watch `C:\compas\logs\CompasWorkerCpu.out.log` and `health-state.json` after each deploy.
+- Production: watch `C:\soundisblue\logs\SoundIsBlueWorkerCpu.out.log` and `health-state.json` after each deploy.

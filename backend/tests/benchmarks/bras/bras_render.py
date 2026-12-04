@@ -7,7 +7,7 @@ loudspeaker's phase, each normalised to its peak) with a cursor at the frame tim
 
     python tests/benchmarks/bras/bras_render.py <bundle.npz> [--format gif|mp4|both] [--fps 20]
 
-(from backend/, compas-toy python). MP4 needs ffmpeg on PATH; GIF uses Pillow.
+(from backend/, soundisblue python). MP4 needs ffmpeg on PATH; GIF uses Pillow.
 """
 from __future__ import annotations
 

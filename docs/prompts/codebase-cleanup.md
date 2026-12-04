@@ -17,7 +17,7 @@ Work on branch `chore/cleanup-<phase>` per phase, one PR per phase, squash-merge
   deletion for approval.
 - Behaviour must not change: same gates and test counts before and after each phase (baseline first).
 - Production deploys from `master`: anything that changes paths used at runtime (temp/data folders, static
-  assets, scripts the supervisor or `C:\compas\*.ps1` call, `deploy/`) must be listed with its production
+  assets, scripts the supervisor or `C:\soundisblue\*.ps1` call, `deploy/`) must be listed with its production
   impact and get its own PR.
 
 ## Phase 0 — Baseline

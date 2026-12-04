@@ -96,9 +96,9 @@ header comment or docstring. Grep this file to find where something lives before
 - `model_version_impact_service.py` — (no header)
 - `pachyderm-test.py` — (no header)
 - `paths.py` — (no header)
-- `pffdtd_animation_job.py` — On-demand PFFDTD wave animation -- runs as a child of workers/pffdtd_runner.py (compas-toy env), job type "pffdtd_animation" on the pffdtd …
+- `pffdtd_animation_job.py` — On-demand PFFDTD wave animation -- runs as a child of workers/pffdtd_runner.py (soundisblue env), job type "pffdtd_animation" on the pffdtd…
 - `pffdtd_directivity.py` — Source directivity entries of a PFFDTD job (``job["source_directivities"]``).
-- `pffdtd_free.py` — PFFDTD free positioning, compas-toy side (worker + API; never imports pffdtd_backend).
+- `pffdtd_free.py` — PFFDTD free positioning, soundisblue side (worker + API; never imports pffdtd_backend).
 - `pffdtd_ir_server.py` — Resident PFFDTD IR server, owned by the API process.
 - `pffdtd_job.py` — PFFDTD (GPU FDTD) subprocess worker.
 - `pffdtd_preview_job.py` — PFFDTD voxel preview -- runs in a CPU-worker child process (variant "pffdtd_voxel_preview").

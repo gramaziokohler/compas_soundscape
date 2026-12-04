@@ -11,7 +11,7 @@ Every local change is marked with a `soundisblue:` comment.
 
 | File | Change |
 | --- | --- |
-| `build_engine.ps1` (new) | Windows build: `vcvars64` + `nvcc -arch=sm_89`, HDF5 from the `compas-pffdtd` env, `/openmp`. Replaces the Linux `Makefile` (kept for reference). Output in `c_cuda/bin/` (gitignored). |
+| `build_engine.ps1` (new) | Windows build: `vcvars64` + `nvcc -arch=sm_89`, HDF5 from the `soundisblue-pffdtd` env, `/openmp`. Replaces the Linux `Makefile` (kept for reference). Output in `c_cuda/bin/` (gitignored). |
 | `helper_funcs.h` and all users | Type enum values renamed `PF_FLOAT64/PF_INT64/...` (`INT8`, `INT64`, `BOOL` clash with Windows typedefs). |
 | `fdtd_common.h` | Removed `<sys/ioctl.h>`; the ANSI progress bar is replaced by parseable lines `PFFDTD_PROGRESS <pct> <elapsed_s> <eta_s> <Mvox/s>` (~every 1%). |
 | `fdtd_data.h`, `gpu_engine.h` | `%ld` to `%lld` for `int64_t` (Windows `long` is 32-bit). |
@@ -61,7 +61,7 @@ Every local change is marked with a `soundisblue:` comment.
 - `postprocess.py`: low-cut (uniform mode), resample to 48 kHz with unit-sample scaling,
   zero-phase low-pass at fmax, Stokes air absorption, and FOA from pressure-gradient probes.
 - `pipeline.py`: the job CLI that the backend workers (`services/pffdtd_job.py`,
-  `services/pffdtd_preview_job.py`) run with the `compas-pffdtd` interpreter. It has a simulation
+  `services/pffdtd_preview_job.py`) run with the `soundisblue-pffdtd` interpreter. It has a simulation
   mode (IRs, SPL map, animation) and a `voxel_preview` mode (voxelise and check the grid). It reports progress on stdout and stops the engine if its
   parent dies.
 - `validation/`: tests A1–A4 and B1–B3 plus `run_validation.py`.

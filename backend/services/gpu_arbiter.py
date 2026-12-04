@@ -12,7 +12,7 @@ the memory left covers it.
   check counts the grid as not yet allocated even when the solve already holds it: a multi-source
   solve frees and re-allocates between sources, and SA3 must not take that gap.
 
-Sync Redis only: used by the PFFDTD job subprocess (compas-toy) and the SA3 worker (compas-sa3).
+Sync Redis only: used by the PFFDTD job subprocess (soundisblue) and the SA3 worker (soundisblue-sa3).
 """
 from __future__ import annotations
 

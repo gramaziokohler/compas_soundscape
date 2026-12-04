@@ -50,7 +50,7 @@ _TARGET_FNS = {
     "pyroomacoustics_preflight": run_simulation_preflight,
     "hybrid_rays": run_hybrid_simulation,  # hybrid card with the wave part off (parts="rays"): no GPU
     "grid_point_ir": run_grid_point_ir,  # one grid point's IRs from a run's stored map (GRID_HEATMAP_VARIANT)
-    "pffdtd_voxel_preview": run_pffdtd_voxel_preview,  # voxelise only (compas-pffdtd subprocess)
+    "pffdtd_voxel_preview": run_pffdtd_voxel_preview,  # voxelise only (soundisblue-pffdtd subprocess)
     "sed": run_sed_analysis,
     "loop": run_loop_analysis,
     "directivity_import": run_directivity_import,  # SOFA / BRAS balloon -> library .npz

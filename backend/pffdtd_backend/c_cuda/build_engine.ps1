@@ -1,7 +1,7 @@
 # soundisblue: Windows build of the PFFDTD CUDA engine (replaces the Linux Makefile).
 #
 # Requires: CUDA toolkit (nvcc), Visual Studio 2022 C++ build tools (vcvars64.bat),
-# and the compas-pffdtd mamba env (supplies HDF5 headers/libs).
+# and the soundisblue-pffdtd mamba env (supplies HDF5 headers/libs).
 #
 # Usage (from any shell):
 #   powershell -ExecutionPolicy Bypass -File backend\pffdtd_backend\c_cuda\build_engine.ps1 [-Arch sm_89] [-EnvPrefix <path>]
@@ -11,7 +11,7 @@
 
 param(
     [string]$Arch = "sm_89",
-    [string]$EnvPrefix = "$env:USERPROFILE\.local\share\mamba\envs\compas-pffdtd",
+    [string]$EnvPrefix = "$env:USERPROFILE\.local\share\mamba\envs\soundisblue-pffdtd",
     [string]$VcVars = ""
 )
 $ErrorActionPreference = "Stop"

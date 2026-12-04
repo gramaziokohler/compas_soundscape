@@ -8,7 +8,7 @@ on the shoebox of test_pffdtd_pipeline.
   (mono and FOA), i.e. the composition and the reciprocity bookkeeping are exact
 - results carry `source_directivity`, no field block, `grid.reciprocal`
 
-Skipped unless the compas-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
+Skipped unless the soundisblue-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
 """
 
 import json

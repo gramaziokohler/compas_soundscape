@@ -99,7 +99,7 @@ def test_release_keeps_another_solves_claim(redis_and_free):
 
 
 def _sa3_runner(r):
-    """Sa3Runner with fake service/job store (no torch, no compas-sa3 env)."""
+    """Sa3Runner with fake service/job store (no torch, no soundisblue-sa3 env)."""
     sys.modules.setdefault("services.stable_audio_service", types.SimpleNamespace(
         StableAudioService=object, StableAudioCancelled=Exception))
     from workers import sa3_runner

@@ -19,8 +19,8 @@ everything in plain terminals on one machine.
 
 | Tool | Notes |
 | ---- | ----- |
-| Conda / Mamba env **`compas-toy`** | `mamba activate compas-toy` — used for backend + gpu/cpu workers (dev-machine name; the production host uses `compas-soundscape`) |
-| Conda / Mamba env **`compas-sa3`** | Isolated Python 3.10 / torch 2.7.1 env for **Stable Audio 3** (the default text-to-audio model) — see §0.1 |
+| Conda / Mamba env **`soundisblue`** | `mamba activate soundisblue` — used for backend + gpu/cpu workers (same name on the production host) |
+| Conda / Mamba env **`soundisblue-sa3`** | Isolated Python 3.10 / torch 2.7.1 env for **Stable Audio 3** (the default text-to-audio model) — see §0.1 |
 | **Redis** (Memurai or redis-windows) | See §2. Nothing runs jobs without it |
 | **Node / pnpm** | Frontend; `pnpm --version` |
 | GPU with ≥ ~10 GB VRAM | Audio generation; use `TANGOFLUX_DTYPE=bfloat16` for ≤12 GB, 1 GPU worker only |
@@ -28,7 +28,7 @@ everything in plain terminals on one machine.
 Python dependencies are declared in `requirements.txt`:
 
 ```powershell
-mamba activate compas-toy
+mamba activate soundisblue
 python -m pip install -r requirements.txt
 python -m pip install -r requirements-dev.txt   # dev tools (ruff); not needed to run the app
 ```
@@ -36,7 +36,7 @@ python -m pip install -r requirements-dev.txt   # dev tools (ruff); not needed t
 `requirements.txt` installs the acoustics engine, `compas_acoustics`, non-editably from one
 pinned commit of the `bouiz/compas_acoustics` fork's `engine-integration` branch (upstream `main`
 plus our open pull request branches; see AGENTS.md § compas_acoustics) into the backend's
-`compas-toy` environment. CA has no extras: like upstream, it always installs pyFDN (with torch)
+`soundisblue` environment. CA has no extras: like upstream, it always installs pyFDN (with torch)
 and `compas_pb`, which needs protobuf ≥ 6.31. That is why TensorFlow is pinned to 2.20, the first
 release that accepts protobuf 6. To run the app on the engine's working copy, clone the fork and
 install it editable over the pinned commit, without its dependencies:
@@ -62,11 +62,11 @@ First GPU job downloads the TangoFlux model from Hugging Face automatically
 
 ---
 
-## 0.1 Stable Audio 3 (`compas-sa3`) — isolated environment
+## 0.1 Stable Audio 3 (`soundisblue-sa3`) — isolated environment
 
 Stable Audio 3 (`stabilityai/stable-audio-3-small-sfx`, the **default
 text-to-audio model**) needs **Python 3.10 + torch 2.7.1 + transformers 5 +
-numpy 2**. Those are incompatible with `compas-toy` (torch 2.4 / transformers
+numpy 2**. Those are incompatible with `soundisblue` (torch 2.4 / transformers
 4.44 / numpy 1.26, pinned by TangoFlux), so it runs in a **separate env** and a
 **separate worker** (`--role sa3`, queue `queue:sa3`). The FastAPI process never
 imports `stable_audio_3`; only the sa3 worker does.
@@ -78,8 +78,8 @@ Run these once on a new machine:
 git clone https://github.com/Stability-AI/stable-audio-3 C:\repos\stable-audio-3
 
 # 2. Create the isolated env (Python 3.10)
-mamba create -n compas-sa3 python=3.10 -y
-mamba activate compas-sa3
+mamba create -n soundisblue-sa3 python=3.10 -y
+mamba activate soundisblue-sa3
 
 # 3. Install the package and its pinned stack (pulls torch 2.7.1, torchaudio,
 #    transformers 5, numpy 2, soundfile, huggingface-hub, einops).
@@ -106,26 +106,26 @@ same snapshot. After that you can set `HF_HUB_OFFLINE=1` to load from cache
 without a token.
 
 Optional overrides (repo-root `.env`): `STABLE_AUDIO_MODEL` (default `small-sfx`),
-`STABLE_AUDIO_PYTHON` (absolute path to the `compas-sa3` `python.exe` if the env
+`STABLE_AUDIO_PYTHON` (absolute path to the `soundisblue-sa3` `python.exe` if the env
 is not on `PATH`), `STABLE_AUDIO_LOCAL_DIR` (mirror weights to a plain local dir
 on Windows, same idea as `TANGOFLUX_LOCAL_DIR`), `SA3_WORKER_SLOTS` (default 1).
 
 Running the sa3 worker (its own terminal — see §4):
 
 ```powershell
-mamba activate compas-sa3
+mamba activate soundisblue-sa3
 cd backend
 python -m workers.worker_main --role sa3 --slots 1 --worker-id sa3-1
 ```
 
 ---
 
-## 0.2 PFFDTD wave solver (`compas-pffdtd`) — isolated environment
+## 0.2 PFFDTD wave solver (`soundisblue-pffdtd`) — isolated environment
 
 PFFDTD (vendored in `backend/pffdtd_backend/`, see `VENDORED.md`) is a GPU
 finite-difference wave solver. Its setup/voxeliser and CUDA engine run in their own
-env; the API never imports it. The **`pffdtd` worker runs in `compas-toy`** and calls
-the `compas-pffdtd` interpreter as a subprocess.
+env; the API never imports it. The **`pffdtd` worker runs in `soundisblue`** and calls
+the `soundisblue-pffdtd` interpreter as a subprocess.
 
 Needs: an NVIDIA GPU, the CUDA toolkit (`nvcc`, 12.x) and the Visual Studio 2022 C++
 build tools (`vcvars64.bat`).
@@ -140,18 +140,18 @@ powershell -ExecutionPolicy Bypass -File backend/pffdtd_backend/c_cuda/build_eng
 
 # 3. Optional: validation suite (~15 min on a laptop RTX 2000 Ada); report in
 #    backend/pffdtd_backend/validation/REPORT.md
-mamba activate compas-pffdtd
+mamba activate soundisblue-pffdtd
 cd backend
 python -m pffdtd_backend.validation.run_validation --work-dir D:/pffdtd_val
 ```
 
 CUDA 12 and 13 both work. Without a system toolkit, `nvcc` can come from conda instead (`conda create -n
-compas-cuda -c nvidia cuda-nvcc=<ver> cuda-cudart-dev=<ver> cuda-crt=<ver>`); put its `Library\bin`
+soundisblue-cuda -c nvidia cuda-nvcc=<ver> cuda-cudart-dev=<ver> cuda-crt=<ver>`); put its `Library\bin`
 on PATH. With VS 2026 (v18), also put `%ProgramFiles(x86)%\Microsoft Visual Studio\Installer` on PATH,
 because its `vcvars64.bat` calls `vswhere.exe` from there. The production host does both
-automatically (`compas pffdtd-setup`, see `PRODUCTION.md`).
+automatically (`soundisblue pffdtd-setup`, see `PRODUCTION.md`).
 
-`PFFDTD_PYTHON` defaults to `~/.local/share/mamba/envs/compas-pffdtd/python.exe`; set
+`PFFDTD_PYTHON` defaults to `~/.local/share/mamba/envs/soundisblue-pffdtd/python.exe`; set
 it in `.env` if the env lives elsewhere. `GET /api/pffdtd/status` reports whether the
 env and the engine are found.
 
@@ -192,8 +192,8 @@ repo root. Both are gitignored: on a new machine copy the tracked template
 | `FORCE_CPU_MODE` | `true` = run audio on CPU (very slow) | optional |
 | `HF_TOKEN` | Token for the gated `stabilityai/stable-audio-3-small-sfx` repo (default TTA model) | yes for Stable Audio 3, or `HF_HUB_OFFLINE=1` once cached |
 | `STABLE_AUDIO_MODEL` | Stable Audio 3 variant (default `small-sfx`) | optional |
-| `STABLE_AUDIO_PYTHON` | Path to the `compas-sa3` `python.exe` if the env is not on `PATH` | optional |
-| `PFFDTD_PYTHON` | Path to the `compas-pffdtd` `python.exe` (default: the mamba env location) | for PFFDTD, if elsewhere |
+| `STABLE_AUDIO_PYTHON` | Path to the `soundisblue-sa3` `python.exe` if the env is not on `PATH` | optional |
+| `PFFDTD_PYTHON` | Path to the `soundisblue-pffdtd` `python.exe` (default: the mamba env location) | for PFFDTD, if elsewhere |
 | `PFFDTD_GPU_MEMORY_GB` (8) | GPU memory budget used by the PFFDTD preflight grid check | optional |
 | `STABLE_AUDIO_LOCAL_DIR` | Mirror Stable Audio 3 weights to a plain local dir on Windows | optional |
 | `REDIS_URL` | Default `redis://127.0.0.1:6379/0` | optional override |
@@ -258,7 +258,7 @@ Start Redis and it picks it up automatically (no API restart needed).
 ## 3. Backend (FastAPI)
 
 ```powershell
-mamba activate compas-toy
+mamba activate soundisblue
 cd backend
 uvicorn main:app --reload --log-config log_config.json
 ```
@@ -276,7 +276,7 @@ Each worker leases its queue from Redis. **Start these after the backend** (they
 need Redis, not the API).
 
 ```powershell
-mamba activate compas-toy
+mamba activate soundisblue
 cd backend
 
 # TangoFlux GPU worker — 1 slot per process (one resident model).
@@ -287,15 +287,15 @@ python -m workers.worker_main --role gpu --slots 1 --worker-id gpu-1
 # CPU worker — runs pyroomacoustics / SED / loop. 4 child slots.
 python -m workers.worker_main --role cpu --slots 4 --worker-id cpu-1
 
-# PFFDTD worker — GPU wave solver (needs the compas-pffdtd env + built engine, §0.2). 1 slot per GPU.
+# PFFDTD worker — GPU wave solver (needs the soundisblue-pffdtd env + built engine, §0.2). 1 slot per GPU.
 python -m workers.worker_main --role pffdtd --slots 1 --worker-id pffdtd-1
 ```
 
 **Stable Audio 3 worker** (the default text-to-audio model) runs in its own
-terminal **inside the isolated `compas-sa3` env** — see §0.1:
+terminal **inside the isolated `soundisblue-sa3` env** — see §0.1:
 
 ```powershell
-mamba activate compas-sa3
+mamba activate soundisblue-sa3
 cd backend
 python -m workers.worker_main --role sa3 --slots 1 --worker-id sa3-1
 ```
@@ -358,7 +358,7 @@ depths, and session-isolation checks. It works against localhost or the public d
 Cloudflare Access; setup is in `scripts/loadtest/README.md`.
 
 ```powershell
-mamba activate compas-toy
+mamba activate soundisblue
 python scripts/loadtest/run.py --base-url http://localhost:8000 --users 3 --duration 60
 ```
 
@@ -385,9 +385,9 @@ python scripts/loadtest/run.py --base-url http://localhost:8000 --users 3 --dura
 - **TTA stays "Queued" on `queue:sa3`** → no sa3 worker is running (§4). The
   TangoFlux `--role gpu` worker does not serve SA3 jobs.
 - **`No module named 'stable_audio_3'` in the sa3 worker** → it was launched from
-  the wrong env; `mamba activate compas-sa3` first (§0.1).
+  the wrong env; `mamba activate soundisblue-sa3` first (§0.1).
 - **`No module named 'redis'` / `'dotenv'` in the sa3 worker** →
-  `mamba activate compas-sa3; pip install redis python-dotenv scipy librosa`.
+  `mamba activate soundisblue-sa3; pip install redis python-dotenv scipy librosa`.
 - **`No module named 'scipy'` in the sa3 worker** → same fix (needed by
   `utils/resampling.py` to write output at `AUDIO_SAMPLE_RATE`).
 - **401 / gated-repo error loading Stable Audio 3** → accept the model license and

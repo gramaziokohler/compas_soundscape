@@ -8,7 +8,7 @@ shared by all TTS jobs. A user alone gets the whole budget; several users
 share it in arrival order.
 
 The limiter lives in this process only. Production runs one uvicorn process
-(``CompasApi``), so the budget is shared by every TTS job. Move it to Redis
+(``SoundIsBlueApi``), so the budget is shared by every TTS job. Move it to Redis
 before running the API with ``--workers``.
 """
 from __future__ import annotations

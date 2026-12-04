@@ -1,6 +1,6 @@
-"""Resident IR server for free positioning -- runs inside the compas-pffdtd env.
+"""Resident IR server for free positioning -- runs inside the soundisblue-pffdtd env.
 
-    <compas-pffdtd python> -I backend/pffdtd_backend/ir_server.py --parent-pid <pid>
+    <soundisblue-pffdtd python> -I backend/pffdtd_backend/ir_server.py --parent-pid <pid>
 
 Started once by services/pffdtd_ir_server.py (API process). Reads one JSON request per stdin
 line and answers one stdout line each:

@@ -1,8 +1,8 @@
-"""PFFDTD job pipeline -- runs inside the compas-pffdtd env.
+"""PFFDTD job pipeline -- runs inside the soundisblue-pffdtd env.
 
-    <compas-pffdtd python> -I backend/pffdtd_backend/pipeline.py job.json --parent-pid <pid>
+    <soundisblue-pffdtd python> -I backend/pffdtd_backend/pipeline.py job.json --parent-pid <pid>
 
-Called by services/pffdtd_job.py and services/pffdtd_preview_job.py (compas-toy).
+Called by services/pffdtd_job.py and services/pffdtd_preview_job.py (soundisblue).
 
 Simulation job (default mode): fit materials (cached), prepare + voxelise ONCE, then per
 source run the CUDA engine (sources 2..N are derived from the first source's voxelisation),

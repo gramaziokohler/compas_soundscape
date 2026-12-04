@@ -1,5 +1,5 @@
 # backend/tests/test_pffdtd_free.py
-"""Free positioning end to end (worker -> compas-pffdtd pipeline -> raw store -> resident IR
+"""Free positioning end to end (worker -> soundisblue-pffdtd pipeline -> raw store -> resident IR
 server via POST /api/pffdtd/free-ir), on the shoebox of test_pffdtd_pipeline.
 
 - free listener: a moved listener's IR (nearest grid point) equals a dedicated run's IR with
@@ -8,7 +8,7 @@ server via POST /api/pffdtd/free-ir), on the shoebox of test_pffdtd_pipeline.
   forward run's, and a moved source's IR equals a dedicated forward run with the source there
 - the endpoint: outside the grid (409), unknown simulation (404), superseded requests dropped
 
-Skipped unless the compas-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
+Skipped unless the soundisblue-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
 """
 
 import json

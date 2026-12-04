@@ -4,7 +4,7 @@ Compares the app's PFFDTD wave solver with the measured impulse responses of the
 [BRAS](https://doi.org/10.14279/depositonce-6726.3) reference scenes (RS1-RS7: anechoic and
 hemi-anechoic chambers, Genelec 8020c loudspeakers, free-field microphones). The simulation goes
 through the real worker entry point (`services.pffdtd_job.run_pffdtd_simulation_from_geometry`):
-mesh preparation, preflight, scene export, the compas-pffdtd pipeline and WAVs.
+mesh preparation, preflight, scene export, the soundisblue-pffdtd pipeline and WAVs.
 
 ## 1. Link the input files: `scenes.py`
 
@@ -49,7 +49,7 @@ The free air around the scene is not a setting: it is computed per domain face f
 the window (see Method, *Domain size*). Set `PFFDTD_GPU_MEMORY_GB` to the GPU's memory (default 8; 10.5
 on the 11 GB RTX 2080 Ti of the production host), since the planner coarsens the grid to fit that budget.
 
-## 3. Run (from `backend/`, compas-toy python)
+## 3. Run (from `backend/`, soundisblue python)
 
 ```bash
 python -m pytest tests/benchmarks/bras -m bras_benchmark -s
@@ -109,7 +109,7 @@ One figure per scene and stage in `<BRAS_OUTPUT_ROOT>/_geometry_check/` (and `in
 found), without the GPU:
 
 - **PFFDTD** (top, two perspective views): the boundary nodes of the solver's own voxelisation
-  (`sim_prepare.voxelise_only`, run in the compas-pffdtd env on the benchmark's grid and padded domain),
+  (`sim_prepare.voxelise_only`, run in the soundisblue-pffdtd env on the benchmark's grid and padded domain),
   coloured by material; the floor is the plane. The voxelisation lands in the solver's voxel cache, so
   the benchmark run reuses it. Checked: materials lost to thin geometry, asymmetric links, seed clearance.
 - **Geometric acoustics** (bottom, same views): the walls the engine builds, by material; objects in an

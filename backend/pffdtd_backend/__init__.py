@@ -3,7 +3,7 @@
 Upstream sources live in ``python/`` (setup, voxelizer, materials, numpy engine)
 and ``c_cuda/`` (CUDA engine). See VENDORED.md for the local modifications.
 
-This package runs in the isolated ``compas-pffdtd`` env, never in the API process.
+This package runs in the isolated ``soundisblue-pffdtd`` env, never in the API process.
 Upstream modules use top-level imports (``from common.room_geo import ...``), so
 ``python/`` is put on ``sys.path`` here.
 """

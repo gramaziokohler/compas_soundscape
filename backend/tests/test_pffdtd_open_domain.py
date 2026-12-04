@@ -2,7 +2,7 @@
 """End-to-end PFFDTD run of an open scene: a small cube in free field, source and receiver
 outside its bounding box, inside a padded domain (``domain_bounds``).
 
-Skipped unless the compas-pffdtd env and the built engine are present. Checks that RoomGeo
+Skipped unless the soundisblue-pffdtd env and the built engine are present. Checks that RoomGeo
 accepts the outside seeds, the grid keeps h aligned to the cube, and the direct sound is 1/r.
 """
 

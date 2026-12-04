@@ -420,7 +420,7 @@ AUDIOLDM2_NUM_WAVEFORMS = 1  # Number of waveforms to generate per prompt
 AUDIOLDM2_SAMPLE_RATE = 16000  # AudioLDM2 native output rate (resampled to AUDIO_SAMPLE_RATE)
 
 # Stable Audio 3 (StabilityAI) — text-to-audio, audio-to-audio and inpainting.
-# Runs in an ISOLATED conda env (compas-sa3: Python 3.10, torch 2.7.1, transformers 5)
+# Runs in an ISOLATED conda env (soundisblue-sa3: Python 3.10, torch 2.7.1, transformers 5)
 # because small-sfx needs T5GemmaEncoderModel, which is incompatible with the
 # transformers 4.44 / numpy 1.26 pinned by TangoFlux in the main env. It is executed
 # by a dedicated resident worker (workers/sa3_runner.py, --role sa3) launched with
@@ -1360,16 +1360,16 @@ MAX_IR_CHANNELS = 16
 # ============================================================================
 # PFFDTD (GPU finite-difference wave solver, vendored in backend/pffdtd_backend)
 # ============================================================================
-# The solver runs in the isolated compas-pffdtd env (never imported by the API);
+# The solver runs in the isolated soundisblue-pffdtd env (never imported by the API);
 # the worker child process calls PFFDTD_PYTHON on backend/pffdtd_backend/pipeline.py.
 # Validation (A1-A4, B1-B3): backend/pffdtd_backend/validation/REPORT.md.
 
 PFFDTD_DIR = BACKEND_DIR / "pffdtd_backend"
 PFFDTD_PIPELINE_SCRIPT = str(PFFDTD_DIR / "pipeline.py")
 PFFDTD_ENGINE_EXE = str(PFFDTD_DIR / "c_cuda" / "bin" / "fdtd_main_gpu_double.exe")
-PFFDTD_ENV_NAME = "compas-pffdtd"
+PFFDTD_ENV_NAME = "soundisblue-pffdtd"
 _PFFDTD_DEFAULT_PYTHON = Path.home() / ".local" / "share" / "mamba" / "envs" / PFFDTD_ENV_NAME / "python.exe"
-# compas-pffdtd python.exe; falls back to the default mamba env location on dev machines
+# soundisblue-pffdtd python.exe; falls back to the default mamba env location on dev machines
 PFFDTD_PYTHON = os.environ.get("PFFDTD_PYTHON", "") or (
     str(_PFFDTD_DEFAULT_PYTHON) if _PFFDTD_DEFAULT_PYTHON.exists() else ""
 )
@@ -1915,7 +1915,7 @@ STUDY_ARCHIVE_MIN_FREE_GB = 5
 STUDY_EXPORT_SUMMARY_WINDOW_S = 3600
 
 # ============================================================================
-# Data backups (scripts/backup_data.py, scheduled by `compas backup-setup`)
+# Data backups (scripts/backup_data.py, scheduled by `soundisblue backup-setup`)
 # ============================================================================
 # Everything needed to rebuild a model's soundscape from its Speckle version:
 # soundscape.json + audio/ + ir_files/ + analysis/ + results per model, the

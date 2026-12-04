@@ -182,7 +182,7 @@ def main() -> None:
             print(f"[worker:{worker_id}] warning: GPU role runs 1 slot per process; ignoring --slots={args.slots}")
         runner = GpuRunner(job_store, state, worker_id)
     elif args.role == "sa3":
-        # Stable Audio 3 runs in the isolated compas-sa3 env (see
+        # Stable Audio 3 runs in the isolated soundisblue-sa3 env (see
         # services/stable_audio_service.py). Launch this role with that interpreter.
         from workers.sa3_runner import Sa3Runner
 
@@ -194,7 +194,7 @@ def main() -> None:
 
         runner = CpuRunner(job_store, state, worker_id, slots=args.slots)
     elif args.role == "pffdtd":
-        # GPU FDTD solver; needs PFFDTD_PYTHON (compas-pffdtd env) and the built engine.
+        # GPU FDTD solver; needs PFFDTD_PYTHON (soundisblue-pffdtd env) and the built engine.
         from workers.pffdtd_runner import PffdtdRunner
 
         runner = PffdtdRunner(job_store, state, worker_id, slots=args.slots)

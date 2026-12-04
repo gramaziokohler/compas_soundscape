@@ -22,7 +22,7 @@ Metrics per receiver and octave band (single vs double), for IR windows of 0.5 t
   with an extra 20 Hz high-pass (a candidate fix; the drift is the integrated rounding noise of the
   differentiated source that single precision uses).
 
-Run from backend/ in the compas-pffdtd env (the env the PFFDTD worker uses):
+Run from backend/ in the soundisblue-pffdtd env (the env the PFFDTD worker uses):
 
     python -m tests.benchmarks.precision_rt.run_precision_rt --grid default
     python -m tests.benchmarks.precision_rt.run_precision_rt --report

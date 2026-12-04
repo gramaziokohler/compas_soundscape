@@ -130,7 +130,7 @@ Abbreviations: **CS** = Sound is blue (this repo), **CA** = compas_acoustics,
 
 ## Checks already run
 
-- `pip install --dry-run compas_acoustics` in the `compas-soundscape` env resolves. It keeps
+- `pip install --dry-run compas_acoustics` in the `soundisblue` env resolves. It keeps
   torch 2.4.1+cu121, numpy 1.26.4 and the editable pra fork (0.10.2.dev satisfies `>=0.10.1`).
   It would upgrade **scipy 1.15.3 → 1.17.1** and **protobuf 5.29.6 → 7.36.2**, and add compas,
   compas_pb, pyfar, pyrato, spharpy, sofar, pyFDN, flamo, multislope, onnxruntime, nnaudio,
@@ -404,7 +404,7 @@ winding-number inside test, air-side volume and area for closed rooms, obstacle 
 - **PFFDTD calling CA for geometry only is feasible**: `pffdtd_job.py` and `pffdtd_scene_export.py`
   read only `vertices, faces, normals, areas, face_material, two_sided, air_volume_m3, stats`,
   all present in the prepared mesh. Mesh preparation already runs in the main backend env, not in
-  `compas-pffdtd`, so no new env coupling appears.
+  `soundisblue-pffdtd`, so no new env coupling appears.
 
 **Order of work**: (1) port the modules unchanged and make CS import them from CA, checked by
 running `tests/test_simulation_mesh.py` and `tests/test_simulation_preflight.py` against both
@@ -445,7 +445,7 @@ This replaces U3, covers the volume half of U4, and removes the "CS prep must st
   `diffraction`, `tail`, `seed`, `n_slopes`; `sound_speed` and `parallel` become ignored on load.
 - Deploy: add `compas_acoustics` to `requirements.txt`; check specklepy and the rest of the app
   against scipy 1.17 and protobuf 7. If that fails, run it as its own worker role in an isolated
-  env (same pattern as `compas-sa3`). Update `deploy/README.md` and `deploy/PRODUCTION.md`.
+  env (same pattern as `soundisblue-sa3`). Update `deploy/README.md` and `deploy/PRODUCTION.md`.
 - Benchmark: `backend/tests/benchmarks/bras/bras_ca.py` with the `simulate_pra` interface, and a
   third curve in `bras_benchmark.py`.
 
@@ -466,7 +466,7 @@ This replaces U3, covers the volume half of U4, and removes the "CS prep must st
 **Remove at the end (phase 5)**
 
 - `pyroomacoustics_service.py`, `pyroomacoustics_room_builder.py`, `pyroomacoustics_directivity.py`
-  (after U5), the fork steps in auto-deploy (`compas pyroom`, `PipExcludePackages` entry),
+  (after U5), the fork steps in auto-deploy (`soundisblue pyroom`, `PipExcludePackages` entry),
   `src/compas_acoustics_gh_components/` and `src/compas_acoustics_test_ghpython/`, root debug scripts.
 - Update `.cursor/rules/acoustic-sim.mdc`, `AGENTS.md`, `ARCHITECTURE.md`.
 
