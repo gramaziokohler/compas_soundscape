@@ -113,6 +113,6 @@ jobs:
           grep -v -E '^(torch|torchaudio)==|^--(extra-index-url|find-links)|^pythonnet' ../requirements.txt > /tmp/requirements-ci.txt
           ~/.venv-ci/bin/python -m pip install torch==2.4.1 torchaudio==2.4.1 --index-url https://download.pytorch.org/whl/cpu
           ~/.venv-ci/bin/python -m pip install -r /tmp/requirements-ci.txt -r ../requirements-test.txt
-      # GPU / compas-pffdtd tests skip themselves when their engine or env is missing.
+      # GPU / soundisblue-pffdtd tests skip themselves when their engine or env is missing.
       - name: Run tests
         run: ~/.venv-ci/bin/python -m pytest tests -q -p no:cacheprovider

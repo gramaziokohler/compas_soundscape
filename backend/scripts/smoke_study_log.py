@@ -7,7 +7,7 @@ Covers: event batches (JSON + sendBeacon text/plain, dedupe, size caps), snapsho
 archive (copy, traversal refusal, free-space guard), server job events incl. the
 R6 unwritable-DB case, the export script, and 404s with the flag off (R7).
 
-Usage (from backend/, env compas-toy):
+Usage (from backend/, env soundisblue):
     python scripts/smoke_study_log.py
 """
 

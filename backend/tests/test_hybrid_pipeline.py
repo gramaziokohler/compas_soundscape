@@ -1,7 +1,7 @@
 # backend/tests/test_hybrid_pipeline.py
 """End-to-end hybrid wave + geometric run (services/hybrid_job.run_hybrid_from_geometry).
 
-Skipped unless both engines are present (the compas-pffdtd env + built CUDA engine, and
+Skipped unless both engines are present (the soundisblue-pffdtd env + built CUDA engine, and
 compas_acoustics). A 4 x 3 x 2.5 m shoebox checks what makes the join acoustically right:
 
 * the crossover is the room's Schroeder frequency (from the measured decay and the air volume),

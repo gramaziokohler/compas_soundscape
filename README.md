@@ -23,8 +23,8 @@ cd compas_soundscape
 
 ```bash
 # Create and activate the Mamba/Conda environment
-conda create -n compas-soundscape python=3.11 -c conda-forge
-conda activate compas-soundscape
+conda create -n soundisblue python=3.11 -c conda-forge
+conda activate soundisblue
 
 # Install dependencies
 pip install uv
@@ -56,7 +56,7 @@ Start both servers in separate terminals:
 **Terminal 1 - Backend:**
 
 ```bash
-conda activate compas-soundscape
+conda activate soundisblue
 cd backend
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```

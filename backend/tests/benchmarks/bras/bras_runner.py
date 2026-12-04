@@ -1,7 +1,7 @@
 """Runs the real PFFDTD worker entry point on the BRAS scene and caches the WAVs per run tag.
 
 ``run_pffdtd_simulation_from_geometry`` does exactly what a Speckle job does after the fetch:
-mesh preparation, preflight, grid plan, scene export, the compas-pffdtd pipeline and WAVs
+mesh preparation, preflight, grid plan, scene export, the soundisblue-pffdtd pipeline and WAVs
 (48 kHz float32, re free field at 1 m). A run whose manifest hash matches is not re-simulated.
 """
 from __future__ import annotations

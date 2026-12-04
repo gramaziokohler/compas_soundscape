@@ -17,12 +17,12 @@ otherwise compare `whoami` with this table. Exact interpreter and clone paths pe
 | --- | --- | --- |
 | OS user | `tbouizargan` | `soundisblue` |
 | Purpose | development, GPU tests (PFFDTD CUDA engine built) | serves soundisblue.com 24/7; also used for agent development |
-| Backend env | `compas-toy` (`~\.local\share\mamba\envs\…`) | `compas-soundscape` (`…\miniconda3\envs\…`) |
-| App processes | started by hand / `run-app` skill | nssm services only: `compas restart <svc>`, never by hand |
-| Dependencies | `pip install` in `compas-toy` is fine | ask first; `compas deps`, never `pip install -r` (hook-enforced) |
+| Backend env | `soundisblue` (`~\.local\share\mamba\envs\…`) | `soundisblue` (`…\miniconda3\envs\…`) |
+| App processes | started by hand / `run-app` skill | nssm services only: `soundisblue restart <svc>`, never by hand |
+| Dependencies | `pip install` in `soundisblue` is fine | ask first; `soundisblue deps`, never `pip install -r` (hook-enforced) |
 | App config (keys, tokens) | repo-root `.env` / `.env.local` | `.env.local` only (gitignored): set and read production keys there, never in `.env` |
 | CA clone | `C:\Users\tbouizargan\repos\compas_acoustics` | `C:\Users\soundisblue\repos\compas_acoustics` |
-| Docs | `deploy/README.md` | `deploy/PRODUCTION.md` (CLI: `C:\compas\README.md`, logs `C:\compas\logs\`) |
+| Docs | `deploy/README.md` | `deploy/PRODUCTION.md` (CLI: `C:\soundisblue\README.md`, logs `C:\soundisblue\logs\`) |
 
 `master` on GitHub is what production runs: the supervisor pulls and redeploys it within one poll, whichever
 machine pushed it.
@@ -32,15 +32,15 @@ machine pushed it.
 machine; it answers to the session that asked. (user's rule, 2026-12-03)
 
 On the production host, never tell the user to run `uvicorn`/workers or `pip install -r` by hand.
-Use `compas restart <svc>` and `compas deps` instead, because `compas deps` honours
+Use `soundisblue restart <svc>` and `soundisblue deps` instead, because `soundisblue deps` honours
 `PipExcludePackages`. Local editable builds such as pyroomacoustics must not be overwritten.
 
-**Installing a package into a production env** (`compas-soundscape`, `compas-sa3`, `compas-pffdtd`,
-`compas-cuda` on the production host): ask the user first, naming the package and the env. Once they
+**Installing a package into a production env** (`soundisblue`, `soundisblue-sa3`, `soundisblue-pffdtd`,
+`soundisblue-cuda` on the production host): ask the user first, naming the package and the env. Once they
 agree, do the install yourself (`<env>\python.exe -m pip install <pkg>`, never `pip install -r`),
 check that the service's imports still load, record the dependency where that env is set up
 (`requirements.txt`, or `deploy/README.md` / `deploy/PRODUCTION.md` for the isolated envs), and
-restart the affected service with `compas restart <svc>`.
+restart the affected service with `soundisblue restart <svc>`.
 
 ## Gates and tests (verified on the dev PC, 2026-12-03)
 
@@ -57,7 +57,7 @@ paths (a `cd frontend` issued from `backend/` lands in `backend/frontend`).
 | compas_acoustics | the `devflow:ca-workflow` check suite | — | every CA commit |
 
 CI (`.github/workflows/pr-checks.yml`) reruns tsc, vitest, the ruff hard-error lint and the backend pytest suite
-(CPU torch; GPU / compas-pffdtd tests skip) on every PR into `master`, each job only when its area changed
+(CPU torch; GPU / soundisblue-pffdtd tests skip) on every PR into `master`, each job only when its area changed
 (`frontend/`; `backend/`, plus `requirements*.txt` and `pyproject.toml` for pytest; any change to `pr-checks.yml`
 runs all). Its three jobs are required checks (branch protection; a skipped job counts as passed), so a red PR
 cannot be merged; admins can still push a hotfix directly. The local gates above still come first: CI is the
@@ -67,7 +67,7 @@ Pitfalls seen in past runs (each cost a failed command):
 - Bare `python` is a system Python 3.9 on the dev PC and has no ruff; `ruff`, `redis-cli` and `pnpm` may not be on
   an agent's PATH. Use `$PY -m ruff`, `C:\Program Files\Memurai\memurai-cli.exe ping`, `node_modules/.bin/*`.
 - ESLint is not installed: do not run `pnpm lint`, `eslint` or `next lint`.
-- `backend/tests` is a package (`__init__.py`) because a wheel in compas-toy installs a top-level `tests` that
+- `backend/tests` is a package (`__init__.py`) because a wheel in soundisblue installs a top-level `tests` that
   shadowed it; `tests/conftest.py` forces UTF-8 for child processes like the production workers do. Keep both.
 - CS tests run whatever branch the CA clone has checked out (editable install): ImportErrors such as
   `cannot import name … from compas_acoustics` mean the clone is not on `engine-integration`.
@@ -83,11 +83,11 @@ simulations, grid heatmaps and IRs under `backend/data/soundscapes/<dev workspac
 ## Run the app
 
 - **Dev PC:** the `run-app` skill (Claude) or `deploy/README.md` (people, Cursor). Order: Redis (Memurai) →
-  backend `uvicorn main:app --reload --log-config log_config.json` from `backend/` in `compas-toy` → frontend
+  backend `uvicorn main:app --reload --log-config log_config.json` from `backend/` in `soundisblue` → frontend
   `pnpm dev` in `frontend/` → workers only when jobs are needed: `python -m workers.worker_main --role
-  gpu|cpu|pffdtd --slots N --worker-id <id>` in `compas-toy`; `--role sa3` only in the isolated `compas-sa3` env
-  (torch 2.7.1 / transformers 5; setup `deploy/README.md` §0.1). PFFDTD calls the `compas-pffdtd` env (§0.2).
-- **Production host:** never by hand: `compas restart <svc>`, logs in `C:\compas\logs\` (`deploy/PRODUCTION.md`).
+  gpu|cpu|pffdtd --slots N --worker-id <id>` in `soundisblue`; `--role sa3` only in the isolated `soundisblue-sa3` env
+  (torch 2.7.1 / transformers 5; setup `deploy/README.md` §0.1). PFFDTD calls the `soundisblue-pffdtd` env (§0.2).
+- **Production host:** never by hand: `soundisblue restart <svc>`, logs in `C:\soundisblue\logs\` (`deploy/PRODUCTION.md`).
 - **Ruff:** gate only with `--select F,E9`. The template `[tool.ruff]` config in `pyproject.toml` was never applied
   (~1,900 backend issues), so a bare `ruff check` is noise and its I001 suggestions are not the repo's style.
   Never `--fix` whole folders. Installed from `requirements-dev.txt`.
@@ -147,7 +147,7 @@ propose the edit and wait for the user's OK.
   `fetchWithErrorHandling()` in `services/api.ts`; jobs are polled via the unified `/api/jobs`.
 - Routers only validate, dispatch to a service, and return; `backend/utils/` holds stateless helpers.
 - `compas_acoustics_engine.py` is the default geometric-acoustics engine; `hybrid_job.py` runs PFFDTD below
-  the crossover and compas_acoustics above. `backend/pffdtd_backend/` is vendored and runs only in `compas-pffdtd`.
+  the crossover and compas_acoustics above. `backend/pffdtd_backend/` is vendored and runs only in `soundisblue-pffdtd`.
 - Browser crash / emergency log: `backend/data/logs/client_diagnostics.jsonl` (rotated to `.1`), written by
   `POST /api/public/client-diagnostics` from every view incl. the share view (crashes detected on the next load
   via a localStorage heartbeat; emergency-guard triggers; WebGL context loss; scene render errors). Read it with

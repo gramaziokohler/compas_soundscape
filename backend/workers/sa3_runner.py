@@ -1,7 +1,7 @@
 """
 Stable Audio 3 GPU worker runner — resident model, one clip lane per process.
 
-Runs INSIDE the isolated `compas-sa3` conda env (see deploy/README.md and
+Runs INSIDE the isolated `soundisblue-sa3` conda env (see deploy/README.md and
 services/stable_audio_service.py) and leases `queue:sa3`. Mirrors GpuRunner:
   - the model is loaded once at startup (resident) and warmed up,
   - cooperative cancel via should_stop() polled once per sampler step,
@@ -14,7 +14,7 @@ services/stable_audio_service.py) and leases `queue:sa3`. Mirrors GpuRunner:
     PFFDTD wave solver can use between generations).
 
 The FastAPI process must NOT import services.stable_audio_service; only this
-worker (launched with the compas-sa3 interpreter) does.
+worker (launched with the soundisblue-sa3 interpreter) does.
 """
 from __future__ import annotations
 
@@ -62,13 +62,13 @@ def _empty_gpu_cache() -> None:
 def _noise_trim_region(output_path: str) -> tuple[float, float] | None:
     """Trim region of a finished clip (fractions 0-1), or None.
 
-    Imported lazily: the detector needs librosa, which the isolated compas-sa3
+    Imported lazily: the detector needs librosa, which the isolated soundisblue-sa3
     env may lack (deploy/README.md §0.1). Without it the clip is kept untrimmed.
     """
     try:
         from utils.audio_processing import compute_noise_trim_region_from_file
     except ImportError as exc:
-        print(f"[sa3] trim skipped — {exc} (pip install librosa in compas-sa3)")
+        print(f"[sa3] trim skipped — {exc} (pip install librosa in soundisblue-sa3)")
         return None
     return compute_noise_trim_region_from_file(output_path)
 

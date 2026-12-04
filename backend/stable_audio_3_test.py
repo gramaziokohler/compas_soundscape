@@ -8,8 +8,8 @@ Modes:
   continue    Extend a clip beyond its length:  --inpaint-audio in.wav --duration 12 --prompt "..."
 
 Requirements:
-    conda env: compas-sa3  (Python 3.10, torch 2.7.1+cu126, stable-audio-3 editable)
-    Run:  mamba activate compas-sa3; python backend/stable_audio_3_test.py --hf-token <token>
+    conda env: soundisblue-sa3  (Python 3.10, torch 2.7.1+cu126, stable-audio-3 editable)
+    Run:  mamba activate soundisblue-sa3; python backend/stable_audio_3_test.py --hf-token <token>
 
 The StabilityAI/stable-audio-3-small-sfx model is GATED on HuggingFace —
 accept the license on https://huggingface.co/stabilityai/stable-audio-3-small-sfx

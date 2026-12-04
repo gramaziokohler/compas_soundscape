@@ -1,5 +1,5 @@
 # backend/tests/test_pffdtd_job_bounds.py
-"""Padded simulation domain (open scenes) -- CPU only, no GPU or compas-pffdtd needed.
+"""Padded simulation domain (open scenes) -- CPU only, no GPU or soundisblue-pffdtd needed.
 
 ``domain_bounds`` lets a reflector stand in free field with its sources/receivers outside its
 bounding box: ``plan_grid`` keeps h aligned to the geometry and sizes the grid from the padded

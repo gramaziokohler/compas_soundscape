@@ -1,7 +1,7 @@
 """BRAS reference scenes vs the PFFDTD worker pipeline (scene inputs linked in scenes.py).
 
-Needs the scene's files and, for the simulations, the compas-pffdtd env + CUDA engine. From backend/
-with the compas-toy python:
+Needs the scene's files and, for the simulations, the soundisblue-pffdtd env + CUDA engine. From backend/
+with the soundisblue python:
 
     python -m pytest tests/benchmarks/bras -m bras_benchmark -s                    # smoke pairs, first stage
     BRAS_FULL=1 python -m pytest tests/benchmarks/bras -m bras_benchmark -s        # every pair

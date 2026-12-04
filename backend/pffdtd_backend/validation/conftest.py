@@ -1,4 +1,4 @@
-"""pytest config for the PFFDTD validation suite (run inside the compas-pffdtd env).
+"""pytest config for the PFFDTD validation suite (run inside the soundisblue-pffdtd env).
 
     cd backend
     python -m pytest pffdtd_backend/validation -m gpu -s [--quick] [--work-dir DIR]

@@ -1,8 +1,8 @@
 # backend/tests/test_pffdtd_pipeline.py
-"""End-to-end run of the PFFDTD worker (direct geometry -> mesh prep -> compas-pffdtd
+"""End-to-end run of the PFFDTD worker (direct geometry -> mesh prep -> soundisblue-pffdtd
 pipeline -> CUDA engine -> WAV/metrics/results JSON).
 
-Skipped unless the compas-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
+Skipped unless the soundisblue-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
 An axis-aligned, inward-wound shoebox exercises: material id + coefficient-dict
 resolution, grid alignment to the bounding box, the IR scale (re free field at 1 m: 1/r),
 arrival time, reverberant decay, and FOA channel directions.

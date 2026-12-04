@@ -1,6 +1,6 @@
 """Run every BRAS reference scene (RS1-RS7) in sequence: one benchmark per scene and fmax stage.
 
-From backend/, with the compas-toy python:
+From backend/, with the soundisblue python:
 
     python tests/benchmarks/bras/run_all.py --dry-run          # check everything first: no GPU
     python tests/benchmarks/bras/run_all.py                    # all scenes, all stages, every pair

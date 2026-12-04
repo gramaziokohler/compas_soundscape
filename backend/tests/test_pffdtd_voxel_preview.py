@@ -1,7 +1,7 @@
 # backend/tests/test_pffdtd_voxel_preview.py
-"""PFFDTD voxel preview (mesh prep -> compas-pffdtd pipeline in voxel_preview mode).
+"""PFFDTD voxel preview (mesh prep -> soundisblue-pffdtd pipeline in voxel_preview mode).
 
-Skipped unless the compas-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
+Skipped unless the soundisblue-pffdtd env (PFFDTD_PYTHON) and the built engine are present.
 Checks the material legend and boundary-node points, the leak / reachability labelling
 (closed vs open shoebox) and the seed clearance flag.
 """

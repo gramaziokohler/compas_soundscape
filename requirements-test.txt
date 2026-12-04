@@ -1,6 +1,6 @@
 # =============================================================================
 # Test tools for the backend suite (CI and dev machines). Not imported by the app:
-# `compas deps` does not install this file.
+# `soundisblue deps` does not install this file.
 #   python -m pip install -r requirements-test.txt
 # =============================================================================
 

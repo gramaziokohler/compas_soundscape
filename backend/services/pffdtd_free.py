@@ -1,5 +1,5 @@
 """
-PFFDTD free positioning, compas-toy side (worker + API; never imports pffdtd_backend).
+PFFDTD free positioning, soundisblue side (worker + API; never imports pffdtd_backend).
 
 A simulation with free positioning keeps a raw store in PFFDTD_FREE_DIR/<simulation_id>/
 (written by pffdtd_backend/free_runs.py; layout in pffdtd_backend/free_ir.py). After the run a

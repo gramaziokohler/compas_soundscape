@@ -1,4 +1,4 @@
-"""On-demand wave animation of a finished PFFDTD simulation (runs inside the compas-pffdtd env).
+"""On-demand wave animation of a finished PFFDTD simulation (runs inside the soundisblue-pffdtd env).
 
 A simulation job gathers what an animation run needs into one folder (``save_base``): the
 voxelisation (setup/), the prepared run (pickled, without its accumulation lattice) and the

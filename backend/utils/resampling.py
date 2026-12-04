@@ -6,7 +6,7 @@ uploaded IRs) are converted to the master ``AUDIO_SAMPLE_RATE``
 here and nowhere else.
 
 Depends on numpy + scipy only, so it is importable from the isolated
-compas-sa3 worker env (``utils.audio_processing`` pulls in
+soundisblue-sa3 worker env (``utils.audio_processing`` pulls in
 librosa and is not).
 """
 from __future__ import annotations

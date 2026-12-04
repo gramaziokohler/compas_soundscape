@@ -521,21 +521,21 @@ Vendored PFFDTD (Brian Hamilton, MIT) in `backend/pffdtd_backend/` — local pat
 ```
 POST /api/pffdtd/run-simulation-speckle   (same geometry fields as pyroomacoustics + fmax, ppw, duration, air_absorption)
   └─ router: 503 if pffdtd_available() fails → job_store.enqueue("pffdtd") → {job_id, position, total}
-  worker: python -m workers.worker_main --role pffdtd (compas-toy) leases queue:pffdtd, 1 slot per GPU
+  worker: python -m workers.worker_main --role pffdtd (soundisblue) leases queue:pffdtd, 1 slot per GPU
     └─ child services/pffdtd_job.run_pffdtd_simulation():
        1. load_speckle_simulation_geometry → SimulationMeshService.prepare (merge_coplanar OFF)
        2. SimulationPreflightService.analyze(engine="pffdtd"); any `pffdtd_*` error aborts the run
        3. utils/pffdtd_grid.plan_grid: h = c/(fmax·ppw), shrunk ≤15% so the bbox extents are whole cells
        4. services/pffdtd_scene_export.build_scene → mats_hash (sides: 1 = air/back side, 3 = two-sided)
        5. PFFDTD_PYTHON -I pffdtd_backend/pipeline.py job.json --parent-pid <child pid>
-          (compas-pffdtd env: fit materials → voxelise → CUDA engine → IRs at 48 kHz, src_<i>.npz)
+          (soundisblue-pffdtd env: fit materials → voxelise → CUDA engine → IRs at 48 kHz, src_<i>.npz)
        6. float32 WAVs temp/static/pffdtd_rir/pffdtd_<sim>_src_<s>_rcv_<r>.wav + metrics
           → temp/simulations/pffdtd_<sim>_results.json (grid, geometry_diagnostics, band limit)
 ```
 
 Rules:
-- **Never import `pffdtd_backend` in the API / compas-toy process.** Its `__init__` puts upstream
-  `python/` (modules `common`, `fdtd`, `voxelizer`, `materials`) on `sys.path`. compas-toy only
+- **Never import `pffdtd_backend` in the API / soundisblue process.** Its `__init__` puts upstream
+  `python/` (modules `common`, `fdtd`, `voxelizer`, `materials`) on `sys.path`. soundisblue only
   launches `pipeline.py` with `PFFDTD_PYTHON`; the subprocess env must have the env's `Library/bin`
   on PATH (numpy/BLAS and hdf5 DLLs), see `_pipeline_env()`.
 - **Cartesian grid + double precision only.** The FCC grid is first-order at any wall (it always
@@ -707,7 +707,7 @@ Rules:
     post-processed up front; expires with the temp janitor (→ "re-run"). A re-run resets it.
   - `POST /api/pffdtd/free-ir` (`routers/pffdtd_free.py`) is a **direct request**, not a job: nearest
     valid point within `PFFDTD_FREE_SNAP_RADIUS_M` (else 409 `outside_grid`), WAVs rendered by the
-    resident `ir_server.py` (compas-pffdtd, started lazily by `services/pffdtd_ir_server.py`, warm
+    resident `ir_server.py` (soundisblue-pffdtd, started lazily by `services/pffdtd_ir_server.py`, warm
     numba; ~45 ms mono / ~130 ms FOA per fixed object for a 1 s IR) or returned cached. Latest
     request per object wins (409 `superseded`). The API never imports `pffdtd_backend`.
   - `postprocess.to_ir` uses `air_absorption.apply_visco_filter` (numba, bit-identical to upstream's

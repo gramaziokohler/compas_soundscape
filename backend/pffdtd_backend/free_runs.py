@@ -1,4 +1,4 @@
-"""Free-positioning and reciprocal runs -- runs inside the compas-pffdtd env.
+"""Free-positioning and reciprocal runs -- runs inside the soundisblue-pffdtd env.
 
 Free listener (``job["free"]["mode"] == "listener"``): pipeline.run_job runs one engine run per
 source as usual; every run also records the candidate grid (``make_grid``) as node receivers,

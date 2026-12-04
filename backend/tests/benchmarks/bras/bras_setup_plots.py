@@ -18,7 +18,7 @@ PFFDTD voxels come from the solver's voxel cache (``PFFDTD_VOXEL_CACHE_DIR``), k
 cache entry is gone (an old run), the slices are the geometry cut rasterised on the run's grid,
 and the figure says so.
 
-Standalone, without the GPU (from backend/, compas-toy python):
+Standalone, without the GPU (from backend/, soundisblue python):
 
     python tests/benchmarks/bras/bras_setup_plots.py --scenes RS7 "RS2*" [--fmax 2500]
 """

@@ -1,8 +1,8 @@
 """Run PFFDTD on an .obj room: voxel plot, pressure-field animation and a receiver IR.
 
-Runs in the compas-pffdtd env (engine built with c_cuda/build_engine.ps1):
+Runs in the soundisblue-pffdtd env (engine built with c_cuda/build_engine.ps1):
 
-    mamba activate compas-pffdtd
+    mamba activate soundisblue-pffdtd
     cd backend
     python -m pffdtd_backend.examples.run_obj "G:/.../simple_room.obj" \
         --source 0 1.2 0.5 --receiver 2 1.6 -1 --materials materials.json --out D:/pffdtd_obj

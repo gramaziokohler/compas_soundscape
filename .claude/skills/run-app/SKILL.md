@@ -5,7 +5,7 @@ description: >-
   workers) and look at it in the built-in browser pane, optionally on the test model. Use only when the user
   asks to run/open/verify the app, or when debugging a live bug that cannot be diagnosed from code, logs or
   tests. Never as a routine post-edit check. On the production host never start anything by hand: use the
-  `compas` CLI (deploy/PRODUCTION.md).
+  `soundisblue` CLI (deploy/PRODUCTION.md).
 ---
 
 # Run the app (dev PC)

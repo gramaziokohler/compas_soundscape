@@ -4,7 +4,7 @@ PFFDTD free positioning: IRs for a moved listener / source after a free-position
 POST /api/pffdtd/free-ir
   {simulation_id, object_id, position} -> the nearest valid grid point's IRs (one WAV per fixed
   source in "listener" mode, per fixed listener in "source" mode), rendered by the resident
-  compas-pffdtd IR server (services/pffdtd_ir_server.py) in ~50 ms (mono) / ~150 ms (FOA) per
+  soundisblue-pffdtd IR server (services/pffdtd_ir_server.py) in ~50 ms (mono) / ~150 ms (FOA) per
   fixed object, or returned at once when cached. Fetch each WAV with
   GET /api/pffdtd/get-result-file/{simulation_id}/wav?ir_filename=<ir_file>.
   409 {code: "outside_grid"}: no valid grid point within PFFDTD_FREE_SNAP_RADIUS_M (re-run).

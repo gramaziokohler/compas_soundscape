@@ -475,7 +475,7 @@ def cmd_run(args: argparse.Namespace) -> int:
         if not args.dry_run:
             result["pruned"] = _prune(dest, args.keep_daily, args.keep_weekly, args.keep_monthly)
         result["ok"] = True
-    except Exception as exc:  # noqa: BLE001 - recorded for `compas status`, then non-zero exit
+    except Exception as exc:  # noqa: BLE001 - recorded for `soundisblue status`, then non-zero exit
         log.exception("Backup FAILED: %s", exc)
         result.update(ok=False, error=str(exc))
     finally:
@@ -612,7 +612,7 @@ def cmd_restore(args: argparse.Namespace) -> int:
 
     if args.in_place:
         raise SystemExit("A full in-place restore replaces app.db under the running API. Restore to a "
-                         "folder (omit --in-place), run `compas stop`, copy it over backend/data/, `compas start`.")
+                         "folder (omit --in-place), run `soundisblue stop`, copy it over backend/data/, `soundisblue start`.")
     target = args.to or (args.dest / "restores" / f"{snap.name}-{stamp}")
     n = _copy_out(snap, target)
     print(f"Copied {n} files from {snap.name} to {target}")

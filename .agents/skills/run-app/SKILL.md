@@ -47,13 +47,13 @@ if ($p -and (Get-Process -Id $p -ErrorAction SilentlyContinue)) { Stop-Process -
 ## 2. Launch Backend (FastAPI, port 8000)
 
 ```powershell
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Write-Host 'Backend'; mamba run -n compas-toy uvicorn main:app --reload" -WorkingDirectory "C:\Users\tbouizargan\repos\compas_soundscape\backend"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Write-Host 'Backend'; mamba run -n soundisblue uvicorn main:app --reload" -WorkingDirectory "C:\Users\tbouizargan\repos\compas_soundscape\backend"
 ```
 
 ## 3. Launch Frontend (Next.js, port 3000)
 
 ```powershell
-Start-Process powershell -ArgumentList "-NoExit", "-Command", "Write-Host 'Frontend'; mamba run -n compas-toy cmd /c 'pnpm dev'" -WorkingDirectory "C:\Users\tbouizargan\repos\compas_soundscape\frontend"
+Start-Process powershell -ArgumentList "-NoExit", "-Command", "Write-Host 'Frontend'; mamba run -n soundisblue cmd /c 'pnpm dev'" -WorkingDirectory "C:\Users\tbouizargan\repos\compas_soundscape\frontend"
 ```
 ## 4. Wait and verify
 
@@ -100,6 +100,6 @@ step 1B.
 environment is activated. Test manually:
 
 ```powershell
-mamba run -n compas-toy python -c "from main import app; print('OK')"
+mamba run -n soundisblue python -c "from main import app; print('OK')"
 ```
 (WorkingDirectory: `backend`)

@@ -14,7 +14,7 @@ compas_soundscape/
 │   │   ├── AudioSet_classes.py      # AudioSet class definitions
 │   │   ├── BBCSoundEffects.csv      # BBC sound effects database
 │   │   └── [3D model samples]       # IFC, OBJ test files
-│   ├── pffdtd_backend/              # Vendored PFFDTD (MIT) + soundisblue driver, compas-pffdtd env only
+│   ├── pffdtd_backend/              # Vendored PFFDTD (MIT) + soundisblue driver, soundisblue-pffdtd env only
 │   │   ├── python/ c_cuda/          # Upstream sources (local patches marked `soundisblue:`, VENDORED.md)
 │   │   ├── sim_prepare.py engine.py outputs.py materials.py postprocess.py
 │   │   ├── pipeline.py              # Job CLI (simulation / voxel_preview / animation) called by the pffdtd services
@@ -48,13 +48,13 @@ compas_soundscape/
 │   │   ├── impulse_response_service.py  # IR processing & channel extraction
 │   │   ├── llm_service.py           # Google Gemini LLM
 │   │   ├── modal_analysis_service.py    # Modal analysis & mode shape visualization
-│   │   ├── pffdtd_job.py            # PFFDTD worker child: mesh prep → compas-pffdtd pipeline → WAV/results/field
+│   │   ├── pffdtd_job.py            # PFFDTD worker child: mesh prep → soundisblue-pffdtd pipeline → WAV/results/field
 │   │   ├── hybrid_single_part.py    # Hybrid card with one part off: wave solver alone / rays alone (parts)
 │   │   ├── pffdtd_preview_job.py    # CPU worker child: voxelise-only grid check → preview payload + points
 │   │   ├── pffdtd_animation_job.py  # pffdtd worker child: wave animation of a finished run on a chosen plane
 │   │   ├── pffdtd_scene_export.py   # SimulationMesh → PFFDTD scene + material coefficients
-│   │   ├── pffdtd_free.py           # Free positioning (compas-toy side): job/results blocks, nearest grid point, WAV names
-│   │   ├── pffdtd_ir_server.py      # Owns the resident compas-pffdtd IR server process (API side)
+│   │   ├── pffdtd_free.py           # Free positioning (soundisblue side): job/results blocks, nearest grid point, WAV names
+│   │   ├── pffdtd_ir_server.py      # Owns the resident soundisblue-pffdtd IR server process (API side)
 │   │   ├── pyroomacoustics_service.py   # Pyroomacoustics simulation (ISM, RT60, EDT)
 │   │   ├── pyroomacoustics_room_builder.py  # pra.Room from a prepared SimulationMesh
 │   │   ├── simulation_geometry_loader.py    # Speckle fetch + per-face materials (all engines)

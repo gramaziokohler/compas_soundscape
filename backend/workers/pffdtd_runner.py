@@ -3,8 +3,8 @@ PFFDTD worker runner — child-process-per-job for GPU FDTD wave simulations.
 
 Leases from queue:pffdtd: simulations ("pffdtd") and on-demand wave animations of finished
 runs ("pffdtd_animation", services/pffdtd_animation_job.py). The child (services/pffdtd_job.py) runs in this
-worker's env (compas-toy): Speckle fetch + mesh prep + scene export, then it
-drives the isolated compas-pffdtd env (PFFDTD_PYTHON) for voxelisation, the
+worker's env (soundisblue): Speckle fetch + mesh prep + scene export, then it
+drives the isolated soundisblue-pffdtd env (PFFDTD_PYTHON) for voxelisation, the
 CUDA engine and output processing. Cancel hard-kills the child; the pipeline
 process watches its parent PID and stops the engine when the child dies.
 Run one slot per GPU.

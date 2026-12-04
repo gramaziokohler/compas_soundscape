@@ -1,5 +1,5 @@
 # backend/tests/test_pffdtd_preflight.py
-"""PFFDTD grid planning and preflight checks (no GPU / compas-pffdtd env needed)."""
+"""PFFDTD grid planning and preflight checks (no GPU / soundisblue-pffdtd env needed)."""
 
 import sys
 from pathlib import Path

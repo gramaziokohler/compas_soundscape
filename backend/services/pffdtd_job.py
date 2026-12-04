@@ -1,9 +1,9 @@
 """
 PFFDTD (GPU FDTD) subprocess worker.
 
-Runs as a multiprocessing child of workers/pffdtd_runner.py (compas-toy env):
+Runs as a multiprocessing child of workers/pffdtd_runner.py (soundisblue env):
 Speckle fetch -> SimulationMeshService.prepare (same as the preflight) -> PFFDTD
-scene export -> backend/pffdtd_backend/pipeline.py in the isolated compas-pffdtd
+scene export -> backend/pffdtd_backend/pipeline.py in the isolated soundisblue-pffdtd
 env (PFFDTD_PYTHON) -> float32 WAVs + metrics + results JSON.
 
 Progress file: {"value": 0-100, "status": "<human text>"}
@@ -99,7 +99,7 @@ def _write_progress(progress_file: str, value: float, status: str, partial: Opti
 def pffdtd_available() -> Optional[str]:
     """None if the solver can run here, else a human-readable reason."""
     if not PFFDTD_PYTHON or not Path(PFFDTD_PYTHON).exists():
-        return "PFFDTD_PYTHON is not set to the compas-pffdtd python.exe (see deploy/README.md)"
+        return "PFFDTD_PYTHON is not set to the soundisblue-pffdtd python.exe (see deploy/README.md)"
     if not Path(PFFDTD_ENGINE_EXE).exists():
         return f"PFFDTD engine not built ({PFFDTD_ENGINE_EXE}); run backend/pffdtd_backend/c_cuda/build_engine.ps1"
     stat = Path(PFFDTD_ENGINE_EXE).stat()
@@ -116,7 +116,7 @@ def _engine_opens_extra_file(exe: str, _mtime_ns: int, _size: int) -> bool:
 
 
 def _pipeline_env() -> dict:
-    """compas-pffdtd's DLL folders first (numpy/BLAS and hdf5 need them on Windows)."""
+    """soundisblue-pffdtd's DLL folders first (numpy/BLAS and hdf5 need them on Windows)."""
     prefix = Path(PFFDTD_PYTHON).parent
     env = dict(os.environ)
     extra = [prefix, prefix / "Library" / "bin", prefix / "Scripts"]
@@ -287,7 +287,7 @@ def resolve_domain_bounds(bmin, bmax, seeds: list, domain_bounds: Optional[tuple
 
 
 def run_pipeline_job(job: dict, work_dir: Path, progress_file: str) -> None:
-    """Runs the compas-pffdtd pipeline while holding the GPU claim (services/gpu_arbiter.py): a resident
+    """Runs the soundisblue-pffdtd pipeline while holding the GPU claim (services/gpu_arbiter.py): a resident
     Stable Audio 3 worker moves to system RAM first. ``job["gpu_bytes"]`` sizes the claim; jobs without
     it (animation, voxel preview) claim the whole PFFDTD budget."""
     job_path = work_dir / "job.json"

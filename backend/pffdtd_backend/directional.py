@@ -1,4 +1,4 @@
-"""First-order source directivity in reciprocal PFFDTD runs (numpy only; runs in compas-pffdtd).
+"""First-order source directivity in reciprocal PFFDTD runs (numpy only; runs in soundisblue-pffdtd).
 
 A directional source S is a 7-probe receiver set in a run that emits from the listener L.
 ``postprocess.foa_channels`` turns the probes into ``w`` (pressure) and ``xyz`` (u·p, u pointing

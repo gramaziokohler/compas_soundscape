@@ -1,7 +1,7 @@
 """
 Resident PFFDTD IR server, owned by the API process.
 
-pffdtd_backend/ir_server.py runs in the isolated compas-pffdtd env (PFFDTD_PYTHON); this
+pffdtd_backend/ir_server.py runs in the isolated soundisblue-pffdtd env (PFFDTD_PYTHON); this
 module starts it on first use, talks to it over stdin/stdout (one JSON line each way), restarts
 it after a crash or timeout and stops it after PFFDTD_IR_SERVER_IDLE_S without requests. The
 server process watches the API's PID and exits with it (uvicorn --reload included).
@@ -44,7 +44,7 @@ class Superseded(Exception):
 
 
 def _server_env() -> dict:
-    """compas-pffdtd's DLL folders first (same as the simulation pipeline)."""
+    """soundisblue-pffdtd's DLL folders first (same as the simulation pipeline)."""
     prefix = Path(PFFDTD_PYTHON).parent
     env = dict(os.environ)
     extra = [prefix, prefix / "Library" / "bin", prefix / "Scripts"]

@@ -5,7 +5,7 @@ weights to system RAM (utils.gpu_offload.move_model, process and model stay aliv
 unloading it, and moves them back before the next generation.
 
 Models:
-  sa3    Stable Audio 3 small-sfx, run in the compas-sa3 env. The weights are a gated Hugging Face
+  sa3    Stable Audio 3 small-sfx, run in the soundisblue-sa3 env. The weights are a gated Hugging Face
          repo: the user running this needs a Hugging Face login with access.
   proxy  flan-t5-large in fp16 (backend/data/models, TangoFlux's text encoder) arranged like SA3: the decoder registered,
          the encoder hidden in a conditioner's __dict__ like T5GemmaConditioner. Checks the

@@ -45,7 +45,7 @@ It prints p50/p95/p99 latency per endpoint, job timings and peak queue depths, a
 ## Run
 
 ```powershell
-mamba activate compas-toy        # needs httpx (already in requirements)
+mamba activate soundisblue        # needs httpx (already in requirements)
 
 # 1. Smoke test: 1 user, no GPU/LLM. Should print "Preflight OK: vu-01 resolves to loadtest-vu-01@loadtest.local"
 python scripts/loadtest/run.py --users 1 --duration 30 --sounds 0 --llm 0

@@ -113,7 +113,7 @@ safety net for the summed mix, so per-sound levels stay linear dB offsets.
   `trim_silence` per clip → `noise_trim` on every model (ElevenLabs via `calibrateBlobUrl`).
   The trim region (`utils/audio_processing.compute_noise_trim_region`, also behind "Trim silence")
   confirms onset gaps on the RMS envelope and cuts the trailing silence after the last sound
-  (`TRIM_*` in `config/constants.py`). SA3 needs `librosa` in `compas-sa3` for it.
+  (`TRIM_*` in `config/constants.py`). SA3 needs `librosa` in `soundisblue-sa3` for it.
 - **ElevenLabs request** (`elevenLabsRequest` in `soundscapeStore.ts`): `duration_seconds` is never
   sent. Sustained scene sounds append their length as text (", 3 seconds": measured exact on SFX v3);
   one-shots and beds keep the model's length. A text-to-audio card sent directly (no scene) gets

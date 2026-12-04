@@ -6,7 +6,7 @@ IMPORTANT — execution environment
 ---------------------------------
 `stable_audio_3` requires Python >= 3.10, torch == 2.7.1 and transformers >= 5
 (small-sfx's text conditioner is T5GemmaEncoderModel). Those versions are
-incompatible with the main backend env (compas-toy: torch 2.4 / transformers
+incompatible with the main backend env (soundisblue: torch 2.4 / transformers
 4.44, pinned by TangoFlux). This module must therefore ONLY be imported by a
 process running inside the isolated env (workers/sa3_runner.py, --role sa3) —
 never by the FastAPI process.
