@@ -111,6 +111,18 @@ def test_private_content_and_tokens_are_redacted():
     assert out["sound_configs"][1]["parent_usage_original_index"] == 2
 
 
+def test_owner_edit_chat_is_not_shared():
+    data = source_data()
+    data["analysis_state"]["configs"][1]["editChat"] = [{"role": "user", "content": "owner chat line"}]
+    out, _, _ = filter_soundscape(data)
+    shared_scene = out["analysis_state"]["configs"][1]
+    assert "editChat" not in shared_scene
+    assert "owner chat line" not in repr(out)
+    assert shared_scene["textInput"] == "public prompt"
+    # The owner's data is not mutated.
+    assert "editChat" in data["analysis_state"]["configs"][1]
+
+
 def test_only_custom_materials_of_shared_simulations_survive():
     out, _, _ = filter_soundscape(source_data())
     assert [m["id"] for m in out["custom_materials"]] == ["user_used"]
