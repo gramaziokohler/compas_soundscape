@@ -46,7 +46,7 @@ export function getPlaceholderRoomBounds(): BoundingBoxBounds {
  * (`AUTO_BBOX_MIN_SIZE`). With no sound sources it falls back to the fixed
  * centred placeholder room.
  */
-export function getSandboxResonanceBounds(soundPositions: Array<[number, number, number]>): BoundingBoxBounds {
+function getSandboxResonanceBounds(soundPositions: Array<[number, number, number]>): BoundingBoxBounds {
   const fallback = getPlaceholderRoomBounds();
   if (soundPositions.length === 0) return fallback;
 

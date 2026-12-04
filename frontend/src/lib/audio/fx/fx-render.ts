@@ -2,7 +2,6 @@
  * Offline bounce of a Foley FX chain through the same graph builder used live.
  */
 
-import { SOUND_FX } from '@/utils/constants';
 import { audioBufferToWavBlob24 } from '@/lib/audio/utils/wav-encode';
 import { FxGraph } from './fx-graph';
 import { mergeFxRegions, type FxChain } from './fx-types';
@@ -98,35 +97,4 @@ export async function renderFxToWav(buffer: AudioBuffer, chain: FxChain): Promis
 
 export async function renderFxToBuffer(buffer: AudioBuffer, chain: FxChain, opts?: RenderFxOptions): Promise<AudioBuffer> {
   return renderFxBuffer(buffer, chain, opts);
-}
-
-let displayTimer: ReturnType<typeof setTimeout> | null = null;
-let displayGen = 0;
-
-/**
- * Debounced, downsampled bounce for the *display* waveform only.
- * Never used for audible preview (that's the live engine).
- */
-export function scheduleDisplayRender(
-  buffer: AudioBuffer,
-  chain: FxChain,
-  onResult: (rendered: AudioBuffer) => void,
-): () => void {
-  const gen = ++displayGen;
-  if (displayTimer) clearTimeout(displayTimer);
-  displayTimer = setTimeout(() => {
-    void renderFxBuffer(buffer, chain, {
-      sampleRate: SOUND_FX.DISPLAY_RENDER_SAMPLE_RATE,
-      mono: true,
-    }).then((rendered) => {
-      if (gen === displayGen) onResult(rendered);
-    }).catch((err) => {
-      console.warn('[fx-render] display bounce failed:', err);
-    });
-  }, SOUND_FX.DISPLAY_RENDER_DEBOUNCE_MS);
-
-  return () => {
-    if (displayTimer) clearTimeout(displayTimer);
-    displayGen += 1;
-  };
 }

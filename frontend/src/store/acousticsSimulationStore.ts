@@ -83,7 +83,7 @@ function editableProjection(config: SimulationConfig): Record<string, unknown> {
   return out;
 }
 
-export const acousticsSimulationPartialize = (state: AcousticsSimulationStoreState) => ({
+const acousticsSimulationPartialize = (state: AcousticsSimulationStoreState) => ({
   simulationConfigs: state.simulationConfigs,
 });
 

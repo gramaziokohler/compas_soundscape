@@ -23,7 +23,7 @@ export function resampleToCustomBands(coeffs: number[], centerFreqs: number[] | 
   });
 }
 
-export function clampCoeff(value: number): number {
+function clampCoeff(value: number): number {
   return Math.min(CUSTOM_MATERIAL.COEFF_MAX, Math.max(CUSTOM_MATERIAL.COEFF_MIN, value));
 }
 

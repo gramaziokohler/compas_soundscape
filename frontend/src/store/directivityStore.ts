@@ -20,12 +20,12 @@ import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 import { apiService } from '@/services/api';
 import { DIRECTIVITY } from '@/utils/constants';
-import type { DirectivityRecord, SoundDirectivity } from '@/types/directivity';
+import type { DirectivityRecord } from '@/types/directivity';
 
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 /** Which directivity dialog is open (one host renders it — see DirectivityDialogsHost). */
-export type DirectivityDialog =
+type DirectivityDialog =
   | {
       kind: 'import';
       /** Called with the imported record (e.g. assign it to the sound that opened the dialog). */
@@ -161,17 +161,12 @@ export function isLibraryDirectivityId(id: string | null | undefined): id is str
   return !!id && id.startsWith(DIRECTIVITY.ID_PREFIX);
 }
 
-export function isAnalyticalDirectivityId(id: string): boolean {
+function isAnalyticalDirectivityId(id: string): boolean {
   return DIRECTIVITY.ANALYTICAL_PRESETS.some((p) => p.id === id);
 }
 
-/** Omnidirectional reference (no pattern, identity orientation). */
-export function omniDirectivity(): SoundDirectivity {
-  return { id: DIRECTIVITY.OMNI_ID, yaw: 0, pitch: 0, roll: 0 };
-}
-
 /** Record of a directivity id: presets, then my library, then the soundscape snapshot. */
-export function findDirectivity(id: string): DirectivityRecord | undefined {
+function findDirectivity(id: string): DirectivityRecord | undefined {
   const { presets, library, snapshot } = useDirectivityStore.getState();
   return presets.find((r) => r.id === id) ?? library.find((r) => r.id === id) ?? snapshot.find((r) => r.id === id);
 }

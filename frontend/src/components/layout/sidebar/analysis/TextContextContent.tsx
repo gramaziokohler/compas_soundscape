@@ -40,7 +40,6 @@ type PlacementMode = 'random' | 'area' | 'analysis';
 export function TextContextContent({
   config,
   index,
-  isAnalyzing,
   onUpdateConfig,
 }: TextContextContentProps) {
   const {

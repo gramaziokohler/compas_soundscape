@@ -71,7 +71,7 @@ export interface StudyMomentNote {
 }
 
 /** Where the listener is when a listening session starts. */
-export type StudyListenerKind = 'free_camera' | 'receiver' | 'grid_point';
+type StudyListenerKind = 'free_camera' | 'receiver' | 'grid_point';
 
 export interface StudyListenerState {
   kind: StudyListenerKind;
@@ -81,7 +81,7 @@ export interface StudyListenerState {
 }
 
 /** Pending design-intent question (version upload or first import). */
-export type StudyIntentKind = 'version' | 'initial';
+type StudyIntentKind = 'version' | 'initial';
 
 export interface StudyIntentPrompt {
   kind: StudyIntentKind;

@@ -74,7 +74,7 @@ export function SoundCardWaveSurfer({
     useSoundscapeStore.getState().patchSoundEvent(soundId, { fx_enabled: !event.fx_enabled });
   }, [soundId, event?.fx_url, event?.fx_enabled]);
   const waveformWrapperRef = useRef<HTMLDivElement>(null);
-  const [currentTime, setCurrentTime] = useState(0);
+  const [, setCurrentTime] = useState(0);
 
   const onStopRef = useRef(onStop);
   useEffect(() => { onStopRef.current = onStop; }, [onStop]);

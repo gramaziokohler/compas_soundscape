@@ -53,7 +53,7 @@ export interface AudioContextHealth {
 }
 
 /** Which browser APIs back the metrics (Chromium has all; Firefox / Safari fall back). */
-export interface PerformanceSupport {
+interface PerformanceSupport {
   heap: boolean;
   longtask: boolean;
   xrun: boolean;

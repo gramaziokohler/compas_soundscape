@@ -53,7 +53,7 @@ export function buildLiveRegion(): ModelVersionRegion | null {
 }
 
 /** The region a simulation card was simulated with (its snapshot + its materials). */
-export function buildCardRegion(config: SimulationConfig): ModelVersionRegion | null {
+function buildCardRegion(config: SimulationConfig): ModelVersionRegion | null {
   const sel = config.speckleAcousticSelection;
   const assignments = (config as { speckleMaterialAssignments?: Record<string, string> }).speckleMaterialAssignments ?? {};
   return regionFrom(

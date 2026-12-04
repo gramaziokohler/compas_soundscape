@@ -73,7 +73,6 @@ export function SoundCardBody({
   onMuteChange,
   onVolumeChange,
   onUpdatePosition,
-  onUnlinkEntity,
   storeContext,
   onBlueBackground = false,
   extraContent,

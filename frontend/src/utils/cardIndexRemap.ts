@@ -46,7 +46,7 @@ export function remapNullableIndex(index: number | null, mapIndex: IndexMapper):
 }
 
 /** Remap an optional index; a removed target becomes `undefined`. */
-export function remapOptionalIndex(index: number | undefined, mapIndex: IndexMapper): number | undefined {
+function remapOptionalIndex(index: number | undefined, mapIndex: IndexMapper): number | undefined {
   return index === undefined ? undefined : (mapIndex(index) ?? undefined);
 }
 

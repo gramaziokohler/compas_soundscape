@@ -11,7 +11,7 @@ import type { ViewportState } from "@/hooks/useWaveformInteraction";
 /**
  * Waveform data structure for a single channel
  */
-export interface ChannelWaveformData {
+interface ChannelWaveformData {
   /** Array of amplitude values (linear, 0-1 range) */
   amplitudes: number[];
   /** Time points corresponding to each amplitude sample */
@@ -44,7 +44,7 @@ export function formatIrDuration(seconds: number): string {
 }
 
 /** Format peak amplitude — linear for loud signals, dB for very quiet IR tails */
-export function formatPeakAmplitude(peak: number): string {
+function formatPeakAmplitude(peak: number): string {
   if (!Number.isFinite(peak) || peak <= 0) return '0';
   if (peak >= 0.1) return peak.toFixed(2);
   if (peak >= 0.01) return peak.toFixed(3);
@@ -209,9 +209,6 @@ export function renderWaveform(
 
   const amplitudeScale = renderOptions?.amplitudeScale ?? 1;
   const fullScale = renderOptions?.fullScale ?? false;
-  // Reference used to convert a linear amplitude into a track fraction.
-  // Full-scale mode pins 1.0 to the track edge so gain/clip is visible.
-  const reference = fullScale ? 1 : globalPeak;
 
   const isFoa = waveformData.numChannels === 4;
   const isMultiChannel = waveformData.numChannels > 1;
@@ -452,12 +449,4 @@ export function renderWaveform(
     ? formatIrDuration(visibleEndTime)
     : formatIrDuration(waveformData.duration);
   ctx.fillText(endLabel, padding.left + plotWidth, xAxisY + 12);
-}
-
-export function renderWaveformWithTheme(
-  canvas: HTMLCanvasElement,
-  waveformData: WaveformData,
-  channelLabels?: string[]
-): void {
-  renderWaveform(canvas, waveformData, channelLabels);
 }

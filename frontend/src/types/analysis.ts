@@ -129,7 +129,7 @@ export interface FreeformConfig extends AnalysisBaseConfig {
 // Scenario Types
 // ============================================================================
 
-export interface ScenarioEventItem {
+interface ScenarioEventItem {
   timestamp: string;
   description: string;
 }
@@ -211,7 +211,7 @@ export interface FoleyResult {
   crowd?: FoleyCrowdChoice | null;
 }
 
-export interface SpeechEntry {
+interface SpeechEntry {
   id: string;
   timestamps: string[];
   character: string;
@@ -226,13 +226,13 @@ export interface SpeechResult {
   speechId: string;
 }
 
-export interface OrchestrateTrigger {
+interface OrchestrateTrigger {
   type: string;
   expression: string[];
   delay: number[];
 }
 
-export interface OrchestrateEntry {
+interface OrchestrateEntry {
   id: string;
   soundName: string;
   description: string;
@@ -257,7 +257,7 @@ export interface OrchestrateEntry {
   recurrence?: FoleyRecurrence | null;
 }
 
-export interface OrchestrateResult {
+interface OrchestrateResult {
   playlist: OrchestrateEntry[];
   orchestrateId: string;
 }
@@ -428,25 +428,3 @@ export interface CardAnalysisStatus {
 // ============================================================================
 // Section Props
 // ============================================================================
-
-/**
- * Analysis Section Props
- */
-export interface AnalysisSectionProps {
-  analysisConfigs: AnalysisConfig[];
-  activeTab: number;
-  isRunning: boolean;
-  analysisResult: AnalysisResult[];
-  hasGlobalModelLoaded?: boolean;
-
-  // Callbacks
-  onAddConfig: (type: CardType) => void;
-  onRemoveConfig: (index: number) => void;
-  onUpdateConfig: (index: number, updates: Partial<AnalysisConfig>) => void;
-  onSetActiveTab: (index: number) => void;
-  onRun: (index: number) => void;
-  onStop: () => void;
-  onReset: (index: number) => void;
-  onTogglePromptSelection: (configIndex: number, promptId: string) => void;
-  onSendToSoundGeneration: () => void;
-}

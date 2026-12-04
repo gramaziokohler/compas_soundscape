@@ -40,7 +40,7 @@ import { useSoundscapeStore } from '@/store/soundscapeStore';
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 /** Count source-receiver IR pairs stored on a completed simulation. */
-export function countComputedIRs(mapping: SourceReceiverIRMapping | undefined): number {
+function countComputedIRs(mapping: SourceReceiverIRMapping | undefined): number {
   if (!mapping) return 0;
   let count = 0;
   for (const receiverMap of Object.values(mapping)) {

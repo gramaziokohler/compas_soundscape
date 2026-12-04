@@ -120,8 +120,3 @@ export function captureStudySnapshot(): Promise<string | null> {
   });
   return _pending;
 }
-
-/** Last known hash without building (may be stale; null before the first build). */
-export function peekStudySnapshotHash(): string | null {
-  return _lastHash;
-}

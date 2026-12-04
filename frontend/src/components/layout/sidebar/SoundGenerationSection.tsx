@@ -21,7 +21,6 @@ import { createTtsSpeechLines } from "@/hooks/useTtsSpeechLines";
 import { apiService } from "@/services/api";
 import { useAnalysisStore, useAudioControlsStore, useSoundscapeStore, usePositionClipboardStore, useSpeckleStore, configValidationError, orchestrateInputsSignature, notifyError } from "@/store";
 import { buildSoundFilename, downloadSoundFile } from "@/utils/downloadSound";
-import { useSpeckleEngineStore } from "@/store/speckleEngineStore";
 import { useUIStore } from "@/store/uiStore";
 import { useServiceVersions } from "@/hooks/useServiceVersions";
 import { useSoundCardShortcutTargets, getPreGenPreviewKey } from "@/components/layout/sidebar/sound/useSoundCardShortcutTargets";
@@ -105,15 +104,11 @@ interface SoundCardConfig extends CardBaseConfig {
 
 export function SoundGenerationSection({
   soundConfigs,
-  activeSoundConfigTab,
   isSoundGenerating,
   onAddConfig,
-  onBatchAddConfigs,
   onRemoveConfig,
   onUpdateConfig,
   onTypeChange,
-  onSetActiveTab,
-  onGenerate,
   onGenerateSingle,
   onGenerateFiltered,
   onStopGeneration,
@@ -131,7 +126,6 @@ export function SoundGenerationSection({
   onClearLinkedEntities,
   isLinkingEntity = false,
   linkingConfigIndex = null,
-  useSpeckleViewer = false,
   onDuplicateConfig,
   onRegenerateSingle,
   onDeleteVariant,
@@ -226,8 +220,6 @@ export function SoundGenerationSection({
   const displayProgress = soundGenProgress || 'Generating Sounds...';
 
   // ── Audio controls from store ──
-  const individualSoundStates = useAudioControlsStore((s) => s.individualSoundStates);
-  const onToggleSound        = useAudioControlsStore((s) => s.toggleSound);
   const onVolumeChange       = useAudioControlsStore((s) => s.handleVolumeChange);
   const onMute               = useAudioControlsStore((s) => s.handleMute);
   const onSolo               = useAudioControlsStore((s) => s.handleSolo);
@@ -240,7 +232,6 @@ export function SoundGenerationSection({
   const onPreviewStop        = useAudioControlsStore((s) => s.handlePreviewStop);
   const iterationLinks       = useAudioControlsStore((s) => s.iterationLinks);
   const isBakingSchedule     = useAudioControlsStore((s) => s.isBakingSchedule);
-  const isDeferredCycleBakePending = useAudioControlsStore(s => s.isDeferredCycleBakePending);
   const soundLoopable         = useAudioControlsStore((s) => s.soundLoopable);
   const loopAnalysisInProgress = useAudioControlsStore((s) => s.loopAnalysisInProgress);
   const onToggleSoundLoopable = useAudioControlsStore((s) => s.toggleSoundLoopable);
@@ -818,9 +809,8 @@ export function SoundGenerationSection({
 
     // Link button rendered in the card header prefix (pre-gen and post-gen)
     const isCurrentlyLinking = isLinkingEntity && linkingConfigIndex === originalIndex;
-    const showLinkButton = canEdit && (modelEntities.length > 0 || useSpeckleViewer
-      || !!config.entities?.length
-      || (isGenerated && generatedSound?.entity_index !== undefined));
+    // The Speckle viewer is the only viewer, so linking is always offered when editing.
+    const showLinkButton = canEdit;
 
     const configEntityLabel = config.entities?.length
       ? config.entities.map((e: any) => e.name || (e.index !== undefined
@@ -1308,7 +1298,6 @@ export function SoundGenerationSection({
     getCollapsedInfo,
     muteSolo,
     modelEntities.length,
-    useSpeckleViewer,
     isLinkingEntity,
     linkingConfigIndex,
     isSoundGenerating,

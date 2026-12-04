@@ -12,7 +12,7 @@ import type { BandMetrics } from '@/lib/acoustics/band-metrics';
 import type { AcousticParameters } from '@/utils/acousticMetrics';
 import { useUIStore } from '@/store';
 
-export type IRPreviewMode = 'impulse' | 'frequency';
+type IRPreviewMode = 'impulse' | 'frequency';
 
 export interface IRPreviewLayout {
   x: number;

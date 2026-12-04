@@ -22,7 +22,7 @@ import type {
   PreflightViewMode,
 } from '@/types/simulationPreflight';
 
-export type PreviewCategoryKey = Extract<
+type PreviewCategoryKey = Extract<
   keyof PreflightFilters,
   'reflectingSide' | 'backSide' | 'closed' | 'open' | 'shell' | 'interior' | 'doubleSided' | 'skipped'
 >;

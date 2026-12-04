@@ -32,7 +32,7 @@ import type {
 type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 /** Which custom-material dialog is open (one host renders it — see CustomMaterialDialogsHost). */
-export type CustomMaterialDialog =
+type CustomMaterialDialog =
   | {
       kind: 'editor';
       /** Material being edited; omitted when creating. */

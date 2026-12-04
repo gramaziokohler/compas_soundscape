@@ -40,7 +40,7 @@ import { notifySectionError } from './errorsStore';
 const KIND = 'scene_edit';
 
 /** Index of the scene card with `sceneId`, or -1. */
-export function sceneIndexById(sceneId: string): number {
+function sceneIndexById(sceneId: string): number {
   return useAnalysisStore.getState().analysisConfigs.findIndex((c) => c.scene_id === sceneId);
 }
 

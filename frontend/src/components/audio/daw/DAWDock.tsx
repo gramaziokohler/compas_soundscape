@@ -91,7 +91,6 @@ export interface DAWDockProps {
 
 export function DAWDock({
   sounds,
-  isPlaying,
   onSeek,
   onDownload,
   onClose,

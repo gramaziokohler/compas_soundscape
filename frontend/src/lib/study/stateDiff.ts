@@ -13,7 +13,7 @@ import type { StudyJson } from '@/types/study';
  * - a node budget and a change cap stop pathological inputs.
  */
 
-export interface StudyStateChange {
+interface StudyStateChange {
   [key: string]: StudyJson;
   path: string;
   before: StudyJson;

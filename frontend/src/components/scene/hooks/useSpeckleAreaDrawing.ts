@@ -54,7 +54,6 @@ function commitDrawnArea(manager: AreaDrawingManager, area: DrawnArea, target: D
 }
 
 export function useSpeckleAreaDrawing({
-  isViewerReady,
   containerRef,
 }: {
   isViewerReady: boolean;

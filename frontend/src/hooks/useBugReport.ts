@@ -8,7 +8,7 @@ import { collectBugReportContext } from '@/lib/diagnostics/collectBugReportConte
 import { BUG_REPORT } from '@/utils/constants';
 import type { BugReportCategory, BugReportPayload } from '@/types';
 
-export type BugReportStatus = 'idle' | 'sending' | 'sent' | 'error';
+type BugReportStatus = 'idle' | 'sending' | 'sent' | 'error';
 
 interface BugReportDraft {
   description: string;

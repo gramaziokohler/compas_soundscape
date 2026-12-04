@@ -40,7 +40,7 @@ export interface MuteSoloState {
 }
 
 /** Track key of a sound: its prompt_index group, or the sound itself. */
-export function trackKeyOf(sound: MuteSoloSound): string {
+function trackKeyOf(sound: MuteSoloSound): string {
   return sound.prompt_index != null ? `p:${sound.prompt_index}` : `id:${sound.id}`;
 }
 

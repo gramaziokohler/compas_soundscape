@@ -80,7 +80,6 @@ export function ObjectExplorer({ resetAllRef, maxTreeHeight }: ObjectExplorerPro
   const {
     rootNodes = [],
     virtualItems = [],
-    expandedNodes,
     selectedObjectIds,
     toggleNodeExpansion,
     setSelection,

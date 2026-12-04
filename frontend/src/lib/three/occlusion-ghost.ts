@@ -38,7 +38,7 @@ import { OCCLUSION_GHOST } from '@/utils/constants';
 
 const SPECKLE_OVERLAY_LAYER = ObjectLayers.OVERLAY;
 
-export const OCCLUSION_GHOST_NAME = 'occlusionGhost';
+const OCCLUSION_GHOST_NAME = 'occlusionGhost';
 
 /** Material properties the ghost copies from its parent (Basic and Standard both have them). */
 interface ColoredMaterial extends THREE.Material {

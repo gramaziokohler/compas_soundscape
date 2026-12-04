@@ -3,7 +3,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { CardButton, CloseIcon } from "./Card";
 
-export type NoticeType = "error" | "warning" | "info" | "success";
+type NoticeType = "error" | "warning" | "info" | "success";
 
 interface NoticeProps {
   type: NoticeType;

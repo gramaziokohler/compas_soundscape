@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { UI_BORDER_RADIUS } from '@/utils/constants';
 
-export interface ImportSandboxSummary {
+interface ImportSandboxSummary {
   sounds: number;
   listeners: number;
   gridListeners: number;

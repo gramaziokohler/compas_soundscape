@@ -53,14 +53,8 @@ export interface FileUploadStoreState {
   // ── Upload ─────────────────────────────────────────────────────────────────
   handleUploadModel: () => Promise<void>;
 
-  // ── Misc ───────────────────────────────────────────────────────────────────
-  clearModel: () => void;
-  clearAudio: () => void;
-  setModelFile: (file: File | null) => void;
-  setModelEntities: (entities: any[]) => void;
   processGeometry: (geometry: MeshGeometry) => void;
   setSpeckleModelUrl: (url: string | null) => void;
-  setSpeckleObjectId: (id: string | null) => void;
 }
 
 export const useFileUploadStore = create<FileUploadStoreState>()(
@@ -180,21 +174,6 @@ export const useFileUploadStore = create<FileUploadStoreState>()(
         }
       },
 
-      // ── Misc ───────────────────────────────────────────────────────────────
-      clearModel: () =>
-        set(
-          { modelEntities: [], geometryData: null, modelFile: null, analysisProgress: '' },
-          false,
-          'fileUpload/clearModel',
-        ),
-
-      clearAudio: () => set({ audioFile: null }, false, 'fileUpload/clearAudio'),
-
-      setModelFile: (file) => set({ modelFile: file }, false, 'fileUpload/setModelFile'),
-
-      setModelEntities: (entities) =>
-        set({ modelEntities: entities }, false, 'fileUpload/setModelEntities'),
-
       processGeometry: (geometry) => {
         const bounds =
           geometry.vertices && geometry.vertices.length > 0
@@ -215,8 +194,6 @@ export const useFileUploadStore = create<FileUploadStoreState>()(
       setSpeckleModelUrl: (url) =>
         set({ speckleModelUrl: url }, false, 'fileUpload/setSpeckleModelUrl'),
 
-      setSpeckleObjectId: (id) =>
-        set({ speckleObjectId: id }, false, 'fileUpload/setSpeckleObjectId'),
     }),
     { name: 'fileUploadStore' },
   ),

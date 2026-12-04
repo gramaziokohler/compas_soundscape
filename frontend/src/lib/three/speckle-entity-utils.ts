@@ -80,7 +80,7 @@ function findObjectWithChain(tree: any, id: string): { node: any; chain: any[] }
  * @returns `{ treeId, applicationId, node }` or `null` when the id is unknown.
  *          `applicationId` is `undefined` when no ancestor carries one.
  */
-export function resolveStableEntityId(
+function resolveStableEntityId(
   worldTree: any,
   clickedId: string,
 ): { treeId: string; applicationId?: string; node: any } | null {
@@ -114,7 +114,7 @@ function isContainerNode(node: any): boolean {
  * joining container names with `::` to mirror the backend's layer strings
  * (e.g. `Received model::Project …::3D::3D_Möbel`).
  */
-export function computeLayerPath(chain: any[]): string {
+function computeLayerPath(chain: any[]): string {
   const names = chain
     .filter(isContainerNode)
     .map((n) => (n?.raw || n?.model?.raw)?.name as string)
@@ -176,10 +176,6 @@ function collectDescendantAabbs(node: any): THREE.Box3[] {
     boxes.push(...collectDescendantAabbs(child));
   }
   return boxes;
-}
-
-export function findNodeInWorldTree(tree: any, id: string): any {
-  return findObjectInTree(tree, id);
 }
 
 /**

@@ -29,7 +29,7 @@ import type {
 import type { SavedObjectVisibility } from '@/types/card';
 import type { SimulationAcousticSelection } from '@/types/acoustics';
 import type { GridListenerData } from '@/types/receiver';
-import type { ImpulseResponseMetadata, SourceReceiverIRMapping, ResonanceAudioConfig, ClipVariationMode, ClipVariationOverride } from '@/types/audio';
+import type { SourceReceiverIRMapping, ResonanceAudioConfig, ClipVariationMode, ClipVariationOverride } from '@/types/audio';
 import { defaultResonanceMaterials } from '@/lib/audio/utils/resonance-rooms';
 import type { AnalysisConfig, AnalysisResult, TextPromptResult } from '@/types/analysis';
 import { API_BASE_URL, AUDIO_PLAYBACK, PFFDTD, SCENE_EDIT, PYROOMACOUSTICS_DEFAULT_MAX_ORDER, PYROOMACOUSTICS_DEFAULT_PARALLEL, PYROOMACOUSTICS_DEFAULT_SIMULATION_MODE } from '@/utils/constants';

@@ -2,7 +2,7 @@
 
 export type OptionTone = 'primary' | 'warning';
 
-export interface OptionToggleItem<T extends string> {
+interface OptionToggleItem<T extends string> {
   value: T;
   label: string;
   title?: string;

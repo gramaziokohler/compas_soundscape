@@ -50,65 +50,6 @@ export interface VirtualTreeItem {
 }
 
 /**
- * Get target object IDs from Speckle data
- * Adapted from getTargetObjectIds helper
- */
-export function getTargetObjectIds(speckleData: any): string[] {
-  if (!speckleData || typeof speckleData !== 'object') {
-    return [];
-  }
-
-  const ids: string[] = [];
-
-  try {
-    // Add main ID
-    if (speckleData.id) {
-      ids.push(speckleData.id);
-    }
-
-    // Recursively get children IDs
-    if (speckleData.children && Array.isArray(speckleData.children)) {
-      speckleData.children.forEach((child: any) => {
-        ids.push(...getTargetObjectIds(child));
-      });
-    }
-  } catch (error) {
-    console.error('[getTargetObjectIds] Error extracting IDs:', error, speckleData);
-  }
-
-  return ids;
-}
-
-/**
- * Determine whether a raw Speckle node represents geometry (a surface/mesh/brep).
- */
-function isGeometryRaw(raw: any): boolean {
-  if (!raw || typeof raw !== 'object') return false;
-  const t: string = raw.speckle_type || '';
-  if (t.includes('Mesh') || t.includes('Brep')) return true;
-  if (t.includes('Objects.Geometry')) return true;
-  if (raw.displayValue) return true;
-  return false;
-}
-
-/**
- * Collect the raw Speckle IDs of all geometry (surface) descendants of a node,
- * including the node itself when it is geometry. Container/layer nodes contribute
- * only their geometry leaves — this is what acoustic material assignment keys off,
- * so assigning at a parent/layer row cascades to all child surfaces.
- */
-export function getGeometryLeafIds(raw: any): string[] {
-  const ids = new Set<string>();
-  const walk = (node: any) => {
-    if (!node || typeof node !== 'object') return;
-    if (node.id && isGeometryRaw(node)) ids.add(node.id);
-    if (Array.isArray(node.children)) node.children.forEach(walk);
-  };
-  walk(raw);
-  return Array.from(ids);
-}
-
-/**
  * An object is assignable geometry when it IS a Mesh OR HAS a `displayValue`
  * (Brep/BIM objects).
  */
@@ -249,19 +190,11 @@ export function getGeometryLeafIdsFromNode(node: any): string[] {
 }
 
 /**
- * Mesh-face counts (triangulated) per geometry leaf id under an ExplorerNode.
- * Used to total the acoustic region's mesh complexity.
- */
-export function getGeometryFaceCountMapFromNode(node: any): Map<string, number> {
-  return collectGeometryFromNode(node).faceCounts;
-}
-
-/**
  * Extract a short human-readable type from a full Speckle dotted type path.
  * "Objects.Geometry.Mesh" → "Mesh"
  * "Objects.Other.Instance:Objects.BuiltElements.Wall" → "Wall"
  */
-export function extractShortType(speckleType: string): string {
+function extractShortType(speckleType: string): string {
   if (!speckleType) return '';
   const afterColon = speckleType.includes(':') ? speckleType.split(':').pop()! : speckleType;
   const short = afterColon.split('.').pop() || '';
@@ -272,7 +205,7 @@ export function extractShortType(speckleType: string): string {
  * Get header and subheader for Speckle object display
  * Adapted from getHeaderAndSubheaderForSpeckleObject helper
  */
-export function getHeaderAndSubheader(speckleData: any, modelFileName?: string | null, isRootNode?: boolean): { header: string; subheader: string } {
+export function getHeaderAndSubheader(speckleData: any, modelFileName?: string | null, _isRootNode?: boolean): { header: string; subheader: string } {
   if (!speckleData) return { header: modelFileName || 'Unknown', subheader: '' };
 
   let name = speckleData.name || speckleData.id || 'Object';
@@ -331,13 +264,6 @@ function filterGeometryNodes(nodes: ExplorerNode[]): ExplorerNode[] {
   });
 }
 
-/**
- * Check if array contains all items from another array
- */
-export function containsAll(items: string[], container: string[]): boolean {
-  return items.every(item => container.includes(item));
-}
-
 /** Raw ids listed in a host object's `displayValue` (resolved objects or detached references). */
 function displayValueIds(raw: any): Set<string> {
   const ids = new Set<string>();
@@ -362,7 +288,7 @@ function isDisplayMeshOf(host: ExplorerNode, node: ExplorerNode): boolean {
  * `geometryHost` is the parent object (with `displayValue`) of `rootNodes`, if any.
  * Rows of its display meshes get `data.geometryRoot = geometryHost`.
  */
-export function flattenModelTree(
+function flattenModelTree(
   rootNodes: ExplorerNode[],
   expandedNodes: Set<string>,
   selectedObjectIds: string[],
@@ -576,27 +502,9 @@ export function getRootNodesForModel(worldTree: any, modelFileName?: string | nu
 }
 
 /**
- * Find object in nodes recursively
- */
-export function findObjectInNodes(nodes: ExplorerNode[], objectId: string): boolean {
-  for (const node of nodes) {
-    const nodeId = getExplorerNodeId(node);
-    if (nodeId === objectId) return true;
-
-    const children = node.model?.children || node.children;
-    if (children) {
-      if (findObjectInNodes(children as ExplorerNode[], objectId)) {
-        return true;
-      }
-    }
-  }
-  return false;
-}
-
-/**
  * Expand nodes to show a specific object
  */
-export function expandNodesToShowObject(
+function expandNodesToShowObject(
   nodes: ExplorerNode[],
   objectId: string,
   nodesToExpand: Set<string>
@@ -632,7 +540,7 @@ export function expandNodesToShowObject(
  * or a leaf is reached. The first multi-child node in each chain is also
  * expanded so its children are visible on panel open.
  */
-export function getAutoExpandedNodes(
+function getAutoExpandedNodes(
   nodes: ExplorerNode[]
 ): Set<string> {
   const result = new Set<string>();

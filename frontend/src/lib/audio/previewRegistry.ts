@@ -13,14 +13,14 @@ import type WaveSurfer from 'wavesurfer.js';
  * fires, which does not reliably stop in-flight WebAudio playback.
  *
  * A single preview key can back more than one mounted WaveSurfer at once — e.g.
- * the sound card in the Sounds step AND the same sound mirrored in the
- * EntityInfoPanel context menu. Stopping a preview must pause ALL of them, so
+ * the sound card in the Sounds step AND the same sound mirrored in a
+ * context menu. Stopping a preview must pause ALL of them, so
  * the registry keeps a list per key rather than a single instance.
  */
 const instances = new Map<string, WaveSurfer[]>();
 
 // Shared playhead per preview key. The same preview (e.g. a generated sound)
-// can be mounted in the Sounds-step card AND mirrored in the EntityInfoPanel;
+// can be mounted in the Sounds-step card AND mirrored elsewhere;
 // seeking either one must move the other, and a player that mounts later must
 // pick up the current playhead.
 const positions = new Map<string, number>();

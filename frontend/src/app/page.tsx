@@ -19,7 +19,7 @@ import { CustomMaterialDialogsHost } from "@/components/acoustics/CustomMaterial
 import { DirectivityDialogsHost } from "@/components/acoustics/DirectivityDialogsHost";
 import { useApiErrorHandler } from "@/hooks/useApiErrorHandler";
 import { useObjectSelectionPhase } from "@/hooks/useObjectSelectionPhase";
-import { buildEntityFromObjectId, resolveStableEntityId, resolveEntityByNameLayer } from "@/lib/three/speckle-entity-utils";
+import { buildEntityFromObjectId, resolveEntityByNameLayer } from "@/lib/three/speckle-entity-utils";
 import {
   useAudioControlsStore,
   useFileUploadStore,
@@ -27,7 +27,6 @@ import {
   useAnalysisStore,
   useSpeckleStore,
   useReceiversStore,
-  useModalImpactStore,
   useAcousticsSimulationStore,
   usePyroomAcousticsStore,
   useSEDStore,
@@ -52,7 +51,6 @@ import {
   clearUndoHistory,
   useModelVersionStore,
   useStudyStore,
-  useTransportTimeStore,
 } from "@/store";
 import { entityIdentities, rebaseGeometryReconciliation, type EntityReconciliation } from "@/store/geometryReconciliationUndo";
 import type { LinkReconciliationItem } from "@/store";
@@ -90,7 +88,7 @@ import { notifyPrivateWorkspaceModel } from "@/utils/workspaceNotifications";
 import { parseAuthoredSeconds } from "@/lib/audio/utils/timeline-utils";
 import { isCardInActiveScene } from "@/lib/audio/utils/mute-solo";
 import { getCameraFrontSpiralPosition } from "@/lib/three/spiral-placement";
-import type { LoadTab, SoundGenerationConfig, SoundEvent } from "@/types";
+import type { SoundGenerationConfig } from "@/types";
 import type { SoundscapeData } from "@/types/soundscape";
 import { useShareLinkActivation } from "@/hooks/useShareLinkActivation";
 import type { ListenerExpandRequest } from "@/types/receiver";
@@ -108,7 +106,7 @@ import type { SelectedGeometry, AcousticMaterial } from "@/types/materials";
 import type { AudioRenderingMode } from "@/components/audio/AudioRenderingModeSelector";
 import { buildSoundscapeSavePayload, restoreSoundscapeState, getBlobUrlSounds, buildAnalysisStateSave, restoreAnalysisState } from "@/utils/soundscape-serializer";
 import { urlToBlob } from "@/utils/dataUrl";
-import { getStoredJobs, recordInflightJob } from "@/lib/job-tracker";
+import { getStoredJobs } from "@/lib/job-tracker";
 import { ImportSandboxModal } from "@/components/scene/ImportSandboxModal";
 import { SendScenesModal } from "@/components/scene/SendScenesModal";
 import { homeStageHasWork } from "@/hooks/useHomeStageHasWork";
@@ -603,7 +601,7 @@ function HomeContent() {
     const unsubUI = useUIStore.subscribe((_state, _prev) => {
       autosaveEnabledRef.current = _state.enableAutoSave;
     });
-    const scheduleAutosave = (source?: string) => {
+    const scheduleAutosave = (_source?: string) => {
       // Read live store state instead of the render closure — this effect only
       // runs once at mount (deps=[]), so a captured `globalSpeckleData` variable
       // would be frozen at its mount-time value (null on a cold refresh) forever.
@@ -839,8 +837,6 @@ function HomeContent() {
   }, [soundGen.generatedSounds]);
 
   const analysis = useAnalysisStore();
-
-  const cardFlow = useCardFlowStore();
 
   // Speckle store — replaces SpeckleViewerContext + SpeckleSelectionModeContext
   // Values via selectors; actions are stable (getState). A whole-store read here
@@ -1149,7 +1145,6 @@ function HomeContent() {
   // Receiver spiral placement tracking — persists last camera-front position and count
   const lastReceiverCameraFrontRef = useRef<[number, number, number] | null>(null);
   const receiversAtCameraFrontRef = useRef<number>(0);
-  const modalImpact = useModalImpactStore();
   const acousticsSimulation = useAcousticsSimulationStore();
 
   // UI state — from uiStore (replaces local useState calls)
@@ -1159,8 +1154,7 @@ function HomeContent() {
     selectedIRMetadata, setSelectedIRMetadata,
     irRefreshTrigger, triggerIRRefresh,
     audioRenderingMode, setAudioRenderingMode,
-    useSpeckleViewer,
-    speckleModelUrl, setSpeckleModelUrl,
+    setSpeckleModelUrl,
     globalModelFile, setGlobalModelFile,
     globalSpeckleData, setGlobalSpeckleData,
     isUploadingGlobalModel, setIsUploadingGlobalModel,
@@ -1392,7 +1386,7 @@ function HomeContent() {
 
   // Material assignment state (NEW)
   const [selectedGeometry, setSelectedGeometry] = useState<SelectedGeometry | null>(null);
-  const [hoveredGeometry, setHoveredGeometry] = useState<SelectedGeometry | null>(null);
+  const [, setHoveredGeometry] = useState<SelectedGeometry | null>(null);
   const [modelType, setModelType] = useState<'3dm' | 'obj' | 'ifc' | null>(null);
 
   // Go to receiver state (triggers first-person view at specific receiver)
@@ -2972,18 +2966,6 @@ function HomeContent() {
 
   // Note: model upload for context cards is handled at load time (global Speckle data).
 
-  // Handle sound deletion
-  const handleDeleteSound = useCallback((soundId: string, promptIdx: number) => {
-    if (!soundGen.soundscapeData) return;
-
-    // Filter out all sounds with this prompt index
-    const updatedSounds = soundGen.soundscapeData.filter(
-      sound => (sound as any).prompt_index !== promptIdx
-    );
-
-    soundGen.setSoundscapeData(updatedSounds.length > 0 ? updatedSounds : null);
-  }, [soundGen]);
-
   // Handle sound config removal — unlinks entity color before deleting the card
   const handleRemoveSoundConfig = useCallback((index: number) => {
     // Unlink all entities from Speckle filtering before removing the config
@@ -3175,26 +3157,6 @@ function HomeContent() {
   }, [soundGen]);
 
   /**
-   * Detach sound from entity and create sound sphere
-   * Used from entity overlay link button when clicking green (linked) state
-   */
-  const handleDetachSound = useCallback((entity: any) => {
-    // Find the config linked to this entity
-    const configIndex = soundGen.soundConfigs.findIndex(config =>
-      config.entities?.some((e: any) => e.index === entity.index)
-    );
-
-    if (configIndex === -1) {
-      console.warn('[handleDetachSound] No sound config found for entity', entity.index);
-      return;
-    }
-
-    // Unlink the entity from the sound config AND update soundscape data
-    // This will create a sound sphere in ThreeScene
-    soundGen.handleDetachSoundFromEntity(configIndex);
-  }, [soundGen]);
-
-  /**
    * Wrapper for handleUpdateConfig (kept for prop compatibility)
    */
   const handleUpdateSoundConfig = useCallback((index: number, field: keyof SoundGenerationConfig, value: any) => {
@@ -3381,55 +3343,9 @@ function HomeContent() {
     setHoveredGeometry(selection);
   }, []);
 
-  // Handler: Face selected in 3D scene (NEW)
-  const handleFaceSelected = useCallback((faceIndex: number, entityIndex: number) => {
-    console.log('[Page] handleFaceSelected called:', { faceIndex, entityIndex });
-    if (faceIndex === -1) {
-      // Deselected
-      console.log('[Page] Deselecting face');
-      handleSelectGeometry(null);
-    } else if (faceIndex === -2) {
-      // Special signal: select entity instead of face (for large entities)
-      const entity = fileUpload.modelEntities.find(e => e.index === entityIndex);
-      const layerId = entity?.layer || 'Default';
-
-      const selection: SelectedGeometry = {
-        type: 'entity',
-        entityIndex,
-        layerId
-      };
-      console.log('[Page] Setting selectedGeometry (entity):', selection);
-      handleSelectGeometry(selection);
-    } else {
-      // Face selected - find the layer if applicable
-      const entity = fileUpload.modelEntities.find(e => e.index === entityIndex);
-      // Use 'Default' for entities without a layer (matches MaterialAssignmentUI grouping)
-      const layerId = entity?.layer || 'Default';
-
-      const selection: SelectedGeometry = {
-        type: 'face',
-        faceIndex,
-        entityIndex,
-        layerId
-      };
-      console.log('[Page] Setting selectedGeometry:', selection);
-      handleSelectGeometry(selection);
-    }
-  }, [fileUpload.modelEntities, handleSelectGeometry]);
-
   // Handler: Material assignment (NEW)
-  const [materialAssignments, setMaterialAssignments] = useState<Map<string, { selection: SelectedGeometry, material: AcousticMaterial | null }>>(new Map());
-
   const handleAssignMaterial = useCallback((selection: SelectedGeometry, material: AcousticMaterial | null) => {
     console.log('[Page] Material assigned:', { selection, material });
-
-    // Store assignment with a unique key (legacy - kept for compatibility)
-    const key = `${selection.type}-${selection.layerId ?? ''}-${selection.entityIndex ?? ''}-${selection.faceIndex ?? ''}`;
-    setMaterialAssignments(prev => {
-      const newMap = new Map(prev);
-      newMap.set(key, { selection, material });
-      return newMap;
-    });
 
     // Update the active simulation's faceToMaterialMap for immediate 3D coloring
     if (acousticsSimulation.activeSimulationIndex !== null) {
@@ -3535,13 +3451,6 @@ function HomeContent() {
       }
     }
   }, [audioOrchestrator, selectedIRMetadata, handleSelectIRFromLibrary]);
-
-  // Handler: Update Output Decoder (Removed - binaural is default)
-  const handleUpdateOutputDecoder = useCallback((decoder: 'binaural' | 'stereo') => {
-    // REMOVED - Output decoder toggle removed from UI
-    // Binaural (HRTF) is now the default and only option
-    console.log('[Page] Output decoder changed to:', decoder, '(binaural-only now)');
-  }, []);
 
   // Create compatibility config objects for components that still expect them
   const irState = audioOrchestrator.getIRState();
@@ -3996,7 +3905,6 @@ function HomeContent() {
     onClearLinkedEntities: handleClearLinkedEntities,
     isLinkingEntity: isLinkingEntity,
     linkingConfigIndex: linkingConfigIndex,
-    useSpeckleViewer: useSpeckleViewer,
     onDuplicateConfig: soundGen.handleDuplicateConfig,
     onRegenerateSingle: soundGen.handleRegenerateSingle,
     onDeleteVariant: soundGen.handleDeleteVariant,
@@ -4107,17 +4015,11 @@ function HomeContent() {
 
       {/* Main 3D Scene - Fixed at screen center, full size, lowest z-index */}
       <main className="absolute inset-0">
-        {/* Viewer Toggle Button - Top Left */}
-        <div className="absolute top-4 left-4 z-50">
-        </div>
-
-        {/* Toggle between Speckle Scene and Three.js Scene */}
-        {useSpeckleViewer ? (
-          // A render error in the scene shows a recovery panel instead of blanking the
-          // app; "Reload 3D view" re-mounts the scene and re-creates the viewer.
+        {/* A render error in the scene shows a recovery panel instead of blanking the
+            app; "Reload 3D view" re-mounts the scene and re-creates the viewer. */}
           <ErrorBoundary
             onError={reportSceneRenderError}
-            fallback={(error, reset) => (
+            fallback={(_error, reset) => (
               <ViewerRecoveryPanel
                 title={VIEWER_RECOVERY.RENDER_ERROR_TITLE}
                 message={VIEWER_RECOVERY.RENDER_ERROR_MESSAGE}
@@ -4215,15 +4117,6 @@ function HomeContent() {
             className="w-full h-full"
           />
           </ErrorBoundary>
-        ) : (
-          /* ThreeScene is deprecated - SpeckleScene is the default viewer */
-          <div className="w-full h-full flex items-center justify-center bg-neutral-900 text-neutral-400">
-            <div className="text-center">
-              <p className="text-lg mb-2">Three.js Viewer (Deprecated)</p>
-              <p className="text-sm">Please use SpeckleScene viewer instead.</p>
-            </div>
-          </div>
-        )}
         {/* Left side (overlays the scene) — expert wizard sidebar, or Simple-mode scene bubbles */}
         {uiMode === 'expert' ? (
           <Sidebar {...sidebarProps} />
@@ -4283,7 +4176,6 @@ function HomeContent() {
 
       {/* Right Sidebar - Acoustics + Listeners */}
       <RightSidebar
-        isVisible={useSpeckleViewer}
         uiMode={uiMode}
         onWidthChange={setRightSidebarWidth}
         // IR Library props

@@ -10,9 +10,9 @@
  * - `tag`     — a known language/dialect with no native voices (e.g. Swiss German)
  * - `unknown` — not recognised; TTS falls back to auto-detect
  */
-export type TtsLanguageMatchKind = 'custom' | 'library' | 'tag' | 'unknown';
+type TtsLanguageMatchKind = 'custom' | 'library' | 'tag' | 'unknown';
 
-export interface TtsDialect {
+interface TtsDialect {
   accent: string;
   language_code: string;
   region_code: string | null;

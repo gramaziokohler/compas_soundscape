@@ -25,16 +25,3 @@ export function hardClipCurve(drive: number): Float32Array {
   const k = 1 + drive * 8;
   return fillSymmetric((x) => Math.max(-1, Math.min(1, k * x)));
 }
-
-/** Foldback: wraps over-threshold samples back in. */
-export function foldbackCurve(drive: number): Float32Array {
-  const k = 1 + drive * 6;
-  return fillSymmetric((x) => {
-    let y = k * x;
-    while (y > 1 || y < -1) {
-      if (y > 1) y = 2 - y;
-      else y = -2 - y;
-    }
-    return y;
-  });
-}

@@ -169,24 +169,3 @@ function formatFileMetadata(metadata: AudioFileMetadata): string {
     `${metadata.mimeType})`
   ].join(' ');
 }
-
-/**
- * Validate that channel count is supported
- */
-export function validateChannelCount(channels: number): {
-  valid: boolean;
-  error?: string;
-  suggestion?: string
-} {
-  const supportedCounts = [1, 2, 4, 9, 16];
-
-  if (supportedCounts.includes(channels)) {
-    return { valid: true };
-  }
-
-  return {
-    valid: false,
-    error: `Unsupported channel count: ${channels}`,
-    suggestion: `Supported counts are: ${supportedCounts.join(', ')} (mono, stereo, FOA, SOA, TOA)`
-  };
-}

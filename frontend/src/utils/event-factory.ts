@@ -27,8 +27,8 @@ export function createSoundEventFromUpload(
   config: SoundGenerationConfig,
   url: string,
   originalIndex: number,
-  totalSounds: number,
-  geometryBounds?: any, // Kept for API compatibility; no longer used for positioning
+  _totalSounds: number,
+  _geometryBounds?: any, // Kept for API compatibility; no longer used for positioning
   idPrefix: string = 'uploaded'
 ): SoundEvent {
   // Position priority:
@@ -122,16 +122,6 @@ function createEmptyGeometry(): MeshGeometry {
     vertices: [],
     faces: [],
   };
-}
-
-/**
- * Extract filename without extension.
- *
- * @param filename - Full filename with extension
- * @returns Filename without extension
- */
-export function removeFileExtension(filename: string): string {
-  return filename.replace(/\.[^/.]+$/, "");
 }
 
 /**

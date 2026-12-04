@@ -32,7 +32,6 @@ import type { UIMode } from '@/types/sceneWorkflow';
  */
 
 interface RightSidebarProps {
-  isVisible: boolean;
   /** `simple` = bubble presentation, `expert` = classic sidebar. */
   uiMode?: UIMode;
   /** Fired during resize drag so parent can sync layout-sensitive children. */
@@ -94,7 +93,6 @@ interface RightSidebarProps {
 }
 
 export function RightSidebar({
-  isVisible,
   uiMode = 'expert',
   onWidthChange,
   // Acoustics
@@ -213,8 +211,6 @@ export function RightSidebar({
   });
 
   const listenersRatio = 1 - acousticsRatio;
-
-  if (!isVisible) return null;
 
   const bubbles = uiMode === 'simple';
 

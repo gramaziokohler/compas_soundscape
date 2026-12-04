@@ -41,7 +41,7 @@ export interface CopyMaterialsRowsOptions {
   onUpdate: (targetIndex: number, updates: Partial<SimulationConfig>) => void;
 }
 
-export function canHoldMaterials(config: SimulationConfig | undefined): boolean {
+function canHoldMaterials(config: SimulationConfig | undefined): boolean {
   return !!config && (COPY_MATERIALS.TYPES as readonly string[]).includes(config.type as MaterialCardType);
 }
 
@@ -49,18 +49,18 @@ function materialFields(config: SimulationConfig): MaterialAssignmentFields {
   return config as unknown as MaterialAssignmentFields;
 }
 
-export function countMaterialAssignments(config: SimulationConfig | undefined): number {
+function countMaterialAssignments(config: SimulationConfig | undefined): number {
   if (!config || !canHoldMaterials(config)) return 0;
   return Object.keys(materialFields(config).speckleMaterialAssignments ?? {}).length;
 }
 
 /** Display name of a simulation card (custom name, else its type label). */
-export function simulationCardName(config: SimulationConfig): string {
+function simulationCardName(config: SimulationConfig): string {
   return config.display_name || CARD_TYPE_LABELS[config.type] || 'Simulation';
 }
 
 /** Config updates that give `target` a copy of the source's material assignments. */
-export function buildMaterialCopyUpdates(
+function buildMaterialCopyUpdates(
   source: SimulationConfig,
   target: SimulationConfig,
 ): Partial<SimulationConfig> {

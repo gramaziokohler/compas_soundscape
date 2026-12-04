@@ -27,12 +27,11 @@ export function SEDWaveformPlayer({
   audioDuration,
   detectedSounds,
   hoveredSoundIndex,
-  selectedMask,
 }: SEDWaveformPlayerProps) {
   const wsRef = useRef<WaveSurfer | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
-  const [currentTime, setCurrentTime] = useState(0);
-  const [duration, setDuration] = useState(audioDuration);
+  const [, setCurrentTime] = useState(0);
+  const [duration] = useState(audioDuration);
 
   // Create blob URL once per audioFile instance
   const [audioUrl, setAudioUrl] = useState<string>('');

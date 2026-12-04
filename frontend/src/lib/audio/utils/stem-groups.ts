@@ -10,7 +10,7 @@
 import type { IterationLink } from '@/types/audio';
 
 /** Positions that quantize to the same millimetre are one stem. */
-export const STEM_POSITION_STEP_M = 0.001;
+const STEM_POSITION_STEP_M = 0.001;
 
 export interface StemEntityRef {
   bounds?: { center?: ArrayLike<number> | null } | null;

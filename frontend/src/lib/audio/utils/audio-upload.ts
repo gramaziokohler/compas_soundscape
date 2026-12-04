@@ -6,7 +6,6 @@
  */
 
 import type { SEDAudioInfo } from "@/types";
-import { AUDIO_FILE_EXTENSIONS } from '@/utils/constants';
 
 /**
  * Result from audio file upload
@@ -104,38 +103,5 @@ export function revokeAudioUrl(audioUrl: string): void {
     console.log('[Audio Upload] Revoked audio URL');
   } catch (error) {
     console.warn('[Audio Upload] Failed to revoke URL:', error);
-  }
-}
-
-/**
- * Validate if file is a supported audio format
- *
- * @param file - File to validate
- * @returns true if file appears to be audio
- */
-export function isValidAudioFile(file: File): boolean {
-  // Check MIME type first
-  if (file.type.startsWith('audio/')) {
-    return true;
-  }
-
-  // Fallback to extension check
-  const fileName = file.name.toLowerCase();
-  return AUDIO_FILE_EXTENSIONS.some(ext => fileName.endsWith(ext));
-}
-
-/**
- * Format file size for display
- *
- * @param bytes - File size in bytes
- * @returns Formatted string (e.g., "2.5 MB")
- */
-export function formatFileSize(bytes: number): string {
-  if (bytes < 1024) {
-    return `${bytes} B`;
-  } else if (bytes < 1024 * 1024) {
-    return `${(bytes / 1024).toFixed(1)} KB`;
-  } else {
-    return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   }
 }

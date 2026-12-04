@@ -32,7 +32,7 @@ export interface ModelVersionImpactRequest {
 
 export type ModelVersionObjectStatus = 'changed' | 'added' | 'removed' | 'below_tolerance';
 
-export interface ModelVersionObjectChange {
+interface ModelVersionObjectChange {
   over_tolerance: boolean;
   kind: 'moved' | 'rotated' | 'scaled' | 'reshaped';
   moved_m: number;
@@ -55,13 +55,13 @@ export interface ModelVersionObjectImpact {
   change: ModelVersionObjectChange | null;
 }
 
-export interface ModelVersionRegionTotals {
+interface ModelVersionRegionTotals {
   object_count: number;
   area_m2: number;
   bounding_volume_m3: number;
 }
 
-export interface ModelVersionPlacement {
+interface ModelVersionPlacement {
   id: string;
   status: 'outside' | 'inside_object';
   object_name?: string | null;

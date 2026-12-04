@@ -25,14 +25,6 @@ export interface SpeckleLayerInfo {
 }
 
 /**
- * Material assignment linking object ID to material ID
- */
-export interface SpeckleMaterialAssignment {
-  objectId: string;
-  materialId: string;
-}
-
-/**
  * Color group for FilteringExtension.setUserObjectColors
  */
 export interface ObjectColorGroup {

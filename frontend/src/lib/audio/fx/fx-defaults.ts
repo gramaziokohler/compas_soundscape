@@ -25,11 +25,11 @@ import {
   STABLE_AUDIO_DEFAULT_DURATION_PADDING_SEC,
 } from '@/utils/constants';
 
-export function newFxInstanceId(): string {
+function newFxInstanceId(): string {
   return `fx_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
 }
 
-export function defaultEqBands(): EqBand[] {
+function defaultEqBands(): EqBand[] {
   return [
     { type: 'highpass', freq: 40, gain: 0, q: 0.7, enabled: true },
     { type: 'lowshelf', freq: 120, gain: 0, q: 0.7, enabled: true },
@@ -40,7 +40,7 @@ export function defaultEqBands(): EqBand[] {
   ];
 }
 
-export const FX_DEFAULTS = {
+const FX_DEFAULTS = {
   eq: (): EqParams => ({ bands: defaultEqBands() }),
   clean: (): CleanParams => ({ highpassHz: 20, lowpassHz: 20000 }),
   gate: (): GateParams => ({ thresholdDb: -40, attackMs: 2, holdMs: 40, releaseMs: 80 }),
@@ -81,7 +81,7 @@ function stableAudioParams(): StableAudioParams {
   };
 }
 
-export function defaultParamsFor(type: FxType): FxInstance['params'] {
+function defaultParamsFor(type: FxType): FxInstance['params'] {
   return FX_DEFAULTS[type]();
 }
 
@@ -121,18 +121,6 @@ export function createDefaultInstance(type: FxType): FxInstance {
 
 export function emptyFxChain(): FxChain {
   return { instances: [], regions: [], outputGainDb: 0 };
-}
-
-export function cloneFxChain(chain: FxChain): FxChain {
-  return {
-    instances: chain.instances.map((inst) => ({
-      ...inst,
-      instanceId: newFxInstanceId(),
-      params: structuredClone(inst.params),
-    })) as FxChain['instances'],
-    regions: chain.regions?.map((r) => ({ ...r })),
-    outputGainDb: chain.outputGainDb,
-  };
 }
 
 /** Deep-clone a chain but keep instance ids (used when restoring from a SoundEvent). */

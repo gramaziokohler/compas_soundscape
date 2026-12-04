@@ -5,7 +5,6 @@
  * chosen output device / sound card:
  *
  * - the primary AudioOrchestrator AudioContext (soundscape playback)
- * - the ModalImpactSynthesizer AudioContext (modal impact playback)
  * - each WaveSurfer preview instance (card previews)
  *
  * A single target can be pinned to a different device with
@@ -66,11 +65,6 @@ async function applyToTarget(target: OutputDeviceTarget, deviceId: string): Prom
     console.warn('[output-device] setSinkId failed:', error);
     return false;
   }
-}
-
-/** Current selected device id (AUDIO_OUTPUT.DEFAULT_DEVICE_ID when unset). */
-export function getOutputDeviceId(): string {
-  return currentDeviceId;
 }
 
 /** Route every registered output target to `deviceId` (default when unset). */

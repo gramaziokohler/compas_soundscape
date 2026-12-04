@@ -57,7 +57,6 @@ function SpinnerIcon() {
 
 export function SoundResultContent({
   generatedSound,
-  index,
   variants,
   selectedVariantIdx,
   isPreviewPlaying,

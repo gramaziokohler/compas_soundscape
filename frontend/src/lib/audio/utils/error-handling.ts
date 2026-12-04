@@ -11,16 +11,11 @@ import type { AmbisonicOrder } from '@/types/audio';
 /**
  * Audio error types
  */
-export enum AudioErrorType {
+enum AudioErrorType {
   IR_LOAD_FAILED = 'ir_load_failed',
-  IR_DECODE_FAILED = 'ir_decode_failed',
   UNSUPPORTED_CHANNEL_COUNT = 'unsupported_channel_count',
-  HRTF_LOAD_FAILED = 'hrtf_load_failed',
   AMBISONIC_ORDER_UNSUPPORTED = 'ambisonic_order_unsupported',
-  MODE_INITIALIZATION_FAILED = 'mode_initialization_failed',
-  AUDIO_CONTEXT_FAILED = 'audio_context_failed',
-  SOURCE_CREATION_FAILED = 'source_creation_failed',
-  DECODER_FAILED = 'decoder_failed'
+  MODE_INITIALIZATION_FAILED = 'mode_initialization_failed'
 }
 
 /**
@@ -37,7 +32,7 @@ export interface AudioError {
 /**
  * Create audio error
  */
-export function createAudioError(
+function createAudioError(
   type: AudioErrorType,
   message: string,
   originalError?: Error,
@@ -70,19 +65,6 @@ export function handleIRLoadFailure(error: Error): AudioError {
 }
 
 /**
- * Handle IR decode failure
- */
-export function handleIRDecodeFailure(error: Error): AudioError {
-  return createAudioError(
-    AudioErrorType.IR_DECODE_FAILED,
-    'Failed to decode impulse response audio data. The file may be corrupted.',
-    error,
-    'Reverting to Anechoic mode',
-    AudioMode.ANECHOIC
-  );
-}
-
-/**
  * Handle unsupported channel count
  */
 export function handleUnsupportedChannelCount(channels: number): AudioError {
@@ -92,19 +74,6 @@ export function handleUnsupportedChannelCount(channels: number): AudioError {
     undefined,
     'Please provide an IR file with 1, 2, 4, 9, or 16 channels. Falling back to Anechoic mode.',
     AudioMode.ANECHOIC
-  );
-}
-
-/**
- * Handle HRTF load failure
- */
-export function handleHRTFLoadFailure(error: Error): AudioError {
-  return createAudioError(
-    AudioErrorType.HRTF_LOAD_FAILED,
-    'Failed to load HRTF data. Using fallback basic panning.',
-    error,
-    'Binaural audio will use simplified spatialization',
-    undefined // No mode fallback, just degraded quality
   );
 }
 
@@ -136,58 +105,6 @@ export function handleModeInitializationFailure(
     'Reverting to Anechoic mode',
     AudioMode.ANECHOIC
   );
-}
-
-/**
- * Handle audio context failure
- */
-export function handleAudioContextFailure(error: Error): AudioError {
-  return createAudioError(
-    AudioErrorType.AUDIO_CONTEXT_FAILED,
-    'Failed to create Web Audio context. Your browser may not support spatial audio.',
-    error,
-    'Please try a different browser or check audio permissions',
-    undefined
-  );
-}
-
-/**
- * Handle source creation failure
- */
-export function handleSourceCreationFailure(sourceId: string, error: Error): AudioError {
-  return createAudioError(
-    AudioErrorType.SOURCE_CREATION_FAILED,
-    `Failed to create audio source: ${sourceId}`,
-    error,
-    'Check audio buffer format and try again',
-    undefined
-  );
-}
-
-/**
- * Handle decoder failure
- */
-export function handleDecoderFailure(error: Error): AudioError {
-  return createAudioError(
-    AudioErrorType.DECODER_FAILED,
-    'Binaural decoder initialization failed.',
-    error,
-    'Using direct stereo output without HRTF',
-    undefined
-  );
-}
-
-/**
- * Format error for user display
- */
-export function formatErrorForUser(error: AudioError): string {
-  let message = error.message;
-  
-  if (error.recoveryAction) {
-    message += `\n\n${error.recoveryAction}`;
-  }
-  
-  return message;
 }
 
 /**

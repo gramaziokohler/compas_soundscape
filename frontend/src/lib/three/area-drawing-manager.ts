@@ -19,7 +19,6 @@ import {
   chooseProjectionAxes,
   projectPolygonTo2D,
   triangulatePolygon2D,
-  computePolygonBounds,
 } from './polygon-utils';
 
 // ============================================================================
@@ -74,7 +73,6 @@ export class AreaDrawingManager {
 
   // Preview objects during drawing
   private previewLine: THREE.Line | null = null;
-  private previewPoints: THREE.Points | null = null;
   private previewFill: THREE.Mesh | null = null;
   private cursorPoint: THREE.Mesh | null = null;
 
@@ -970,7 +968,6 @@ export class AreaDrawingManager {
     }
 
     this.previewLine = null;
-    this.previewPoints = null;
     this.previewFill = null;
     this.cursorPoint = null;
   }

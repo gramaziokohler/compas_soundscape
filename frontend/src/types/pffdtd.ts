@@ -81,7 +81,7 @@ export interface PffdtdJobResult {
 
 // ─── Field outputs (results JSON `field` block) ──────────────────────────────
 
-export interface PffdtdFieldAnimation {
+interface PffdtdFieldAnimation {
   /** int8 file [frames * ny * nx]; value = q / 127 * vmax. */
   file: string;
   frames: number;
@@ -89,7 +89,7 @@ export interface PffdtdFieldAnimation {
   vmax: number;
 }
 
-export interface PffdtdFieldSource {
+interface PffdtdFieldSource {
   source_id: string;
   /**
    * float32 file [ny * nx] on the plane, dB strength G, NaN outside. Only in
@@ -102,7 +102,7 @@ export interface PffdtdFieldSource {
   animation: PffdtdFieldAnimation | null;
 }
 
-export interface PffdtdFieldVolumeSource {
+interface PffdtdFieldVolumeSource {
   source_id: string;
   /** float32 file [nz * ny * nx], dB strength G, NaN outside. */
   spl_volume_file: string | null;
@@ -268,7 +268,7 @@ export interface PffdtdVoxelProblem {
   radius_m?: number;
 }
 
-export interface PffdtdVoxelMaterial {
+interface PffdtdVoxelMaterial {
   index: number;
   /** Solver material name (m000, …). */
   name: string;

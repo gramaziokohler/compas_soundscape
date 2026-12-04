@@ -44,29 +44,6 @@ function getApiBaseUrl(): string {
 
 export const API_BASE_URL = getApiBaseUrl();
 
-// API Endpoints
-export const SED_ANALYZE_ENDPOINT = `${API_BASE_URL}/api/analyze-sound-events`;
-export const PYROOMACOUSTICS_API_URL = `${API_BASE_URL}/api/pyroomacoustics`;
-
-// ============================================================================
-// Sidebar Tab Configuration
-// ============================================================================
-
-/**
- * Available sidebar tabs - used throughout the application
- * Keep in sync with ActiveTab type in types/index.ts
- */
-export const SIDEBAR_TABS = {
-  TEXT: 'text',
-  SOUND: 'sound',
-  ACOUSTICS: 'acoustics',
-  LISTENERS: 'listeners',
-  SETTINGS: 'settings',
-} as const;
-
-/** Type for sidebar tab values */
-export type SidebarTabValue = typeof SIDEBAR_TABS[keyof typeof SIDEBAR_TABS];
-
 // ============================================================================
 // UI Design System - Unified Color Palette
 // ============================================================================
@@ -185,16 +162,6 @@ export const UI_BORDER_RADIUS = {
   FULL: 9999, // Fully rounded (circles, pills)
 } as const;
 
-// Opacity Values
-export const UI_OPACITY = {
-  DISABLED: 0.4,
-  HOVER: 0.8,
-  BACKDROP: 0.8,     // For overlay backgrounds (80%)
-  BACKDROP_LIGHT: 0.95, // For light overlays (95%)
-  MUTED: 0.5,
-  SUBTLE: 0.2,
-} as const;
-
 // Spacing (in pixels, use Tailwind classes in components)
 export const UI_SPACING = {
   XS: 4,
@@ -217,7 +184,7 @@ export const UI_FONT_SIZE = {
 } as const;
 
 // Line Thickness (for borders, strokes)
-export const UI_LINE_THICKNESS = {
+const UI_LINE_THICKNESS = {
   THIN: 1,      // Default borders
   MEDIUM: 2,    // Emphasized borders (PRIMARY)
   THICK: 3,     // Strong emphasis
@@ -242,14 +209,6 @@ export const UI_TRANSITIONS = {
 // ============================================================================
 // UI Design System - Component Specific
 // ============================================================================
-
-// Checkboxes
-export const UI_CHECKBOX = {
-  SIZE: 16,                  // Width and height (w-4 h-4)
-  BORDER_RADIUS: UI_BORDER_RADIUS.SM,
-  FOCUS_RING_WIDTH: 2,       // focus:ring-2
-  // Accent color: use Tailwind class `accent-primary` in components
-} as const;
 
 // Cards and Panels
 export const UI_CARD = {
@@ -385,21 +344,6 @@ export const IMAGE_PREVIEW = {
 /** Text input / textarea look shared by dialog forms. */
 export const FORM_FIELD_CLASS =
   'w-full px-2 py-1 text-xs bg-secondary-lighter text-foreground border border-secondary-light focus:outline-none focus:border-primary transition-colors';
-
-// Overlays (3D Scene UI)
-export const UI_OVERLAY = {
-  BACKDROP_BLUR: "8px",      // backdrop-blur-sm
-  BORDER_RADIUS: UI_BORDER_RADIUS.MD,
-  BORDER_WIDTH: UI_LINE_THICKNESS.THIN,
-  PADDING: UI_SPACING.MD,
-  MIN_WIDTH: "200px",
-  WIDTH: "230px",            // Standard width for all overlays (Sound UI and Entity UI)
-  MARGIN: 200,               // Margin for overlay positioning
-  BOTTOM_OFFSET: 6,          // Bottom offset in Tailwind units
-  RIGHT_OFFSET: 6,           // Right offset in Tailwind units
-  GAP: 20,                   // Gap between stacked overlays (in pixels)
-  VERTICAL_STACK_OFFSET: 230, // Offset when stacking Entity UI above Sound UI (EntityBox ~110px + GAP 20px + clearance ~130px)
-} as const;
 
 // Sidebar breadcrumb right-click menu — lists the sibling cards at a parent
 // section level and re-scopes the current child section without changing step.
@@ -591,28 +535,7 @@ export const UI_HELPER_HINT = {
 // when the DAW timeline panel is hidden. Replaced by DAWTimeline when shown.
 // Chrome mirrors the top-center SceneViewModeToolbar so both read as one system.
 
-// Material Assignment UI
-export const MAX_FACES_FOR_EXPANSION = 10; // Maximum number of faces before disabling entity expansion
 export const MAX_FACES_FOR_LAYER_AUTO_EXCLUDE = 1000; // Auto-exclude layers with more than this many faces in new simulations
-
-// Validation Messages
-export const UI_VALIDATION = {
-  PADDING: "8px",            // p-2
-  BORDER_RADIUS: UI_BORDER_RADIUS.MD,
-  BORDER_WIDTH: UI_LINE_THICKNESS.THIN,
-  FONT_SIZE: UI_FONT_SIZE.XS,
-  ICON_SIZE: 16,             // w-4 h-4
-} as const;
-
-// Vertical Tabs (Icon-based sidebar navigation)
-export const UI_VERTICAL_TABS = {
-  WIDTH: 30,                 // w-12 - tab button width
-  HEIGHT: 40,                // h-8 - tab button height
-  ICON_SIZE: 17,             // w-6 h-6 - icon dimensions
-  INDICATOR_WIDTH: 3,        // w-1 - active indicator bar width
-  INDICATOR_HEIGHT: 32,      // h-8 - active indicator bar height
-  BORDER_RADIUS: UI_BORDER_RADIUS.FULL, // Rounded indicator
-} as const;
 
 // Right Sidebar (Object Explorer)
 export const UI_RIGHT_SIDEBAR = {
@@ -825,11 +748,6 @@ export const CROWD_CATALOG_SOUNDS: ReadonlyArray<{ name: string; url: string; ca
 // These values match the backend's position calculation logic
 // Used to space sounds evenly when no bounding box is provided
 export const DUPLICATE_POSITION_OFFSET = 1.5;  // Offset for duplicated sound sphere (meters)
-export const DEFAULT_POSITION_SPACING = 5;    // Spacing multiplier for x-axis
-export const DEFAULT_POSITION_OFFSET = 1.5;   // Offset multiplier for x-axis
-export const DEFAULT_POSITION_Y = 1;          // Default Y position
-export const DEFAULT_POSITION_Z = 0;          // Default Z position
-export const EAR_HEIGHT = 2.0;                 // Average human ear height for sound placement + ground thickness
 
 // Spiral Placement (for sound spheres and receivers within bounding box)
 export const SPIRAL_PLACEMENT = {
@@ -846,7 +764,7 @@ export const AUDIO_MODEL_TANGOFLUX = "tangoflux";
 export const AUDIO_MODEL_AUDIOLDM2 = "audioldm2";
 export const AUDIO_MODEL_ELEVENLABS = "elevenlabs";
 export const AUDIO_MODEL_SA3 = "stable-audio-3";
-export const AUDIO_MODEL_TTS = "gemini-tts";
+const AUDIO_MODEL_TTS = "gemini-tts";
 export const DEFAULT_AUDIO_MODEL = AUDIO_MODEL_ELEVENLABS;
 
 // Stable Audio 3 (small-sfx) — text-to-audio plus the FX restyle/inpaint effect.
@@ -855,12 +773,6 @@ export const STABLE_AUDIO_MODES = {
   INPAINT: "inpaint",
   EXTEND: "extend",
 } as const;
-export type StableAudioMode = (typeof STABLE_AUDIO_MODES)[keyof typeof STABLE_AUDIO_MODES];
-export const STABLE_AUDIO_MODE_LABELS: Record<StableAudioMode, string> = {
-  [STABLE_AUDIO_MODES.RESTYLE]: "Restyle",
-  [STABLE_AUDIO_MODES.INPAINT]: "Inpaint",
-  [STABLE_AUDIO_MODES.EXTEND]: "Extend",
-};
 // Stable Audio 3 uses the app-wide diffusion steps (advanced settings) and its
 // own guidance (model CFG scale), restrained to [0, 1] with 0.9 recommended.
 export const STABLE_AUDIO_DEFAULT_STEPS = 25;
@@ -870,9 +782,6 @@ export const STABLE_AUDIO_GUIDANCE_MAX = 1;
 export const STABLE_AUDIO_GUIDANCE_STEP = 0.05;
 export const STABLE_AUDIO_DEFAULT_STRENGTH = 0.9;
 export const STABLE_AUDIO_DEFAULT_DURATION_PADDING_SEC = 6;
-export const STABLE_AUDIO_DEFAULT_SAMPLER = "pingpong";
-export const STABLE_AUDIO_SAMPLERS = ["pingpong", "euler", "rk4", "dpmpp"] as const;
-export const STABLE_AUDIO_MAX_INPAINT_REGIONS = 8;
 export const STABLE_AUDIO_EXTEND_DEFAULT_SECONDS = 10;
 // = backend STABLE_AUDIO_MAX_DURATION_S: small-sfx generates at most 120 s (its 5,292,032-sample window).
 export const STABLE_AUDIO_EXTEND_MAX_SECONDS = 120;
@@ -907,8 +816,8 @@ export const PROMPT_INFLUENCE_STEP = 0.05;
 // All Gemini 2.5 and older models were removed.
 export const LLM_MODEL_GEMINI_FLASH = "gemini-3.8-flash";
 export const LLM_MODEL_GEMINI_PRO = "gemini-3.1-pro-preview";
-export const LLM_MODEL_OPENAI = "openai";
-export const LLM_MODEL_ANTHROPIC = "anthropic";
+const LLM_MODEL_OPENAI = "openai";
+const LLM_MODEL_ANTHROPIC = "anthropic";
 
 // Latest Flash model is the default.
 export const DEFAULT_LLM_MODEL = LLM_MODEL_GEMINI_FLASH;
@@ -932,15 +841,14 @@ export const AUDIO_MODEL_NAMES: Record<string, string> = {
 
 export const AUDIO_MODEL_DESCRIPTIONS: Record<string, string> = {
   [AUDIO_MODEL_TANGOFLUX]: "Slow, high-quality text-to-audio generation",
-  [AUDIO_MODEL_AUDIOLDM2]: "Alternative model with different characteristics",
   [AUDIO_MODEL_ELEVENLABS]: "Industry standard Cloud-based sound effects via ElevenLabs (not free)",
   [AUDIO_MODEL_SA3]: "Fast, mid-quality text-to-audio generation. Also powers the Restyle / Inpaint FX effect",
 };
 
 // Gemini TTS models — keys must match backend TTS_MODEL_* constants.
 // Gemini 3.8 TTS only (2.5 and 3.1-preview removed).
-export const TTS_MODEL_GEMINI_FLASH = "gemini-3.8-flash-tts";
-export const TTS_MODEL_GEMINI_FLASH_LITE = "gemini-3.8-flash-lite-tts";
+const TTS_MODEL_GEMINI_FLASH = "gemini-3.8-flash-tts";
+const TTS_MODEL_GEMINI_FLASH_LITE = "gemini-3.8-flash-lite-tts";
 export const TTS_AVAILABLE_MODELS = [
   TTS_MODEL_GEMINI_FLASH,
   TTS_MODEL_GEMINI_FLASH_LITE,
@@ -1036,7 +944,7 @@ export const TTS_LANGUAGE = {
  * the authoritative lookup — do NOT match against `TTS_VOICES[].label` (which is
  * e.g. "Alex (Friendly)" and never equals the bare character name "Alex").
  */
-export const TTS_CHARACTER_VOICES: Record<string, string> = {
+const TTS_CHARACTER_VOICES: Record<string, string> = {
   Chloe: "Kore",
   Felix: "Fenrir",
   Max: "Puck",
@@ -1094,9 +1002,9 @@ export const LLM_MODEL_NAMES: Record<string, string> = {
 };
 
 // Provider keys — must match backend LLM_PROVIDER_* constants
-export const LLM_PROVIDER_GOOGLE    = "google";
-export const LLM_PROVIDER_OPENAI    = "openai";
-export const LLM_PROVIDER_ANTHROPIC = "anthropic";
+const LLM_PROVIDER_GOOGLE    = "google";
+const LLM_PROVIDER_OPENAI    = "openai";
+const LLM_PROVIDER_ANTHROPIC = "anthropic";
 
 // Maps each model key to its provider key
 export const LLM_MODEL_TO_PROVIDER: Record<string, string> = {
@@ -1189,15 +1097,9 @@ export const AUDIO_PLAYBACK = {
 
 // Model File Extensions
 export const MODEL_FILE_EXTENSIONS = ['.obj', '.stl', '.ifc', '.3dm', '.gltf', '.glb', '.fbx'];
-export const ACCEPT_FILE_TYPES = ".obj,.stl,.ifc,.3dm";
 
 // Audio File Extensions
 export const AUDIO_FILE_EXTENSIONS = ['.wav', '.mp3', '.ogg', '.flac', '.m4a', '.aac', '.wma'];
-export const AUDIO_UPLOAD_EXTENSIONS = ['.wav', '.mp3', '.ogg', '.flac', '.m4a', '.aac'];
-
-// Combined Accept String for File Input
-export const FILE_INPUT_ACCEPT_STRING = '.obj,.stl,.ifc,.3dm,.wav,.mp3,.flac,.ogg,.m4a';
-export const BROWSE_FILE_TYPE_HINT = '(.obj, .stl, .ifc, .3dm, .wav, .mp3)';
 
 // ============================================================================
 // Text Generation Configuration
@@ -1379,25 +1281,6 @@ export const UI_INTERVAL_SLIDER = {
   LOOP_TEXT: 'Loop',
   MIN_LABEL: '0',
   MAX_LABEL: '300'
-} as const;
-
-// Auralization Audio Processing Constants
-// These values ensure physically accurate auralization while preventing digital clipping
-export const AURALIZATION_LIMITER = {
-  // Limiter threshold in dB (close to 0dBFS for minimal intervention)
-  THRESHOLD_DB: -0.5,
-  
-  // Knee curve (0 = hard/brick-wall limiting for transparency)
-  KNEE_DB: 0,
-  
-  // Compression ratio (20:1 = essentially infinite, true limiting)
-  RATIO: 20,
-  
-  // Attack time in seconds (1ms = fast response to prevent clipping)
-  ATTACK_SEC: 0.001,
-  
-  // Release time in seconds (100ms = natural recovery)
-  RELEASE_SEC: 0.1
 } as const;
 
 // Impulse Response UI Configuration
@@ -1602,49 +1485,6 @@ export const BACKGROUND_AUTO_LEVEL = {
   DEFAULT_DBFS: -42,         // Scene without any event
   REFERENCE_DISTANCE_M: 1,   // Point-source falloff reference (1/r beyond it, as AnechoicMode)
   FALLBACK_LISTENER_DISTANCE_M: 3, // Event distance used when the scene has no listener/receiver
-} as const;
-
-
-
-// ============================================================================
-// Stereo Speaker Configuration (for Stereo IR Mode)
-// ============================================================================
-export const STEREO_SPEAKER = {
-  // Standard stereo speaker positions (ITU-R BS.775 recommendation)
-  // ±30° azimuth from listener front, horizontal plane
-  LEFT_AZIMUTH_RAD: Math.PI / 6,     // 30° in radians (left front)
-  RIGHT_AZIMUTH_RAD: -Math.PI / 6,   // -30° in radians (right front)
-  
-  // Left/Right speaker positions in degrees
-  LEFT_AZIMUTH_DEG: 30,              // 30° left
-  RIGHT_AZIMUTH_DEG: -30,            // 30° right
-  
-  // Elevation (horizontal plane)
-  ELEVATION_RAD: 0,                  // 0° elevation
-  
-  // Reference distance from listener
-  REFERENCE_DISTANCE: 1.5,           // 1.5 meters (typical near-field monitoring)
-  
-  // Gain compensation for L+R summing
-  // -3dB per channel to prevent clipping when both channels are combined
-  LR_GAIN_COMPENSATION_DB: -3,       // -3dB per channel
-  LR_GAIN_COMPENSATION_LINEAR: Math.pow(10, -3 / 20), // ≈ 0.707 (√2/2)
-  
-  // Interpretation modes
-  MODE: {
-    BINAURAL: 'binaural' as const,    // Direct stereo playback (pre-spatialized)
-    SPEAKER: 'speaker' as const        // L/R split + ambisonic encoding at ±30°
-  }
-} as const;
-
-
-// IR format constants
-export const IR_FORMAT = {
-  MONO: "mono",
-  BINAURAL: "binaural",
-  FOA: "foa",
-  SOA: "soa",
-  TOA: "toa"
 } as const;
 
 // ============================================================================
@@ -1952,31 +1792,11 @@ export const IR_PREVIEW_PANEL = {
   MARGIN: 8,
 } as const;
 
-
-// ============================================================================
-// Three.js Scene Configuration
-// ============================================================================
-
-// Lighting
-export const SCENE_LIGHTING = {
-  AMBIENT_INTENSITY: 1.2,
-  PRIMARY_DIRECTIONAL_INTENSITY: 0.6,
-  SECONDARY_DIRECTIONAL_INTENSITY: 0.4
-} as const;
-
-// Grid
-export const SCENE_GRID = {
-  SIZE: 20,
-  DIVISIONS: 20,
-} as const;
-
 // ============================================================================
 // Homepage sandbox (pre-Speckle local room)
 // ============================================================================
 /** Reserved soundscape id for homepage work that has no Speckle model. Not a URL param. */
 export const SANDBOX_MODEL_ID = 'local';
-/** Model-id prefix of a saved Homepage (no-model) project (backend utils/file_operations.py). */
-export const HOME_PROJECT_PREFIX = 'home-';
 
 // ============================================================================
 // Send scenes to another model (model pill menu → SendScenesModal)
@@ -2034,42 +1854,6 @@ export const HOME_STAGE = {
     /** Longest frame gap (ms) integrated in one step, so a background-tab resume doesn't jump. */
     MAX_FRAME_DELTA_MS: 100,
   },
-} as const;
-
-// Arctic Theme
-export const ARCTIC_THEME = {
-  MATERIAL_ROUGHNESS: 0.5,
-  GEOMETRY_OPACITY: 0.5  // Slightly transparent geometry (70% opacity)
-} as const;
-
-// Scene Fog Configuration (atmospheric depth effect)
-export const SCENE_FOG = {
-  // Exponential fog density (lower = less dense, more gradual)
-  DENSITY: 0.015,            // Subtle atmospheric effect
-  DENSITY_STRONG: 0.03,      // More pronounced fog
-
-  // Linear fog parameters (alternative to exponential)
-  NEAR: 10,                  // Distance where fog starts
-  FAR: 100,                  // Distance where fog is fully opaque
-
-  // Enabled by default
-  ENABLED: true,
-} as const;
-
-// Scene Environment Configuration (for textured materials)
-export const SCENE_ENVIRONMENT = {
-  // Ambient occlusion intensity
-  AO_INTENSITY: 0.5,
-
-  // Environment map intensity (for reflective materials)
-  ENV_MAP_INTENSITY: 0.8,
-
-  // Tone mapping exposure
-  TONE_MAPPING_EXPOSURE: 1.2,
-
-  // Ground plane
-  GROUND_ROUGHNESS: 0.9,
-  GROUND_METALNESS: 0.1,
 } as const;
 
 // Camera
@@ -2318,13 +2102,6 @@ export const GUMBALL = {
   ANGLE_UNIT: '°',
 } as const;
 
-export const GRID_RECEIVERS = {
-  DEFAULT_GRID_SPACING: 0.5, // Meters between receivers
-  MIN_GRID_SPACING: 0.1,
-  MAX_GRID_SPACING: 5,
-  DEFAULT_GRID_SIZE: 9,
-} as const;
-
 export const GRID_LISTENER_CONFIG = {
   DEFAULT_X_SPACING: 2,     // m
   DEFAULT_Y_SPACING: 2,     // m
@@ -2393,7 +2170,7 @@ export const SOURCE_LEVEL = {
 // ============================================================================
 
 // Standard SVG namespace (used in all SVG elements)
-export const SVG_XMLNS = "http://www.w3.org/2000/svg";
+const SVG_XMLNS = "http://www.w3.org/2000/svg";
 
 // Common SVG properties for icons
 export const SVG_ICON_PROPS = {
@@ -2403,88 +2180,6 @@ export const SVG_ICON_PROPS = {
   STROKE_WIDTH: "2",
   STROKE_LINECAP: "round" as const,
   STROKE_LINEJOIN: "round" as const
-} as const;
-
-// ============================================================================
-// Tailwind CSS Class Constants (for programmatic usage)
-// ============================================================================
-// Note: These are for when you need to construct classes dynamically in TypeScript.
-// For static JSX, use Tailwind classes directly.
-
-// Common text size classes
-export const TAILWIND_TEXT_SIZE = {
-  XS: "text-xs",      // 0.75rem (12px) - Most common for labels, small text
-  SM: "text-sm",      // 0.875rem (14px) - Common for body text
-  BASE: "text-base",  // 1rem (16px) - Default size
-  LG: "text-lg",      // 1.125rem (18px)
-  XL: "text-xl"       // 1.25rem (20px)
-} as const;
-
-// Common border radius classes
-export const TAILWIND_ROUNDED = {
-  NONE: "rounded-none",
-  SM: "rounded",      // 0.25rem (4px)
-  MD: "rounded-md",   // 0.375rem (6px) - Most common
-  LG: "rounded-lg",   // 0.5rem (8px)
-  FULL: "rounded-full" // Circular
-} as const;
-
-// Common padding combinations (horizontal/vertical)
-export const TAILWIND_PADDING = {
-  XS: "px-1 py-0.5",   // Minimal padding
-  SM: "px-2 py-1",     // Small padding (very common)
-  MD: "px-3 py-2",     // Medium padding (common for inputs)
-  LG: "px-4 py-2",     // Large padding (common for buttons)
-  XL: "px-5 py-2",     // Extra large padding
-  BUTTON_SM: "px-3 py-1.5",  // Small button padding
-  BUTTON_MD: "px-4 py-2",    // Medium button padding (most common)
-  BUTTON_LG: "px-6 py-3"     // Large button padding
-} as const;
-
-// Common gap classes (flex/grid spacing)
-export const TAILWIND_GAP = {
-  XS: "gap-1",   // 0.25rem (4px)
-  SM: "gap-2",   // 0.5rem (8px) - Very common
-  MD: "gap-3",   // 0.75rem (12px)
-  LG: "gap-4",   // 1rem (16px)
-  XL: "gap-6"    // 1.5rem (24px)
-} as const;
-
-// Common transition classes
-export const TAILWIND_TRANSITION = {
-  COLORS: "transition-colors",           // Most common
-  ALL: "transition-all",                 // Transitions all properties
-  DEFAULT: "transition-all duration-200" // With duration
-} as const;
-
-// ============================================================================
-// Utility Configuration
-// ============================================================================
-
-// Audio Channel Names
-export const AUDIO_CHANNEL_NAMES = {
-  MONO: "Mono",
-  STEREO: "Stereo",
-  QUAD: "Quad (4-ch)",
-  FOA: "Ambisonic FOA (4-ch)",
-  TOA: "Ambisonic TOA (16-ch)"
-} as const;
-
-// Stereo Channel Labels
-export const STEREO_CHANNEL_LABELS = ['L', 'R'];
-
-// Audio Info Formatting
-export const DURATION_PRECISION_PLACES = 3;
-export const CONFIDENCE_PRECISION_PERCENT = 0.1;
-export const AMPLITUDE_PRECISION_PLACES = 0.1;
-
-// ============================================================================
-// Audio Volume Configuration
-// ============================================================================
-export const AUDIO_VOLUME = {
-  MUTED: 0,
-  FULL: 1,
-  DEFAULT: 0.8
 } as const;
 
 // ============================================================================
@@ -2499,86 +2194,6 @@ export const UI_TIMING = {
 
 /** Debounce (ms) before a per-user Advanced Settings change is pushed to the server. */
 export const USER_PREFERENCES_SAVE_DEBOUNCE_MS = 800;
-
-// ============================================================================
-// Modal Impact Sound Synthesis Configuration
-// ============================================================================
-
-// Impact Sound Parameters
-export const IMPACT_SOUND = {
-  // Duration
-  DEFAULT_DURATION: 2.0,           // Default impact sound duration (seconds)
-  MIN_DURATION: 0.5,               // Minimum duration (seconds)
-  MAX_DURATION: 5.0,               // Maximum duration (seconds)
-  
-  // Damping
-  DEFAULT_DAMPING_RATIO: 0.02,     // Default structural damping (2% - typical for metals)
-  MIN_DAMPING_RATIO: 0.001,        // Minimum damping (0.1% - very resonant)
-  MAX_DAMPING_RATIO: 0.2,          // Maximum damping (20% - heavily damped)
-  
-  // Material-specific damping ratios
-  DAMPING_RATIOS: {
-    steel: 0.01,        // 1% - highly resonant
-    aluminum: 0.015,    // 1.5%
-    concrete: 0.05,     // 5% - more damped
-    wood: 0.03,         // 3%
-    glass: 0.008,       // 0.8% - very resonant
-  },
-  
-  // Excitation (impact characteristics)
-  EXCITATION_DURATION: 0.002,      // Impact pulse duration (2ms - typical for hard impact)
-  EXCITATION_ATTACK: 0.0001,       // Attack time for impact pulse (0.1ms)
-  
-  // Mode amplitude distribution
-  MODE_AMPLITUDE_DECAY: 0.7,       // Exponential decay factor for higher modes
-  FUNDAMENTAL_AMPLITUDE: 1.0,      // Amplitude of fundamental mode
-  
-  // Impact location influence
-  POSITION_INFLUENCE_STRENGTH: 0.5, // How much impact position affects mode amplitudes (0-1)
-  
-  // Synthesis
-  SAMPLE_RATE: AUDIO_SAMPLE_RATE,  // Uses global audio sample rate
-  MAX_MODES_TO_SYNTHESIZE: 20,     // Maximum number of modes to include in synthesis
-  MIN_MODE_AMPLITUDE: 0.01,        // Minimum mode amplitude to include (1%)
-  
-  // Output
-  OUTPUT_GAIN: 0.3,                // Master output gain
-  NORMALIZATION_TARGET: 0.9,       // Target peak amplitude for normalization
-} as const;
-
-// Impact Material Presets (for UI selection)
-export const IMPACT_MATERIALS = {
-  steel: { name: 'Steel', damping: 0.01 },
-  aluminum: { name: 'Aluminum', damping: 0.015 },
-  concrete: { name: 'Concrete', damping: 0.05 },
-  wood: { name: 'Wood', damping: 0.03 },
-  glass: { name: 'Glass', damping: 0.008 },
-} as const;
-
-// ============================================================================
-// Sound State Defaults
-// ============================================================================
-export const SOUND_STATE_DEFAULT = 'stopped' as const;
-
-// ============================================================================
-// UI Layout Configuration
-// ============================================================================
-
-// Timeline Layout
-export const TIMELINE_LAYOUT = {
-  BOTTOM_OFFSET_PX: 20,
-  SIDEBAR_HORIZONTAL_OFFSET_PX: 150, // Horizontal gap between timeline edges and sidebars
-  SIDEBAR_WIDTH_PX: 48,
-  CONTENT_WIDTH_PX: 400,
-  MAX_WIDTH_PX: 1000,
-} as const;
-
-// Playback Controls
-export const PLAYBACK_CONTROLS = {
-  HORIZONTAL_OFFSET: "calc(50% + 192px)",
-  BUTTON_PADDING: "px-4 py-1.5",
-  CONTROLS_PADDING: "px-4 py-2",
-} as const;
 
 // ============================================================================
 // Audio Timeline Configuration
@@ -2610,7 +2225,6 @@ export const HOME_IMPORT = {
   TIMELINE_STEP_SECONDS: 30,
 } as const;
 
-
 // ============================================================================
 // Scenario Sound-Scene Timeline Configuration
 // Per-scenario DAW timeline length (seconds) — a scenario card sets its own,
@@ -2628,34 +2242,6 @@ export const SCENARIO_PEOPLE = {
   DEFAULT: 5,
   MIN: 0,
   MAX: 20,
-} as const;
-
-// ============================================================================
-// WaveSurfer Enhanced Timeline Configuration
-// ============================================================================
-export const WAVESURFER_TIMELINE = {
-  // WaveSurfer visual config
-
-  CURSOR_WIDTH: 2,
-  TOTAL_HEIGHT: 250,                 // Total height of the timeline tracks area in px
-  TRACK_HEIGHT: 35,                  // Waveform height per track
-  ITERATION_HEIGHT: 25,              // Height for each iteration waveform
-
-  // Waveform rendering — low-resolution for performance (larger bars = fewer canvas ops)
-  BAR_WIDTH: 4,
-  BAR_GAP: 2,
-  BAR_RADIUS: 2,
-
-  // Timeline plugin config
-  TIME_INTERVAL: 10,                 // Time markers every 15s
-  PRIMARY_LABEL_INTERVAL: 30,        // Bold labels every 30s
-
-  // Track layout
-  TRACK_SPACING: 5,
-
-  // Width calculation
-  PIXELS_PER_SECOND: 10,              // Pixels per second — fixed (no zoom)
-  MIN_WIDTH: 420,                    // Minimum component width (keeps header controls readable)
 } as const;
 
 // ============================================================================
@@ -2716,110 +2302,9 @@ export const DAW_CLIP_TRIM = {
   MIN_DURATION_MS: 100,
 } as const;
 
-
 // ============================================================================
 // Audio Mode Configuration & UI
 // ============================================================================
-
-/**
- * Audio mode descriptions for UI display
- * Maps AudioMode enum values to human-readable descriptions
- */
-export const AUDIO_MODE_DESCRIPTIONS = {
-  no_ir_resonance: {
-    name: 'ShoeBox Acoustics',
-    shortName: 'ShoeBox',
-    description: 'Google Resonance Audio with synthetic room acoustics',
-    details: 'High-quality spatial audio with early reflections and reverb simulation.',
-    dof: '6 DOF',
-    requiresReceiver: false,
-    requiresIR: false,
-    icon: '🏛️',
-  },
-  anechoic: {
-    name: 'No Acoustics',
-    shortName: 'No Acoustics',
-    description: 'Dry source with ambisonic encoding and binaural decoding',
-    details: 'Clean spatial audio without reflections. Supports FOA/SOA/TOA.',
-    dof: '6 DOF',
-    requiresReceiver: false,
-    requiresIR: false,
-    icon: '🎵',
-  },
-  ambisonic_ir: {
-    name: 'IR Convolution',
-    shortName: 'IR Mode',
-    description: 'Impulse response convolution with binaural decoding',
-    details: 'Supports Mono (1ch), Stereo (2ch), FOA (4ch), SOA (9ch), and TOA (16ch) IRs.',
-    dof: '3 DOF',
-    requiresReceiver: true,
-    requiresIR: true,
-    icon: '🌐',
-  },
-} as const;
-
-/**
- * Ambisonic order configuration
- */
-export const AMBISONIC_ORDER_INFO = {
-  1: {
-    name: 'FOA',
-    fullName: 'First Order Ambisonics',
-    channels: 4,
-    description: 'Basic spatial resolution, lower CPU usage',
-    icon: '🔵',
-  },
-  2: {
-    name: 'SOA',
-    fullName: 'Second Order Ambisonics',
-    channels: 9,
-    description: 'Medium spatial resolution, moderate CPU usage',
-    icon: '🟢',
-  },
-  3: {
-    name: 'TOA',
-    fullName: 'Third Order Ambisonics',
-    channels: 16,
-    description: 'High spatial resolution, higher CPU usage',
-    icon: '🟣',
-  },
-} as const;
-
-/**
- * Audio mode UI configuration
- */
-export const AUDIO_MODE_UI = {
-  // Mode selector
-  SELECTOR_HEIGHT: 48,
-  SELECTOR_GAP: 8,
-  BUTTON_PADDING_X: 12,
-  BUTTON_PADDING_Y: 8,
-
-  // Status display
-  STATUS_UPDATE_INTERVAL_MS: 100,
-  STATUS_FADE_IN_MS: 200,
-  STATUS_FADE_OUT_MS: 300,
-
-  // IR management
-  IR_FILE_MAX_SIZE_MB: 100,
-  IR_SUPPORTED_FORMATS: ['.wav', '.flac', '.ogg'],
-  IR_SUPPORTED_CHANNEL_COUNTS: [1, 2, 4, 9, 16],
-
-  // Transition animations
-  MODE_TRANSITION_FADE_MS: 100,
-  BUTTON_HOVER_TRANSITION_MS: 150,
-} as const;
-
-/**
- * Audio warnings and notices
- */
-export const AUDIO_WARNINGS = {
-  RECEIVER_REQUIRED: '⚠️ IR mode requires a receiver to be placed in the scene',
-  HRTF_UNAVAILABLE: '⚠️ HRTF data unavailable - using basic panning',
-  IR_INVALID_CHANNELS: '⚠️ Unsupported channel count for IR',
-  ORDER_UNSUPPORTED: '⚠️ Ambisonic order not supported by browser',
-  MODE_INIT_FAILED: '⚠️ Audio mode initialization failed',
-} as const;
 
 /** Distance threshold (meters) above which a source/receiver is flagged as not at its simulation position */
 export const SIMULATION_POSITION_THRESHOLD = 0.2;
@@ -2849,12 +2334,6 @@ export const PYROOMACOUSTICS_SIMULATION_MODE_NAMES = {
   [SIMULATION_OUTPUT_TOA]: "TOA (16-ch)",
 } as const;
 
-// Simulation Mode Descriptions (for tooltips/UI help)
-export const PYROOMACOUSTICS_SIMULATION_MODE_DESCRIPTIONS = {
-  [PYROOMACOUSTICS_SIMULATION_MODE_MONO]: "Single omnidirectional microphone. Supports both ISM and ray tracing.",
-  [PYROOMACOUSTICS_SIMULATION_MODE_FOA]: "B-format Ambisonics using directivity patterns (W=omni, Y/Z/X=fig-8). Supports ISM and hybrid ray tracing.",
-} as const;
-
 // Default Simulation Settings
 export const PYROOMACOUSTICS_DEFAULT_MAX_ORDER = 2; // Default image-source (ISM) reflection order
 export const PYROOMACOUSTICS_DEFAULT_RAY_TRACING = true; // Default ray tracing state
@@ -2865,8 +2344,6 @@ export const PYROOMACOUSTICS_DEFAULT_SIMULATION_MODE = PYROOMACOUSTICS_SIMULATIO
 export const PYROOMACOUSTICS_MAX_ORDER_MIN = 0; // Direct path only
 export const PYROOMACOUSTICS_MAX_ORDER_MAX = 20; // Maximum reflection order
 
-// Ray Tracing Configuration (displayed when enabled)
-export const PYROOMACOUSTICS_RAY_TRACING_RECOMMENDED_MAX_ORDER = 3; // Recommended when using ray tracing
 export const PYROOMACOUSTICS_RAY_TRACING_N_RAYS = 10000; // Default number of rays
 export const PYROOMACOUSTICS_RAY_TRACING_N_RAYS_MIN = 1000; // Minimum number of rays
 export const PYROOMACOUSTICS_RAY_TRACING_N_RAYS_MAX = 50000; // Maximum number of rays
@@ -3175,12 +2652,6 @@ export const PFFDTD_VISUALS = {
 export const DEFAULT_SPEED_OF_SOUND = 343; // m/s
 export const SPEED_OF_SOUND_MIN = 300;
 export const SPEED_OF_SOUND_MAX = 400;
-
-// Viewer display defaults
-export const VIEWER_DEFAULT_SHOW_LABEL_SPRITES = true;
-export const VIEWER_DEFAULT_HOVERING_HIGHLIGHT = true;
-export const VIEWER_DEFAULT_SHOW_SOUND_SPHERES = true;
-export const VIEWER_DEFAULT_SHOW_SCENE_LISTENERS = true;
 
 // ============================================================================
 // Area Drawing Constants (polygon drawing on 3D surfaces)
@@ -3641,9 +3112,6 @@ export const FPS_CONTROLS: readonly FpsControlDef[] = [
   { label: 'Go to the nearest listener that way', keys: 'Shift + Arrow keys' },
   { label: 'Exit first-person', keys: 'Esc' },
 ];
-
-/** One-time hints (hooks/useOneTimeHint.ts) — localStorage key prefix, per user. */
-export const ONE_TIME_HINT_STORAGE_PREFIX = 'soundisblue-hint-seen:';
 
 /** First-time FPS help popup (components/scene/FpsHelpPopup.tsx). */
 export const FPS_HELP_POPUP = {

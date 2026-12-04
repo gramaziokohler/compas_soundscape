@@ -5,7 +5,6 @@ import { attachOcclusionGhost } from "@/lib/three/occlusion-ghost";
 import { getCssColorHex, trimDisplayName } from '@/utils/utils';
 import { createLabelSprite, disposeLabelSprite, updateLabelSprite, computeLabelWorldHeight } from "@/lib/three/label-sprite-factory";
 import { updateDraggableMeshes, disposeMeshes } from "@/lib/three/draggable-mesh-manager";
-// import { calculateSpiralPositions } from "@/lib/three/spiral-placement"; // Bounding-box placement removed
 import { calculateCameraFrontSpiralPositions } from "@/lib/three/spiral-placement";
 import { SPIRAL_PLACEMENT } from "@/utils/constants";
 import type { SoundEvent } from "@/types";
@@ -16,7 +15,6 @@ import { resolveSoundAudioUrl } from "@/lib/audio/utils/resolve-sound-url";
 import { orderVariants } from "@/lib/audio/utils/variant-sound-id";
 import { syncDirectionIndicator } from "@/lib/three/sound-direction-indicator";
 import { SceneReloadTracker, type SceneReloadProgress } from "@/lib/three/scene-reload-tracker";
-// import type { BoundingBoxBounds } from "@/lib/three/BoundingBoxManager"; // Bounding-box placement removed
 
 /**
  * Data shape expected by updateDraggableMeshes for sound spheres.
@@ -61,7 +59,6 @@ export interface EntitySurfaceInfo {
 export class SoundSphereManager {
   private scene: THREE.Scene;
   private soundSpheresGroup: THREE.Group;
-  private listener: THREE.AudioListener;
 
   // Audio Orchestrator integration
   private audioOrchestrator: AudioOrchestrator | null;
@@ -168,13 +165,12 @@ export class SoundSphereManager {
 
   constructor(
     scene: THREE.Scene,
-    listener: THREE.AudioListener,
+    _listener: THREE.AudioListener,
     audioOrchestrator?: AudioOrchestrator | null,
-    audioContext?: AudioContext | null,
+    _audioContext?: AudioContext | null,
     parentGroup?: THREE.Group
   ) {
     this.scene = scene;
-    this.listener = listener;
     this.audioOrchestrator = audioOrchestrator || null;
     this.audioLoader = new THREE.AudioLoader();
 
@@ -225,8 +221,7 @@ export class SoundSphereManager {
     soundscapeData: SoundEvent[] | null,
     selectedVariants: { [key: number]: number },
     scaleForSounds: number,
-    auralizationConfig: AuralizationConfig,
-    // bounds?: BoundingBoxBounds | null, // Bounding-box placement removed — camera-based only
+    _auralizationConfig: AuralizationConfig,
     cameraFrontPosition?: THREE.Vector3 | null,
     entitySurfaceInfo?: EntitySurfaceInfo
   ): Map<string, [number, number, number]> {
@@ -503,15 +498,6 @@ export class SoundSphereManager {
     }
     // Bounding-box spiral fallback removed — camera-front is always the placement origin.
     // If cameraFrontPosition is unavailable, sounds fall through to their backend event position.
-    // else if (bounds && hasNewMeshSounds) {
-    //   const allSpiralPositions = calculateSpiralPositions(bounds, meshSounds.length);
-    //   meshSounds.forEach((soundEvent, index) => {
-    //     if (!this.spherePositions.has(soundEvent.id)) {
-    //       const v = allSpiralPositions[index];
-    //       spiralPositionMap.set(soundEvent.id, [v.x, v.y, v.z]);
-    //     }
-    //   });
-    // }
 
     // Prepare mesh data with resolved positions (priority: stored > spiral > event position)
     // Track newly placed positions so the caller can sync them back to React state

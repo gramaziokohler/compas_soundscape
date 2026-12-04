@@ -72,7 +72,7 @@ export interface SoundscapeSoundConfig {
 }
 
 /** Serializable orchestration metadata (parametric trigger links). */
-export interface SoundscapeOrchestrateMeta {
+interface SoundscapeOrchestrateMeta {
   orchestrateId: string;
   entryId: string;
   trigger: { type: string; expression: string[]; delay: number[] };
@@ -304,13 +304,13 @@ export interface SoundscapeSimulationConfig {
 }
 
 /** Per-card Resonance (ShoeBox) room persisted with a simulation card. */
-export interface SoundscapeResonanceRoom {
+interface SoundscapeResonanceRoom {
   bounds: { min: number[]; max: number[] } | null;
   materials: { left: string; right: string; front: string; back: string; down: string; up: string };
 }
 
 /** ShoeBox Acoustics room configuration (global, legacy — read on load, no longer written) */
-export interface SoundscapeResonanceAudioConfig {
+interface SoundscapeResonanceAudioConfig {
   enabled: boolean;
   ambisonic_order?: number;
   room_dimensions: { width: number; height: number; depth: number };

@@ -33,11 +33,6 @@ export function gridHeatmapsOf(result: unknown): GridHeatmapEntry[] {
   return Array.isArray(grids) ? (grids as GridHeatmapEntry[]) : [];
 }
 
-/** The receiver id of a grid's point, as the run's pairs name it. */
-export function gridPointReceiverId(gridId: string, index: number): string {
-  return `${gridId}-${index}`;
-}
-
 /** Band choice: the single number (`GRID_HEATMAP.BROADBAND`) or an index into the document's bands. */
 export type GridHeatmapBand = typeof GRID_HEATMAP.BROADBAND | number;
 

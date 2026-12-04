@@ -79,7 +79,7 @@ export function useSpeckleBoundingBoxGumball({
       pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     };
 
-    const getControlPointer = (e: PointerEvent, button: number) =>
+    const getControlPointer = (_e: PointerEvent, button: number) =>
       ({ x: pointer.x, y: pointer.y, button } as PointerEvent);
 
     const moveDraggedFace = (bounds: BoundingBoxBounds, normal: THREE.Vector3, delta: number): BoundingBoxBounds => {

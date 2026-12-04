@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useMemo, useCallback, type ChangeEvent } from 'react';
 import { toPng } from 'html-to-image';
 import type { AnalyzeModelConfig, AnalysisConfig } from '@/types/analysis';
-import { useSpeckleStore, useAnalysisStore, useUIStore, runWithoutUndo, rebaseUndoHistory } from '@/store';
+import { useSpeckleStore, useUIStore, runWithoutUndo, rebaseUndoHistory } from '@/store';
 import { getRootNodesForModel } from '@/hooks/useSpeckleTree';
 import { DashedAddButton } from '@/components/ui/DashedAddButton';
 import { ContextMenu } from '@/components/ui/ContextMenu';

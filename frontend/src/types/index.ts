@@ -1,80 +1,42 @@
 // Import card types
-import type { CardType, CardBaseConfig, CardState, CardProps, CardHeaderProps, CardButtonBarProps, CardExecutionState, ProgressLane, SavedObjectVisibility } from './card';
-export type { CardType, CardBaseConfig, CardState, CardProps, CardHeaderProps, CardButtonBarProps, CardExecutionState, ProgressLane, SavedObjectVisibility };
+import type { CardType, CardBaseConfig, ProgressLane } from './card';
+export type { CardType, CardBaseConfig, ProgressLane };
 export { CARD_TYPE_LABELS } from './card';
 
 // Import and re-export Speckle Scene types
-import type { SpeckleSceneProps, SpeckleGeometryNode, RenderStyle, ModelLoadPhase, ModelLoadProgress } from './speckle-scene';
-export type { SpeckleSceneProps, SpeckleGeometryNode, RenderStyle, ModelLoadPhase, ModelLoadProgress };
+import type { RenderStyle, ModelLoadPhase, ModelLoadProgress } from './speckle-scene';
+export type { RenderStyle, ModelLoadPhase, ModelLoadProgress };
 
 // Import and re-export SED types
-import type { SEDAudioInfo, DetectedSound, SEDAnalysisResult, SEDAnalysisOptions, SEDUIState, UseSEDReturn } from './sed';
-export type { SEDAudioInfo, DetectedSound, SEDAnalysisResult, SEDAnalysisOptions, SEDUIState, UseSEDReturn };
+import type { SEDAudioInfo, DetectedSound, SEDAnalysisOptions } from './sed';
+export type { SEDAudioInfo, DetectedSound, SEDAnalysisOptions };
 
 // Import and re-export Receiver types
-import type { ReceiverData, ReceiverOverlay, GridListenerData } from './receiver';
-export type { ReceiverData, ReceiverOverlay, GridListenerData };
+import type { ReceiverData, GridListenerData } from './receiver';
+export type { ReceiverData, GridListenerData };
 
 // Import and re-export source directivity types
 import type {
   SoundDirectivity,
-  DirectivityRecord,
-  DirectivityInspectResult,
-  DirectivityPreview,
-  DirectivityImportStatus,
 } from './directivity';
-export type { SoundDirectivity, DirectivityRecord, DirectivityInspectResult, DirectivityPreview, DirectivityImportStatus };
+export type { SoundDirectivity };
 
 // Import and re-export Analysis types
 import type {
-  AudioAnalysisConfig,
-  TextAnalysisConfig,
   AnalysisConfig,
-  TextPromptResult,
   AnalysisResult,
-  AnalysisSectionProps,
-  SpeechResult,
-  OrchestrateResult,
-  OrchestrateEntry,
-  ScenarioSource,
 } from './analysis';
 export type {
-  AudioAnalysisConfig,
-  TextAnalysisConfig,
   AnalysisConfig,
-  TextPromptResult,
   AnalysisResult,
-  AnalysisSectionProps,
-  SpeechResult,
-  OrchestrateResult,
-  OrchestrateEntry,
-  ScenarioSource,
 };
 
 // Import and re-export Acoustics types
 import type {
-  AcousticSimulationMode,
-  SimulationState,
-  BaseSimulationConfig,
-  ResonanceSimulationConfig,
-  ResonanceRoom,
-  ResonanceRoomBounds,
-  PyroomAcousticsSimulationConfig,
-  PffdtdSimulationConfig,
-  SimulationConfig,
-  SimulationTabProps
+  SimulationConfig
 } from './acoustics';
 export type {
-  AcousticSimulationMode,
-  SimulationState,
-  BaseSimulationConfig,
-  ResonanceSimulationConfig,
-  ResonanceRoom,
-  ResonanceRoomBounds,
-  PyroomAcousticsSimulationConfig,
-  PffdtdSimulationConfig,
-  SimulationConfig,
-  SimulationTabProps
+  SimulationConfig
 };
 
 // Type Definitions
@@ -85,7 +47,7 @@ export interface MeshGeometry {
 }
 
 // Speckle upload response
-export interface SpeckleUploadData {
+interface SpeckleUploadData {
   model_id: string;
   version_id: string;
   file_id: string;
@@ -148,21 +110,6 @@ export interface SoundEvent {
   directivity?: SoundDirectivity;
 }
 
-export interface UIOverlay {
-  promptKey: string;
-  promptIdx: number;
-  x: number;
-  y: number;
-  visible: boolean;
-  userHidden?: boolean; // User-toggled visibility (separate from camera visibility)
-  soundId: string;
-  displayName: string;
-  variants: SoundEvent[];
-  selectedVariantIdx: number;
-  isEntityLinked?: boolean; // Flag indicating this overlay is linked to an entity (no sphere, no drag)
-  distance?: number; // Distance from camera to sound source in meters
-}
-
 export interface EntityData {
   index: number;
   type: string;
@@ -198,15 +145,6 @@ export interface SoundEntity {
   /** Foley fallback position used when viewer can't resolve bounds */
   foleyPosition?: [number, number, number];
   [key: string]: any;
-}
-
-export interface EntityOverlay {
-  x: number;
-  y: number;
-  visible: boolean;
-  entity: EntityData;
-  soundOverlay?: UIOverlay; // Optional sound overlay data when entity has linked sound
-  linkedPromptIndex?: number; // Prompt index of linked sound (if any)
 }
 
 export interface SoundGenerationConfig {
@@ -356,27 +294,12 @@ export interface FinishedSimulation {
 export type SoundState = 'playing' | 'paused' | 'stopped';
 
 // Per-user preferences (Advanced Settings)
-import type { UserPreferences, ListenerOrientation } from './preferences';
-export type {
-  TtsLanguageMatchKind,
-  TtsDialect,
-  TtsCustomVoice,
-  TtsDialectsResponse,
-  TtsLanguageMatch,
-  TtsCustomVoiceCreateRequest,
-} from './ttsLanguage';
-export type { UserPreferences, ListenerOrientation };
+import type { UserPreferences } from './preferences';
+export type { UserPreferences };
 
 // Import SidebarTabValue from constants for single source of truth
-import type { SidebarTabValue } from '@/utils/constants';
 
-/** Active sidebar tab - uses SidebarTabValue from constants */
-export type ActiveTab = SidebarTabValue;
 export type LoadTab = 'sample' | 'upload';
-
-// Sound generation mode types - deprecated, use CardType instead
-/** @deprecated Use CardType instead */
-export type SoundGenerationMode = 'text-to-audio' | 'upload' | 'library' | 'sample-audio';
 
 // Library search types
 export interface LibrarySearchResult {
@@ -387,7 +310,7 @@ export interface LibrarySearchResult {
   score: number;
 }
 
-export interface LibrarySearchState {
+interface LibrarySearchState {
   isSearching: boolean;
   results: LibrarySearchResult[];
   selectedSound: LibrarySearchResult | null;
@@ -395,26 +318,6 @@ export interface LibrarySearchState {
 }
 
 // Simulation geometry preflight types
-export type {
-  SimulationEngine,
-  SimulationMeshSettings,
-  PreflightSeverity,
-  PreflightIssue,
-  PreflightFaceClass,
-  PreflightSeedStatus,
-  PreflightSeed,
-  PreflightLoop,
-  PreflightLeakRay,
-  PreflightBlockedPath,
-  PreflightStats,
-  PreflightPayload,
-  PreflightJobResult,
-  PreflightViewMode,
-  PreflightFilters,
-  PreflightRunStatus,
-  PreflightEntry,
-} from './simulationPreflight';
-export { PREFLIGHT_FACE_CLASS } from './simulationPreflight';
 
 // In-app bug reports
 export type {
@@ -428,60 +331,17 @@ export type {
 } from './bugReport';
 
 // Research-study interaction logging
-export type {
-  StudyJson,
-  StudyPayload,
-  StudyFeatures,
-  StudyConfig,
-  StudyEvent,
-  StudyEventBatch,
-  StudySnapshotUpload,
-  StudyMomentCreate,
-  StudyMomentNote,
-  StudyListenerKind,
-  StudyListenerState,
-  StudyIntentKind,
-  StudyIntentPrompt,
-  StudyPromptedByListening,
-} from './study';
 
 // Send sound scenes to another model
-export type { SendScenesRequest, SendScenesResponse, SendTargetEntry } from './sceneTransfer';
-export type {
-  PffdtdStatus,
-  PffdtdSettings,
-  PffdtdJobResult,
-  PffdtdFieldBlock,
-  PffdtdFieldSource,
-  PffdtdFieldVolume,
-  PffdtdFieldVolumeSource,
-  PffdtdSlice,
-  PffdtdSliceAxis,
-  PffdtdTexelGrid,
-  PffdtdResultsJson,
-  PffdtdVoxelPreviewPayload,
-  PffdtdVoxelPreviewJobResult,
-  PffdtdVoxelPoints,
-  PffdtdVoxelProblem,
-  PffdtdOverlayKind,
-} from './pffdtd';
 export * from './share';
 export * from './sceneEdit';
 
 // Import and re-export diagnostics types
 import type {
   AudioMemoryStats, SoundLightStats, RendererStats, AudioContextHealth,
-  PerformanceSupport, PerformanceSample, PerformanceMetricId, MeterLevel, ClientDiagnosticEvent,
+  PerformanceSample, PerformanceMetricId, MeterLevel, ClientDiagnosticEvent,
 } from './diagnostics';
 export type {
   AudioMemoryStats, SoundLightStats, RendererStats, AudioContextHealth,
-  PerformanceSupport, PerformanceSample, PerformanceMetricId, MeterLevel, ClientDiagnosticEvent,
+  PerformanceSample, PerformanceMetricId, MeterLevel, ClientDiagnosticEvent,
 };
-export type {
-  GridHeatmapDocument,
-  GridHeatmapEntry,
-  GridHeatmapParameter,
-  GridPointIRResponse,
-  GridPointIRState,
-  GridPointParameters,
-} from './gridHeatmap';

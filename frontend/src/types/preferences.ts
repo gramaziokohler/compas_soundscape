@@ -6,7 +6,7 @@
  * between the two. Every field is optional so a patch may be partial.
  */
 
-export interface ListenerOrientation {
+interface ListenerOrientation {
   x: number;
   y: number;
   z: number;

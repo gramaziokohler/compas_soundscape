@@ -5,7 +5,7 @@ import { Power } from "lucide-react";
 import { SIMPLE_MODE } from "@/utils/constants";
 import { useCanEdit } from "@/hooks/useCanEdit";
 
-export type BubbleStatus = "idle" | "queued" | "running" | "error";
+type BubbleStatus = "idle" | "queued" | "running" | "error";
 /** Accent family: primary (scenes, simulations) or listener (the listener card color). */
 export type BubbleTone = "primary" | "listener";
 
