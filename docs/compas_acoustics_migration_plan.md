@@ -45,7 +45,7 @@ and re-checked after every major change.
 ## 0. Setup and housekeeping
 
 1. **Save the roadmap**: copy the full migration plan (everything under "Roadmap" below) to
-   `C:\Users\soundisblue\repos\compas_soundscape\docs\compas_acoustics_migration_plan.md`
+   `C:\Users\soundisblue\repos\soundisblue\docs\compas_acoustics_migration_plan.md`
    (not committed), and add a memory pointer to it and to the fork.
 2. **Clone** `https://github.com/bouiz/compas_acoustics` to `C:\Users\soundisblue\repos\compas_acoustics`,
    add `upstream` = `gramaziokohler/compas_acoustics`, check out `hil-d24-1-benchmark`, and create

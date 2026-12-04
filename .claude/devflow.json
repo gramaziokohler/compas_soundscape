@@ -17,7 +17,7 @@
     "prod": {
       "match": { "user": "soundisblue" },
       "role": "prod+dev",
-      "summary": "PRODUCTION host soundisblue.com: services via nssm + `soundisblue` CLI (deploy/PRODUCTION.md); never run uvicorn/workers by hand, never `pip install -r`; also used for agent dev. C:/Users/soundisblue/repos/compas_soundscape IS the supervisor's deploy checkout (plain `git pull` of master): never switch its branch or leave local commits or edits in it; develop in a separate clone or worktree",
+      "summary": "PRODUCTION host soundisblue.com: services via nssm + `soundisblue` CLI (deploy/PRODUCTION.md); never run uvicorn/workers by hand, never `pip install -r`; also used for agent dev. C:/Users/soundisblue/repos/soundisblue IS the supervisor's deploy checkout (plain `git pull` of master): never switch its branch or leave local commits or edits in it; develop in a separate clone or worktree",
       "paths": {
         "python-backend": "C:/Users/soundisblue/miniconda3/envs/soundisblue/python.exe",
         "python-sa3": "C:/Users/soundisblue/miniconda3/envs/soundisblue-sa3/python.exe",
@@ -52,7 +52,7 @@
   "git": {
     "protectedBranches": ["master", "main"],
     "prAssignee": "bouiz",
-    "deployNote": "Pushing or merging into compas_soundscape master deploys to production (soundisblue.com) within one supervisor poll."
+    "deployNote": "Pushing or merging into soundisblue master deploys to production (soundisblue.com) within one supervisor poll."
   },
   "gates": {
     "typecheck": {

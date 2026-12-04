@@ -123,7 +123,7 @@ found), without the GPU:
 CPU-only unit tests: `python -m pytest tests/benchmarks/bras/test_bras_units.py tests/benchmarks/bras/test_bras_animation_units.py tests/benchmarks/bras/test_bras_ga_units.py`.
 `test_ground_plane_reflection` (GPU) checks the hemi-anechoic floor against an image source.
 
-## 4. Outputs: `../compas_soundscape_benchmarks/bras/<scene>/f<fmax>/`
+## 4. Outputs: `../soundisblue_benchmarks/bras/<scene>/f<fmax>/`
 
 A sibling folder of the repository, so runs and caches stay out of git (`BRAS_OUTPUT_ROOT` moves
 it; `_cache/` holds the directivity balloons and the loudspeaker phase).
@@ -166,7 +166,7 @@ it; `_cache/` holds the directivity balloons and the loudspeaker phase).
   report flags the run *NOT edge-clean*. At 2.5 kHz on 8.9 GB usable, 10 of the 13 scenes are clean
   (8 of them on a coarser grid, 9.3-10.9 points per wavelength); RS2_1m_rigid and RS2_2m_rigid miss
   5-10 % of the free air, and RS3 (100 ms window: about 17 m on every face) cannot be clean.
-  On the RS7 check (RS7 at 3 m vs a clean domain, `../compas_soundscape_benchmarks/bras_edge_bc/`)
+  On the RS7 check (RS7 at 3 m vs a clean domain, `../soundisblue_benchmarks/bras_edge_bc/`)
   the edge residue of the old fixed 3 m padding was -16 dB in the compared band, and changed the
   per-band results by up to 1.8 dB (1250 Hz) while the mean |dL| moved by 0.07 dB.
 - **Loudspeaker.** The directivity file goes through the app's import (first-order pattern per

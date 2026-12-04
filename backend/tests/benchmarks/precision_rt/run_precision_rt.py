@@ -27,7 +27,7 @@ Run from backend/ in the soundisblue-pffdtd env (the env the PFFDTD worker uses)
     python -m tests.benchmarks.precision_rt.run_precision_rt --grid default
     python -m tests.benchmarks.precision_rt.run_precision_rt --report
 
-Results (cached per case) go to <repo>/../compas_soundscape_benchmarks/precision_rt/.
+Results (cached per case) go to <repo>/../soundisblue_benchmarks/precision_rt/.
 """
 from __future__ import annotations
 
@@ -58,7 +58,7 @@ from config.constants import (  # noqa: E402
 )
 from utils.pffdtd_grid import aligned_spacing  # noqa: E402
 
-OUT_ROOT = Path(os.environ.get("PRECISION_RT_OUTPUT_ROOT", _BACKEND.parents[1] / "compas_soundscape_benchmarks" / "precision_rt"))
+OUT_ROOT = Path(os.environ.get("PRECISION_RT_OUTPUT_ROOT", _BACKEND.parents[1] / "soundisblue_benchmarks" / "precision_rt"))
 
 # grids: (room dims, fmax, ppw, simulated duration)
 GRIDS = {
