@@ -1854,10 +1854,15 @@ class SpeckleService:
         if getattr(version, "author_user", None):
             author_name = version.author_user.name
 
+        # The stamp on our own legacy copies is bookkeeping, not the file's origin: never shown.
+        source_application = getattr(version, "source_application", None)
+        if source_application in SPECKLE_LEGACY_COPY_SOURCE_APPS:
+            source_application = None
+
         return {
             "id": version.id,
             "message": getattr(version, "message", None),
-            "source_application": getattr(version, "source_application", None),
+            "source_application": source_application,
             "referenced_object": getattr(version, "referenced_object", None),
             "preview_url": getattr(version, "preview_url", None),
             "created_at": (
