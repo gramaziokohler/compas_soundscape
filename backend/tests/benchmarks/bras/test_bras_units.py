@@ -211,10 +211,6 @@ def test_enclosed_geometry_adds_an_absorbing_shell_around_the_domain():
     assert out["face_materials"][0]["coeffs"] == [0.02]
 
 
-# Known failure on master (dev PC and CI alike): pyroomacoustics 0.10.1 rejects the source
-# ("must be added inside the room") once the absorbing shell is added. strict=True turns the
-# fix into a failure until this marker is removed.
-@pytest.mark.xfail(strict=True, raises=ValueError, reason="source rejected inside the enclosed scene; fix pending")
 def test_closed_room_blocks_the_floor_reflection_through_an_object():
     """pyroomacoustics only lets walls off the convex hull obstruct: in an open scene the floor
     reflects through a slab lying on it, inside the absorbing shell it does not."""
@@ -224,17 +220,21 @@ def test_closed_room_blocks_the_floor_reflection_through_an_object():
     def walls(enclosed):
         q = lambda p: np.array(p, float).T
         L = 20.0
-        out = [pra.wall_factory(q([[-L, -L, 0], [-L, L, 0], [L, L, 0], [L, -L, 0]]), [0.02], [0.0])]
         v, f = box([3.4, 0.9, 0.0], [7.6, 5.1, 0.3])   # outward-wound box: flip for pyroomacoustics
-        out += [pra.wall_factory(q(v[t[::-1]]), [0.6], [0.0]) for t in f]
-        if enclosed:
-            v, f = box([-L - 1, -L - 1, -1.0], [L + 1, L + 1, 10.0])
-            out += [pra.wall_factory(q(v[t]), [1.0], [0.0]) for t in f]
-        return out
+        out = [pra.wall_factory(q(v[t[::-1]]), [0.6], [0.0]) for t in f]
+        if not enclosed:
+            return out + [pra.wall_factory(q([[-L, -L, 0], [-L, L, 0], [L, L, 0], [L, -L, 0]]), [0.02], [0.0])]
+        # As enclosed_geometry(floor=...): the shell's bottom face (box's first two triangles) is the
+        # floor. A floor sheet floating inside the shell would add a second crossing to is_inside's
+        # ray-parity test, and pyroomacoustics would reject the source as outside the room.
+        v, f = box([-L, -L, 0.0], [L, L, 10.0])
+        return out + [pra.wall_factory(q(v[t]), [0.02 if i < 2 else 1.0], [0.0]) for i, t in enumerate(f)]
 
     found = {}
     for enclosed in (False, True):
         room = pra.Room(walls(enclosed), fs=16000, max_order=1, air_absorption=False)
+        if not enclosed:  # an open scene has no inside: is_inside's random ray-parity test would decide
+            room.is_inside = lambda p, include_borders=True: True
         room.add_source([4.0, 3.0, 2.6]); room.add_microphone([7.0, 3.0, 2.6]); room.image_source_model()
         imgs = room.sources[0].images[:, room.visibility[0][0].astype(bool)]
         found[enclosed] = sorted(round(float(z), 2) for z in imgs[2])
