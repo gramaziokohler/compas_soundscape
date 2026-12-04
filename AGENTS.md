@@ -56,6 +56,11 @@ paths (a `cd frontend` issued from `backend/` lands in `backend/frontend`).
 | dependencies, `next.config`, build config | `pnpm build` (`frontend/`) | minutes | only then |
 | compas_acoustics | the `devflow:ca-workflow` check suite | — | every CA commit |
 
+CI (`.github/workflows/pr-checks.yml`) reruns tsc, vitest, the ruff hard-error lint and the backend pytest suite
+(CPU torch; GPU / compas-pffdtd tests skip) on every PR into `master`. Its three jobs are required checks (branch
+protection), so a red PR cannot be merged; admins can still push a hotfix directly. The local gates above still
+come first: CI is the backstop, not the test loop.
+
 Pitfalls seen in past runs (each cost a failed command):
 - Bare `python` is a system Python 3.9 on the dev PC and has no ruff; `ruff`, `redis-cli` and `pnpm` may not be on
   an agent's PATH. Use `$PY -m ruff`, `C:\Program Files\Memurai\memurai-cli.exe ping`, `node_modules/.bin/*`.
@@ -101,10 +106,14 @@ restructure/cleanup → `devflow:refactor`; question → `devflow:investigate`; 
 `/goal` line); compas_acoustics → `devflow:ca-workflow`; finishing anything → `devflow:verify`.
 
 **Big tasks use cheaper subagents.** A task touching more than 3 files or 2 areas: the main session plans and
-integrates; `devflow:explorer` (haiku) reads, `devflow:implementer` (sonnet) executes one step each from a
-self-contained brief, `devflow:test-runner` (haiku) runs checks and returns failures only, `devflow:docs-writer`
-(sonnet) writes documents (all effort high). Follow `devflow:delegate`. This instruction is the user's standing
-request to use subagents for such tasks.
+integrates; `devflow:explorer` reads, `devflow:implementer` executes one step each from a self-contained brief,
+`devflow:test-runner` runs checks and returns failures only, `devflow:docs-writer` writes documents. Follow
+`devflow:delegate`. This instruction is the user's standing request to use subagents for such tasks.
+
+**Models** are named by alias only (`fable`, `opus`, `sonnet`, `haiku`: always the newest of each family). The
+routing table lives in `devflow:delegate` and each agent's default in its frontmatter; do not restate them here.
+In short: Fable plans Strict-tier work and runs the pre-publish review, Opus is the project's default main
+session (`.claude/settings.json` `model`), and a subagent's report is checked against its diff before "done".
 
 **Git** — branch + PR + squash: "commit" commits on a branch (`feat/ fix/ ui/ chore/ docs/ perf/`, never on
 `master` except a hotfix); "push" pushes the branch and opens/updates a draft PR; "publish" squash-merges the PR
