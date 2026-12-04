@@ -1,0 +1,211 @@
+---
+description: PFFDTD GPU FDTD wave solver: job pipeline, scene export, grid, vendored backend, free positioning, animation, previews
+globs: backend/services/pffdtd_*.py,backend/routers/pffdtd.py,backend/routers/pffdtd_free.py,backend/utils/pffdtd_grid.py,backend/pffdtd_backend/*.py,backend/workers/pffdtd_runner.py,frontend/src/lib/acoustics/pffdtd-*.ts,frontend/src/components/layout/sidebar/acoustics/Pffdtd*.tsx,frontend/src/components/layout/sidebar/acoustics/runPffdtdSimulation.ts,frontend/src/store/pffdtd*.ts
+---
+
+## PFFDTD (GPU FDTD wave solver) Pipeline
+
+Vendored PFFDTD (Brian Hamilton, MIT) in `backend/pffdtd_backend/` — local patches are marked
+`soundisblue:` and listed in `VENDORED.md`; validation (A1–A4, B1–B3) in `validation/REPORT.md`.
+
+```
+POST /api/pffdtd/run-simulation-speckle   (same geometry fields as pyroomacoustics + fmax, ppw, duration, air_absorption)
+  └─ router: 503 if pffdtd_available() fails → job_store.enqueue("pffdtd") → {job_id, position, total}
+  worker: python -m workers.worker_main --role pffdtd (soundisblue) leases queue:pffdtd, 1 slot per GPU
+    └─ child services/pffdtd_job.run_pffdtd_simulation():
+       1. load_speckle_simulation_geometry → SimulationMeshService.prepare (merge_coplanar OFF)
+       2. SimulationPreflightService.analyze(engine="pffdtd"); any `pffdtd_*` error aborts the run
+       3. utils/pffdtd_grid.plan_grid: h = c/(fmax·ppw), shrunk ≤15% so the bbox extents are whole cells
+       4. services/pffdtd_scene_export.build_scene → mats_hash (sides: 1 = air/back side, 3 = two-sided)
+       5. PFFDTD_PYTHON -I pffdtd_backend/pipeline.py job.json --parent-pid <child pid>
+          (soundisblue-pffdtd env: fit materials → voxelise → CUDA engine → IRs at 48 kHz, src_<i>.npz)
+       6. float32 WAVs temp/static/pffdtd_rir/pffdtd_<sim>_src_<s>_rcv_<r>.wav + metrics
+          → temp/simulations/pffdtd_<sim>_results.json (grid, geometry_diagnostics, band limit)
+```
+
+Rules:
+- **Never import `pffdtd_backend` in the API / soundisblue process.** Its `__init__` puts upstream
+  `python/` (modules `common`, `fdtd`, `voxelizer`, `materials`) on `sys.path`. soundisblue only
+  launches `pipeline.py` with `PFFDTD_PYTHON`; the subprocess env must have the env's `Library/bin`
+  on PATH (numpy/BLAS and hdf5 DLLs), see `_pipeline_env()`.
+- **Cartesian grid + double precision only.** The FCC grid is first-order at any wall (it always
+  staircases) and single precision fails the long rigid-room test (A3). Benchmark
+  (`tests/benchmarks/precision_rt/`, 2026-11-22): single's error depends on the grid spacing, not the
+  RT; at h >= 20 mm (fmax x PPW <= ~17,000) it matches double in level/T30/EDT/C80/early waveform at any
+  RT incl. a rigid room (A3 fails on late-tail phase drift, energy-neutral), below 20 mm it does not.
+  Single also needs an extra 20 Hz high-pass (sub-10 Hz drift of the differentiated source).
+- **Precision per run:** the wave-based and hybrid cards send `precision` (default single,
+  `PffdtdPrecisionToggle` warns below 20 mm); `_run_from_geometry(precision=...)` sizes the grid
+  (8 / 16 B per node), sets `extra_highpass_hz` for single, and records it in the results entries
+  (animations reuse it). Saves without the field restore as double (what they ran with).
+- **GPU budget is live:** `gpu_arbiter.wave_gpu_budget()` = (free + Stable Audio 3's movable bytes
+  + a running solve's claim - 0.4 GB) x 0.9, static `PFFDTD_GPU_MEMORY_GB` without nvidia-smi.
+  `plan_grid(gpu_budget_bytes=...)` in the job, the geometry check and the voxel preview;
+  `GET /api/pffdtd/gpu-memory` feeds `PffdtdGridEstimate` on the cards. Runtime estimate:
+  `PFFDTD_RUN_OVERHEAD_S` + nodes x steps / `PFFDTD_NODE_UPDATES_PER_S[_SINGLE]` (RTX 2080 Ti fit).
+- **GPU max ticks on the sliders:** memory depends on fmax x PPW only (h = c / (fmax x PPW)), so
+  `usePffdtdGpuLimit(precision)` bisects the largest product that fits the live budget over the
+  acoustic region's box (`pffdtdMaxGridProduct`, same node count as `pffdtdGridEstimate`; the BRAS
+  `_plan_domain` cube-root PPW reduction solves the same fit by steps). Wave card: fmax tick = K / PPW,
+  PPW tick = K / fmax. Hybrid: the crossover band's GPU max
+  (`bandGpuMaxHz`, see Parts below). Single precision lifts K by 2^(1/3).
+  Estimates: the backend may raise the hybrid PPW for seed clearance. **Wave fit (hybrid):** when
+  the card's wave grid does not fit the GPU free now, or a seed near a surface forces a finer grid,
+  the job does not fail: `utils/hybrid_wave_fit.fit_wave` (same `plan_grid` + clearance rule as the
+  solver) builds *conservative* (keep PPW, lower the crossover; near a wall: keep the crossover on the
+  refined grid) and *optimized* (keep the crossover, lower PPW to >= HYBRID_WAVE_FIT_PPW_MIN; near a
+  wall: raise the crossover the refined grid already resolves) options, double -> single precision
+  as a last resort, and runs the recommended (conservative). The fit rides in every progress
+  `partial` and in the results' `hybrid` header under `wave_adjustment`; the hybrid card's Run step shows
+  it (HybridWaveFitNotice: pick the other option -> confirm -> card set to it and restarted) and
+  its Setup step draws the used crossover / PPW as orange "used" lines. One shared poll
+  (`usePffdtdGpuMemory`) serves every caller.
+- Wave-based cards' geometry check runs with engine `pffdtd` (grid, memory, runtime, clearance)
+  and the card's fmax / ppw / duration / precision.
+- **Grid alignment:** cell faces start at the bbox minimum (CartGrid 3.5-cell offset); `plan_grid`
+  picks h so the bbox extents are whole cells → axis-aligned walls exact (A3 passes from PPW ≈ 28).
+  The search goes up to 15% finer than c / (fmax·PPW), which can cost ~1.6x the nodes, so it only keeps
+  aligned spacings whose grid still fits the GPU budget: the frontend's GPU limit is drawn for the
+  unaligned h, and a setting below it must not fail on the alignment.
+- **Open scenes (padded domain):** by default the domain is the geometry bbox + 3.5 cells and
+  `RoomGeo` rejects seeds outside it. `run_pffdtd_simulation_from_geometry(..., domain_bounds=(bmin, bmax))`
+  pads it (job keys `bmin`/`bmax` → `SimSpec` via `sim_prepare.job_domain_bounds`); `plan_grid` keeps h
+  aligned to the geometry and sizes the grid from `domain_extents`, so keep the bounds whole cells from
+  the geometry bbox. The grid edge is a first-order ABC: it echoes at oblique incidence (≈ −12…−22 dB re
+  the direct sound for a 3 m padding), so free-field comparisons need gating or an empty-domain control
+  run to subtract. `grid_spacing` fixes h when the caller planned the grid (e.g. a floor spanning
+  the padded domain). The subtraction misses edge waves that also meet an object, so size the padding
+  per face so those arrive after the analysis window (`bras_domain.edge_padding_m`: image-source bound
+  via any object point). Measured benchmark: `backend/tests/benchmarks/bras/` (BRAS reference scenes;
+  inputs linked in `scenes.py`, README there).
+- **Oblique walls use conformal cut cells** (`SimSpec.conformal`, default on, Cartesian only;
+  `python/voxelizer/cut_cells.py` + `cut_cell_geom.py`). Each cut cell gets its air volume fraction
+  `vol_bn` and its open face fractions `beta_bn`; the engines use weights `beta/vol`. That makes them
+  2nd order and rotation-invariant: A4 (30°/20° rotated room) passes from PPW ≈ 34, within 0.2 dB
+  of A3. Rules:
+  - Small cells must be stabilised by **volume lending** (`_lend_volume`). Shrinking their faces
+    or merging cells moves the wall by O(h) and makes the scheme 1st order again (measured).
+  - Keep `beta_bn` symmetric. `vol_bn` and `beta_bn` must travel with `bn_ixyz` through every
+    sort; `rotate_sim_data` refuses them and FCC folding refuses them.
+  - The air is the source's flood-fill component. `derive()` re-uses source 1's voxelisation, so
+    all sources must be in the same room.
+  - Two-sided surfaces and mixed convex/reflex cells fall back to the staircase locally.
+  - Do not "correct" geometry by shifting walls.
+- **IR scale:** the solver's unit-sample source gives the Green's function: in-band direct path
+  |H| = 1/(4πr). Resampling multiplies by fs_sim/48000.
+  - The pyroomacoustics code uses 1/r, re the free field at 1 m (`simulation/ism.py`: `att / dist`;
+    its paper writes 1/(4πr)). Its ray tracing matches its ISM at that scale.
+  - `pffdtd_job` therefore multiplies the WAVs by `PFFDTD_IR_REFERENCE_GAIN` = 4π
+    (`ir_reference` in the results). Both engines are then re 1 m, the right scale for convolving
+    dry sources recorded at about 1 m.
+  - Strength-G maps are ratios and unaffected; `energy_level_db` shifts with the scale.
+  - The uniform-pressure mode (a ramp in a rigid room) is removed by the 10 Hz low-cut.
+  - IRs carry nothing above `fmax` (`band_limited: true`), so their peak and energy stay well
+    below a broadband IR: about −34 dB on the direct peak at fmax 500 Hz.
+- **FOA:** 6 pressure probes at ±1 cell around each receiver; X/Y/Z = c·∫∂p/∂axis dt → ACN W,Y,Z,X,
+  SN3D (`encoding_method: "pressure_gradient"`). Sources/receivers need
+  `PFFDTD_SEED_CLEARANCE_CELLS` (3) cells of clearance from any surface (`pffdtd_seed_clearance` error).
+- **Cancel:** the runner hard-kills the child; `pipeline.py` polls its `--parent-pid` and kills the
+  engine exe, so the GPU is freed.
+- **Voxeliser adjacency must stay symmetric** (`count_asymmetric_links` runs on every prepare). An
+  isolated "near boundary" node with one-sided links acts as a pressure-release point — upstream's
+  check was a no-op (`assert ~(a ^ b)`), fixed here.
+- **Voxelise once per job.** Source 1 is `prepare()`d. Sources 2…N and the animation runs use
+  `sim_prepare.derive()`, which rebuilds only the comms and hard-links the setup files. Never call
+  `prepare()` per source again; a test checks that derived IRs match a fresh prepare.
+- **Field outputs (strength-G volume every run; wave animation on demand afterwards):**
+  - The engine accumulates band-passed p² on any node list (`plane_ixyz` + `acc_sos` in
+    `soundisblue_extra.h5`). The band is the IR chain: 10 Hz low-cut, low-pass at fmax. The same list
+    is also the snapshot gather, so the IR runs get the **lattice** and the animation runs the
+    **plane** (`derive(..., plane_ixyz=plane.ixyz, acc_sos=None)`). Never give both one list.
+  - `lattice_nodes()` takes every `PFFDTD_SPL_VOLUME_STRIDE`-th node (4: +7 % GPU time on a
+    23.7 M-node model; 3: +15 %, 2: +52 %), one node per block centre. The stride is raised until
+    the lattice has ≤ `PFFDTD_SPL_VOLUME_MAX_NODES` nodes.
+  - `fields.strength_g` turns the p² into **strength G** (dB re the same source in free field at
+    10 m; no air absorption): float32 `[nz, ny, nx]` per source.
+  - Volume mask per lattice cell: wall = a boundary node in the block; outside = p² below
+    `OUTSIDE_P2_RATIO` × max for every source (G is NaN there). The plane mask uses its own
+    walls and the outside of the nearest lattice node.
+  - **Wave animation is on demand, never part of a run.** At the end of a run the pipeline moves
+    the voxelisation + pickled `PreparedSim` + lattice "outside" into
+    `<work>/PFFDTD_ANIM_BASE_DIR_NAME` (`animation.save_base`); `pffdtd_job.prune_work_dir`
+    deletes the rest of the work folder. The base lives as long as the results (temp janitor,
+    24 h). `POST /api/pffdtd/animation {simulation_id, plane_z, animation_ms}` enqueues job type
+    `pffdtd_animation` on the pffdtd queue (`services/pffdtd_animation_job.py`, pipeline mode
+    `animation`): per source, one derived run with a one-cycle sine pulse (period 1.5/fmax)
+    snapshotting only the plane (`plane_nodes()`, ≤ `PFFDTD_FIELD_MAX_PX`) every k steps; frames
+    are int8 with `vmax`. It rewrites the results JSON `field` top level to that plane, under
+    fresh file names (no stale browser cache), and deletes the previous animation's files. The
+    run's own plane (mask only) sits at the mean listener height (`field_plane_z` overrides).
+  - The worker moves the binaries to `PFFDTD_FIELD_DIR` and describes them in the results JSON
+    `field` block: the top level is the animation plane, `field.volume` the lattice
+    (`x0..dz, nx..nz, stride, mask_file, sources[].spl_volume_file`). `sources[].spl_file` (a
+    plane map) exists only in older results; the frontend still draws those. Files are served by
+    `get-result-file/{sim}/field?name=`. `field.animation_on_demand` marks runs that kept a base.
+  - Frontend: `lib/acoustics/pffdtd-volume.ts` slices the volume (horizontal, or vertical at a
+    fixed x / y; linear in energy between lattice layers) into a `PffdtdTexelGrid`, which
+    `PffdtdFieldPlane` draws as an oriented plane. The slice is part of the card's field view in
+    `pffdtdVisualsStore`. "Wave animation" picks its height with the same (horizontal) slice: off
+    the recorded plane the viewer previews strength G there; `PffdtdAnimationGenerator` +
+    `pffdtdAnimationStore` generate, poll and reload the field.
+- **Voxel preview** (`POST /api/pffdtd/voxel-preview`, CPU queue variant `pffdtd_voxel_preview`,
+  `services/pffdtd_preview_job.py`) runs the pipeline in `voxel_preview` mode, with no materials
+  fit and no GPU. It returns:
+  - subsampled boundary nodes plus a material legend
+  - seed clearance / boundary-clash errors
+  - leaks and unreachable listeners: `ndimage.label` on non-boundary nodes; removing boundary
+    nodes separates every cut link; skipped above `PFFDTD_PREVIEW_MAX_LABEL_NODES`
+  - materials lost to thin geometry
+  - voxeliser asymmetry
+
+  The payload is workspace-scoped, next to the preflight payloads.
+- **Voxel preview during a run:** right after its (only) voxelisation the pipeline prints
+  `SOUNDISBLUE_STAGE voxelised`. `pffdtd_job._run_pipeline` keeps the stages in the progress file's
+  `partial`, and `_subprocess_common` publishes it as the job's `partial`. The card polls it
+  into `runVoxelised` and unlocks "Preview voxels" (a CPU job, alongside the GPU solve).
+- **Voxelisation cache** (`sim_prepare._voxelise` / `_apply_cut_cells`, `PFFDTD_VOXEL_CACHE_DIR`,
+  `SimSpec.vox_cache_dir`): the preview, the runs and the free-positioning runs all go through
+  it, so a preview followed by a run (or a run followed by a preview) voxelises once. Two kinds
+  of entry:
+  - the voxelisation: key = triangles (`mats_hash`) + h + lattice; holds
+    `bn_ixyz/adj_bn/mat_bn/saf_bn/tidx_bn` as they leave `calc_adj`;
+  - the cut cells: key = voxelisation + l2 + the flood-fill labelling of the source's air
+    component (not the seed itself). The preview warms it for its first source
+    (`voxelise_only(warm_seed_xyz=…)`), so the run that follows starts straight at the GPU data
+    (a cut-cell pass costs about as much as the voxelisation on large grids).
+
+  Keep anything material-fit- or duration-dependent out of the cached parts. Newest
+  `VOX_CACHE_MAX_ENTRIES` files are kept; an unreadable entry is recomputed.
+- **Free positioning** (card toggle; `free_mode` off | listener | source, `free_grid_spacing`):
+  after the run a moved listener / source plays the IR of the nearest grid point, no new GPU run.
+  - Why a grid: the engine keeps only what it records (receivers, plane snapshots, p² lattice); an
+    IR needs a node's full time series, so candidate nodes are recorded as **node receivers**
+    (`SimSpec.node_receivers`: exact nodes, one row each, no trilinear) chosen before the run
+    (`free_grid.candidate_grid`: every round(spacing/h) nodes, ≥ seed clearance (+1 cell with
+    gradient probes) from boundary nodes, in the fixed seeds' air component; the stride grows
+    until host RAM per run ≤ `PFFDTD_FREE_MAX_RECORD_BYTES` and the float32 store ≤ `…_DISK_BYTES`).
+  - **listener** (forward): runs per source as usual + the grid (1 probe, or 7 for FOA →
+    `foa_channels`). GPU time is ~unchanged: the readout scatter overlaps the air kernel.
+  - **source** (reciprocal): runs per listener — a monopole ("W") and, for an FOA listener, a ±
+    monopole pair per axis (`SimSpec.source_points`, `free_ir.dipole_points`; X/Y/Z =
+    c·Ts·cumsum / 2·offset after the run). The real sources are receivers, so the pairs' IRs come out
+    by reciprocity. No strength-G volume / animation. Sources are omni in the UI; `free_ir.directional`
+    (a·W + (1−a)·n·[X,Y,Z] from 7 probes, max along n) is validated but not exposed.
+  - Validation C1 (`validation/test_c1_reciprocity.py`): monopole, FOA-listener and source-dipole
+    reciprocity agree to ~1e-14; cardioid front/back 18 dB.
+  - Raw store `PFFDTD_FREE_DIR/<sim>/` (`free_ir` docstring): float32 sim-rate signals, never
+    post-processed up front; expires with the temp janitor (→ "re-run"). A re-run resets it.
+  - `POST /api/pffdtd/free-ir` (`routers/pffdtd_free.py`) is a **direct request**, not a job: nearest
+    valid point within `PFFDTD_FREE_SNAP_RADIUS_M` (else 409 `outside_grid`), WAVs rendered by the
+    resident `ir_server.py` (soundisblue-pffdtd, started lazily by `services/pffdtd_ir_server.py`, warm
+    numba; ~45 ms mono / ~130 ms FOA per fixed object for a 1 s IR) or returned cached. Latest
+    request per object wins (409 `superseded`). The API never imports `pffdtd_backend`.
+  - `postprocess.to_ir` uses `air_absorption.apply_visco_filter` (numba, bit-identical to upstream's
+    Python loop, which was ~0.5 s of the 0.6 s per IR).
+  - Frontend: `hooks/usePffdtdFreeMovement.ts` (mounted in page.tsx) debounces moves
+    (`PFFDTD.FREE_DEBOUNCE_MS`), aborts superseded requests and patches the card's
+    `sourceReceiverIRMapping` + `simulationPositions` (`lib/acoustics/pffdtd-free.ts`); page.tsx
+    hot-swaps, keeping the active receiver. Grid overlay: `useSpecklePffdtdFreeGrid` +
+    `lib/three/pffdtd-free-grid-overlay.ts`; status: `PffdtdFreePositioningResults`.
+
+---
