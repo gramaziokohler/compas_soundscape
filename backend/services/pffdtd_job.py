@@ -12,6 +12,7 @@ Result file:   {"type": "done",  "result": {...}}
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import shutil
@@ -29,6 +30,7 @@ from config.constants import (
     PFFDTD_ANIM_BASE_DIR_NAME,
     PFFDTD_DEFAULT_FREE_MODE,
     PFFDTD_ENGINE_EXE,
+    PFFDTD_EXTRA_FILE,
     PFFDTD_FIELD_DIR,
     PFFDTD_FIELD_MAX_PX,
     PFFDTD_FOA_OFFSET_CELLS,
@@ -100,7 +102,17 @@ def pffdtd_available() -> Optional[str]:
         return "PFFDTD_PYTHON is not set to the compas-pffdtd python.exe (see deploy/README.md)"
     if not Path(PFFDTD_ENGINE_EXE).exists():
         return f"PFFDTD engine not built ({PFFDTD_ENGINE_EXE}); run backend/pffdtd_backend/c_cuda/build_engine.ps1"
+    stat = Path(PFFDTD_ENGINE_EXE).stat()
+    if not _engine_opens_extra_file(PFFDTD_ENGINE_EXE, stat.st_mtime_ns, stat.st_size):
+        return (f"PFFDTD engine is out of date (it does not read {PFFDTD_EXTRA_FILE}); "
+                "rebuild it with backend/pffdtd_backend/c_cuda/build_engine.ps1")
     return None
+
+
+@functools.lru_cache(maxsize=4)
+def _engine_opens_extra_file(exe: str, _mtime_ns: int, _size: int) -> bool:
+    """True if the built engine contains the extras file name (cached per build of the exe)."""
+    return PFFDTD_EXTRA_FILE.encode() in Path(exe).read_bytes()
 
 
 def _pipeline_env() -> dict:

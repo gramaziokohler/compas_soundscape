@@ -34,6 +34,7 @@ from config.constants import (
     DEV_USER_EMAIL,
     PUBLIC_API_PREFIX,
     SESSION_COOKIE,
+    SESSION_COOKIE_LEGACY,
     SESSION_COOKIE_MAX_AGE,
     SESSION_TOKEN_BYTES,
 )
@@ -69,7 +70,7 @@ def _set_cookie(response, token: str) -> None:
 
 class SessionMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
-        cookie_token = request.cookies.get(SESSION_COOKIE)
+        cookie_token = request.cookies.get(SESSION_COOKIE) or request.cookies.get(SESSION_COOKIE_LEGACY)
 
         # Unauthenticated liveness probe (used by the local supervisor).
         if request.url.path == "/api/healthz":

@@ -1373,6 +1373,9 @@ _PFFDTD_DEFAULT_PYTHON = Path.home() / ".local" / "share" / "mamba" / "envs" / P
 PFFDTD_PYTHON = os.environ.get("PFFDTD_PYTHON", "") or (
     str(_PFFDTD_DEFAULT_PYTHON) if _PFFDTD_DEFAULT_PYTHON.exists() else ""
 )
+# Optional per-run extras file. Must match EXTRA_FILE in pffdtd_backend/sim_prepare.py and the name the
+# engine opens (c_cuda/fdtd_data.h): an engine built before a rename ignores the file without any error.
+PFFDTD_EXTRA_FILE = "soundisblue_extra.h5"
 PFFDTD_VERSION = "aa319f6+soundisblue"  # upstream commit + local patches (pffdtd_backend/VENDORED.md)
 
 PFFDTD_RIR_DIR = str(BACKEND_DIR / "temp" / "static" / "pffdtd_rir")
@@ -1751,6 +1754,9 @@ LOADTEST_USER_ID_PATTERN = r"^[A-Za-z0-9_-]{1,32}$"
 # Opaque session cookie. Sessions are non-expiring (sliding): the cookie is
 # re-issued on every visit and the server-side row never expires.
 SESSION_COOKIE = "soundisblue_session"
+# Name used before the app was renamed. Read only as a fallback: the anonymous cookie's value is the
+# workspace id, so dropping it would orphan data/soundscapes/<uuid>/. Never written.
+SESSION_COOKIE_LEGACY = "compas_session"
 SESSION_COOKIE_MAX_AGE = 60 * 60 * 24 * 365 * 10  # ~10 years (browsers cap ~400d, re-issued on each visit)
 SESSION_TOKEN_BYTES = 32
 

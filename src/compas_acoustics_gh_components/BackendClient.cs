@@ -43,6 +43,8 @@ namespace CompasAcoustics
             get
             {
                 var env = Environment.GetEnvironmentVariable("SOUNDISBLUE_BACKEND_URL");
+                // Name used before the app was renamed: still honoured so existing setups keep working.
+                if (string.IsNullOrWhiteSpace(env)) env = Environment.GetEnvironmentVariable("COMPAS_BACKEND_URL");
                 return string.IsNullOrWhiteSpace(env)
                     ? DefaultBaseUrl
                     : env.TrimEnd('/');
