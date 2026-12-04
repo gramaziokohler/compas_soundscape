@@ -76,7 +76,9 @@ Rules:
     Ctrl+click / two-finger tap): *Rename* opens the scene's panel with its title editable
     (`BubblePanel` `onRename` / `renameRequested`; double-click the title works too); *Duplicate*
     (hidden while the scene runs) is a full copy via `utils/duplicateSoundScene.ts` — never share
-    `scenarioId` / `orchestrateId` between scenes (see ARCHITECTURE.md § Sound Scene Duplicate).
+    `scenarioId` / `orchestrateId` between scenes: a shared id lets a re-orchestration overwrite the sounds of
+    BOTH scenes (`POST /api/scenarios/{id}/duplicate` clones the file). The copy reuses the source's audio
+    files, so a delete or regenerate removes only files no other scene plays (`utils/sceneAudioUrls.ts`).
 
 ## Scene Bottom Bar
 
@@ -207,7 +209,13 @@ clicking it folds the section), a warning-coloured reload icon right of the titl
 labels — new editors should pass `modified={useIsFieldModified()(key)}` to `RangeSlider` /
 `ToggleField` or render `<ModifiedMark />` (keys from `getModifiedGenerationFields`).
 Types where regenerating makes no sense (upload, sample-audio, import-irs, audio / model analysis)
-keep the read-only `getSettingsRows` recap. See ARCHITECTURE.md § Generated-Card Settings & Regenerate.
+keep the read-only `getSettingsRows` recap.
+
+**Generation signature** (`utils/generationSignature.ts`) makes a card "dirty": a per-type whitelist of the
+inputs that shape a result, written to `config.generatedSignature` in the SAME store write as the result (and
+as the baseline on project restore). A new generation input goes into its type's whitelist; a new code path
+that stores a result calls `captureGenerationSignature`. Fields that change without a user edit
+(`display_name`, position, `dbfs`, error) stay out. A type with no signature cannot regenerate.
 
 `isInSoundsStep` (uiStore) must be `true` before rendering any generated sound content.
 

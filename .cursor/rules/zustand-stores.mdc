@@ -56,6 +56,11 @@ Runtime fields that live inside undoable objects (e.g. `isRunning` on a
 simulation card) must be excluded by the store's `equality` and kept live by its
 `apply` — see `acousticsSimulationStore.ts`, `soundscapeStore.ts`.
 
+Geometry reconciliation after a model version loads (sounds follow moved objects, drop deleted ones) is a load,
+not an edit: no undo step, and `runWithoutUndo` alone would leave the old links in the recorded snapshots.
+`store/geometryReconciliationUndo.ts` replays the same per-entity outcome onto every past and future snapshot,
+so Ctrl+Z never restores the previous geometry's links. `modelVersionStore` is not undoable.
+
 ## Registering for Global Undo/Redo
 
 Register the store in `frontend/src/store/index.ts`:
@@ -153,6 +158,11 @@ drop the result). The owning store remaps its registry wherever it builds an `In
 (`analysisStore.remapCardRefs`, `soundscapeStore.remapGenerationIndices`). Per-card live state
 (`analyzingConfigIndices`, `analysisStatusByIndex`, `soundGenCardProgress`, …) is remapped with it,
 and concurrent runs merge into / remove only their own keys — never reset shared maps wholesale.
+
+New state **outside `analysisStore` keyed by an analysis card index** must be added to `remapLinkedCardIndices`
+(`store/cardIndexLinks.ts`), which remove, duplicate and reorder call with their `IndexMapper`. Reorder is
+blocked while work runs (`hooks/useCanReorderScenes.ts`): in-flight job records keep a raw `configIndex` for
+refresh recovery (`lib/job-tracker.ts`) that no remap reaches.
 
 ## Pause / Commit Pattern (explicit gestures)
 

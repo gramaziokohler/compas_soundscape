@@ -96,13 +96,13 @@ ANTHROPIC_API_KEY="your_key_here"
 
 ## Project Structure
 
-See [ARCHITECTURE.md](ARCHITECTURE.md) for the full project structure and architecture diagrams.
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the system overview (diagram, data flows, where state lives) and [docs/agents/MAP.md](docs/agents/MAP.md) for a one-line-per-file map.
 
 ```
 soundisblue/
 ├── backend/            # FastAPI server (routers, services, utils)
 ├── frontend/           # Next.js app (components, hooks, lib, contexts)
-├── ARCHITECTURE.md     # Detailed architecture & file tree
+├── ARCHITECTURE.md     # System overview
 └── requirements.txt    # dependencies
 ```
 

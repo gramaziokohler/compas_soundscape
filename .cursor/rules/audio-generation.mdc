@@ -1,6 +1,6 @@
 ---
 description: AI audio generation pipeline — TangoFlux GPU worker, clip plan, variant system, store generation flow
-globs: backend/routers/sounds.py,backend/services/audio_service.py,backend/workers/gpu_runner.py,backend/workers/worker_main.py,frontend/src/store/soundscapeStore.ts,frontend/src/components/layout/sidebar/sound/SoundResultContent.tsx,frontend/src/components/layout/sidebar/SoundGenerationSection.tsx,frontend/src/components/layout/sidebar/sound/SoundPreContent.tsx,frontend/src/components/layout/sidebar/sound/TextToAudioMode.tsx
+globs: backend/routers/generation.py,backend/services/llm_service.py,backend/services/scene_edit_service.py,backend/utils/speech_style.py,frontend/src/store/sceneEditStore.ts,frontend/src/utils/sceneEdit/**,backend/routers/sounds.py,backend/services/audio_service.py,backend/workers/gpu_runner.py,backend/workers/worker_main.py,frontend/src/store/soundscapeStore.ts,frontend/src/components/layout/sidebar/sound/SoundResultContent.tsx,frontend/src/components/layout/sidebar/SoundGenerationSection.tsx,frontend/src/components/layout/sidebar/sound/SoundPreContent.tsx,frontend/src/components/layout/sidebar/sound/TextToAudioMode.tsx
 ---
 
 # Audio Generation Rules
@@ -126,6 +126,22 @@ safety net for the summed mix, so per-sound levels stay linear dB offsets.
 - **Crowd murmur bed**: `utils/crowdBed.withCrowdBed` appends a background foley entry (and its
   selection key) after foley + speech when more people are present than speak; it is generated like
   any other bed card.
+
+## Scene Agents: Room, Speech Style, Edit Chat
+
+- **Room the agents see** (`routers/generation._load_furniture_list` → `meta.total_bounds`, `meta.room_source`),
+  first match wins: model-analysis bounds, the request `bounding_box`, the scenario's `roomDimensions`,
+  `VIRTUAL_ROOM_BOUNDS`. LLM-guessed foley and speech positions are clamped inside it
+  (`LLMService._clamp_entry_positions`).
+- **Speech delivery style** (`voice_style`, a card-level generation input): sent as `style` per
+  `/api/generate-tts` item; `TTSService` puts it in a `speech_metadata` annotation over the whole transcript,
+  never inside the text. Level: `SPEECH_STYLE_LEVELS` (`utils/speech_style.py`): the orchestrate prompt quotes
+  each style's dBFS band and `_entry_spl` clamps speech to it.
+- **Scene edit chat** (`POST /api/scene-edit` → LLM io job → `services/scene_edit_service.py`) returns a
+  `SceneEditPlan`; `normalise_plan` drops ops with unknown refs and clamps levels, times and positions, so raw
+  LLM output is never applied. `utils/sceneEdit/apply.ts` applies the ops as ONE undo step and only queues
+  audio work. The thread (`ScenarioConfig.editChat`, saved in `soundscape.json`) is written with
+  `analysisStore.setSceneChat`, outside undo history, so Ctrl+Z undoes an edit but keeps the conversation.
 
 ## Backend — Hash-Based Deduplication
 

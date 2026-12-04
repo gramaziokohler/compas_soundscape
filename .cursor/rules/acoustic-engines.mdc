@@ -128,8 +128,11 @@ Step 5 above is the **legacy** engine. Since the compas_acoustics migration, the
   demand from the store (`POST /api/pyroomacoustics/grid-point-ir`, CPU-light variant `grid_point_ir`,
   CA `hybrid.stored.render_stored`, no room). MONO / FOA, SH-moment tail, no diffraction only
   (`grid_settings_error`; the card enforces it). Ray tracing off: grid points stay pairs. Stored paths
-  follow the card's `paths_max_order` (`paths_order_of`). Contract: ARCHITECTURE.md § Grid listeners in a
-  ray-tracing run.
+  follow the card's `paths_max_order` (`paths_order_of`). The per-grid files under
+  `GRID_HEATMAP_DIR/<sim>/` are saved with the soundscape and restored on load (`save_grids` /
+  `restore_grids`), so a point's IRs can still be rendered after the temp janitor. The card side of the
+  settings check is `useGridRunActive` (SOA / TOA, other tails, diffraction): a new engine option must be
+  allowed or blocked in both places.
 - **Edge selection:** switched-off edges are the card setting `excluded_edges`
   (`[[x1,y1,z1,x2,y2,z2], ...]`, model coordinates), saved and undoable. Edges are matched **by
   position** (`edge_excluded`, 2 cm, either direction, pieces of a split edge), never by index, so

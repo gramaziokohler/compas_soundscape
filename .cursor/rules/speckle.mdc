@@ -347,6 +347,11 @@ Key facts (verified against `@speckle/viewer@2.26.9`):
   colors, override a pass's `overrideBatchMaterial` (see `speckle-render-pipelines.ts`), not `setMaterial`.
   That only hits the BASE material. To restyle user-colored surfaces too, patch the filter materials for
   one frame via `FilterMaterialStyler`, which runs in `onBeforePipelineRender` and restores in `onAfterPipelineRender`.
+- Call `useSpeckleRenderStyle` BEFORE `useSpeckleDarkMode` in `SpeckleScene`: the Sounds (dark) view hooks the
+  stock pipeline's GEOMETRY passes when it enables, so the stock pipeline must be restored first.
+- Hover never swaps the hovered object's material (a swapped material escapes every render style): the
+  `applyHover` patch in `useSpeckleViewerInit` draws `HoverOutline` (`lib/three/speckle-hover-outline.ts`), an
+  overlay mesh with a stencil border, for plain mesh batches only.
 
 ## FilteringExtension — Semantics (verified @speckle/viewer@2.26.9)
 
