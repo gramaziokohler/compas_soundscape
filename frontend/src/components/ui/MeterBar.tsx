@@ -1,5 +1,7 @@
 "use client";
 
+/** DAW-style horizontal level bar with a level-coloured fill and an optional peak-hold tick. */
+
 import type { MeterLevel } from "@/types";
 
 export interface MeterBarProps {

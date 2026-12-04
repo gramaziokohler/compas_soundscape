@@ -1,3 +1,5 @@
+/** Hook that registers the sidebar sound cards as keyboard shortcut targets so Space toggles the right card's preview. */
+
 import { useEffect, useRef } from 'react';
 import { registerShortcutTarget, setPreferredPlaybackTarget } from '@/lib/shortcuts/shortcut-targets';
 import { useAudioControlsStore } from '@/store';

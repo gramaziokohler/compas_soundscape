@@ -1,3 +1,5 @@
+/** Hook that syncs the shared sound focus with DAW tracks: highlights the focused track, scrolls it into view and focuses on click. */
+
 import { useCallback, useEffect, useRef } from 'react';
 import { useUIStore } from '@/store';
 import { DAW } from '@/utils/constants';

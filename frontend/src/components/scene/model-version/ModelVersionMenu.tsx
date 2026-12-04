@@ -1,5 +1,7 @@
 'use client';
 
+/** Upward popover of the model pill with version history, upload new version, send scenes and open model actions. */
+
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import { useModelVersionStore, useAcousticsSimulationStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

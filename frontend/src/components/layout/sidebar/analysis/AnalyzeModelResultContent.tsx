@@ -1,5 +1,7 @@
 'use client';
 
+/** Result list of the model-analysis card showing identified architectural object groups with 3D highlighting and inline edit. */
+
 import { useState, useCallback, useEffect } from 'react';
 import type { AnalyzeModelConfig } from '@/types/analysis';
 import { getAnalysisGroupColor } from '@/utils/utils';

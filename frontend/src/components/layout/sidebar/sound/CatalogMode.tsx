@@ -1,4 +1,6 @@
-﻿"use client";
+"use client";
+
+/** Sound card configuration UI for browsing the sound catalog by category and search and picking a sound. */
 
 import { useCallback, useEffect } from "react";
 import type { SoundGenerationConfig, CatalogSoundSelection } from "@/types";

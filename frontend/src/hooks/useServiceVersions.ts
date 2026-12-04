@@ -1,3 +1,5 @@
+/** Hook that fetches backend service and LLM provider versions and warns once when running on CPU. */
+
 import { useState, useEffect, useRef } from 'react';
 import { apiService, type ServiceVersions } from '@/services/api';
 import { useSoundscapeStore } from '@/store/soundscapeStore';

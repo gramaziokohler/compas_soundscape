@@ -1,5 +1,7 @@
 'use client';
 
+/** Render-less component that publishes an expanded text card's result prompts to the 3D scene as highlights and labels. */
+
 import { useEffect } from 'react';
 import type { TextPromptResult } from '@/types/analysis';
 import { useAnalysisPreviewStore, useSpeckleStore } from '@/store';

@@ -1,3 +1,5 @@
+/** Transient store for the expanded analysis card preview: highlighted object groups and planned prompt positions. */
+
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 

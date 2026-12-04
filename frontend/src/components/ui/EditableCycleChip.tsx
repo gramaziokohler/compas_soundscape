@@ -1,5 +1,7 @@
 'use client';
 
+/** Chip that cycles through preset numeric values on click and accepts an exact value after a double click. */
+
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { SIMPLE_MODE } from '@/utils/constants';
 

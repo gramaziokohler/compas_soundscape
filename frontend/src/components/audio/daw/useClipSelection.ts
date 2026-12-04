@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook holding the transient multi-selection of DAW clips with shift and ctrl handling. */
+
 import { useCallback, useRef, useState } from 'react';
 
 interface ClipModifiers {

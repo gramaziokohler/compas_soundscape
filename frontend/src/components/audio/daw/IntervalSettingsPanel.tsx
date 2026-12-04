@@ -1,5 +1,7 @@
 'use client';
 
+/** Panel under a DAW track head with interval and variability sliders that rewrite the track's clip timestamps live. */
+
 import { useEffect, useRef, useState } from 'react';
 import { RangeSlider } from '@/components/ui/RangeSlider';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';

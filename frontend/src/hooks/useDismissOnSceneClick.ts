@@ -1,3 +1,5 @@
+/** Hook that dismisses an open panel when the 3D scene background is clicked without changing the selection. */
+
 import { useEffect, useRef } from 'react';
 import { useAreaDrawingStore, useSpeckleStore, useUIStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

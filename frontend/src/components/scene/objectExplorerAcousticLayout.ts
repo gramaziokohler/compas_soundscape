@@ -1,3 +1,5 @@
+/** Shared sizing constants and CSS grid style for the Object Explorer's acoustic material and scattering columns. */
+
 import type { CSSProperties } from 'react';
 import { estimateFieldWidthCh } from '@/components/ui/numberFieldSizing';
 import {

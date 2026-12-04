@@ -1,3 +1,5 @@
+/** Manager that draws grid listener points in the 3D scene as a single InstancedMesh. */
+
 import * as THREE from 'three';
 import { SpeckleStandardMaterial } from '@speckle/viewer';
 import { RECEIVER_CONFIG, OCCLUSION_GHOST } from '@/utils/constants';

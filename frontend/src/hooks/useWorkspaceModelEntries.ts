@@ -1,3 +1,5 @@
+/** Hook that merges Home projects and a workspace project's Speckle models into one list sorted newest first. */
+
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { apiService } from '@/services/api';
 import { speckleModifiedTime } from '@/components/scene/modelBrowserShared';

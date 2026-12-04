@@ -1,3 +1,5 @@
+/** Transient store of the Simple-mode scene highlight toggles (analysis groups, scenario objects, focused group). */
+
 import { create } from 'zustand';
 import { devtools } from 'zustand/middleware';
 

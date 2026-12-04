@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that starts the research-study interaction logger and feeds it store events, context and snapshots. */
+
 import { useEffect, useRef } from 'react';
 import packageJson from '../../package.json';
 import {

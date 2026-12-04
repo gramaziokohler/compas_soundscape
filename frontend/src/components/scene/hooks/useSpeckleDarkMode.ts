@@ -1,3 +1,5 @@
+/** Hook that switches the viewer into and out of the dark Sounds lighting view mode. */
+
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { GeometryType } from '@speckle/viewer';

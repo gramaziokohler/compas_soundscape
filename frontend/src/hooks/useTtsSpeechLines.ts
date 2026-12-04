@@ -1,3 +1,5 @@
+/** Hook with the select, add, delete and edit actions for the speech lines of a text-to-speech sound config. */
+
 import { useCallback, useMemo } from 'react';
 import type { SoundGenerationConfig } from '@/types';
 

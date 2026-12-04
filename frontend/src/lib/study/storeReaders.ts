@@ -1,3 +1,5 @@
+/** Read-only getters that turn live store state into research-study context (envelope, listener, snapshot fingerprint). */
+
 import {
   useAcousticsSimulationStore,
   useAudioControlsStore,

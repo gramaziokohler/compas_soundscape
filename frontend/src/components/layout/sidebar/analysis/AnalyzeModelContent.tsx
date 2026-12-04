@@ -1,5 +1,7 @@
 'use client';
 
+/** Pre-analysis configuration UI of the model-analysis card with viewer screenshot capture and optional text context. */
+
 import { useState, useRef, useEffect, useMemo, useCallback, type ChangeEvent } from 'react';
 import { toPng } from 'html-to-image';
 import type { AnalyzeModelConfig, AnalysisConfig } from '@/types/analysis';

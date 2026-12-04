@@ -1,5 +1,7 @@
 'use client';
 
+/** Horizontal timeline lane of one DAW track that places its clips by start time and duration. */
+
 import { memo, useMemo } from 'react';
 import { DAWClip } from './DAWClip';
 import type { IterationLink, TrimRange } from '@/types/audio';

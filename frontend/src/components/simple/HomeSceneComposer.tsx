@@ -1,5 +1,7 @@
 'use client';
 
+/** Simple-mode new-scene prompt panel centred on the empty Home stage under the upload-a-model line. */
+
 import { useCallback, useEffect, useRef } from 'react';
 import { BubblePanel } from '@/components/ui/BubblePanel';
 import { HomeUploadPrompt } from '@/components/scene/HomeUploadPrompt';

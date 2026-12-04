@@ -1,3 +1,5 @@
+/** Tracks in-flight jobs in localStorage so they can be recovered after a reload or after the window is reopened. */
+
 import type { JobRecord, JobType } from '@/types';
 import { apiService } from '@/services/api';
 import { useUIStore } from '@/store/uiStore';

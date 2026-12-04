@@ -1,4 +1,6 @@
-﻿'use client';
+'use client';
+
+/** Main 3D scene component that wires the Speckle viewer to sound spheres, listeners, timeline playback and first-person mode. */
 
 import React, { useRef, useState, useEffect, useCallback } from 'react';
 import { SpeckleAudioCoordinator } from '@/lib/three/speckle-audio-coordinator';

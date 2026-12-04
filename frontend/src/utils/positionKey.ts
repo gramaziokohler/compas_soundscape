@@ -1,3 +1,5 @@
+/** Computes quantized position keys for sources and receivers, with a directivity suffix, and parses them back. */
+
 import { DIRECTIVITY, SIMULATION_POSITION_MATCH_THRESHOLD } from './constants';
 import type { SoundDirectivity } from '@/types/directivity';
 

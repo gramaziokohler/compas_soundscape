@@ -1,5 +1,7 @@
 'use client';
 
+/** Card list of the workspace's Speckle models and saved Home projects, used to pick one to open. */
+
 import React, { useState, useCallback } from 'react';
 import { isAuthError } from '@/utils/authErrors';
 import { useTextGenerationStore } from '@/store/textGenerationStore';

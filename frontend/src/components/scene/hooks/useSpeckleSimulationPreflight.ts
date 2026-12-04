@@ -1,3 +1,5 @@
+/** Hook that shows the prepared simulation mesh in place of the model for a card's pre-simulation geometry check. */
+
 import { useEffect, useRef } from 'react';
 import { useSimulationPreflightStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

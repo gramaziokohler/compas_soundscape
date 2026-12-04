@@ -1,5 +1,7 @@
 'use client';
 
+/** Generic row of mutually exclusive option buttons with primary or warning tint. */
+
 export type OptionTone = 'primary' | 'warning';
 
 interface OptionToggleItem<T extends string> {

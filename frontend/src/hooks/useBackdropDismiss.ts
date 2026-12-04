@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook returning modal backdrop props that close only when a press both starts and ends on the backdrop. */
+
 import { useCallback, useRef } from 'react';
 import type React from 'react';
 

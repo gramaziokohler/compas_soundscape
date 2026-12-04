@@ -1,5 +1,7 @@
 'use client';
 
+/** Row and section building blocks of the model version review panel, including per-region material changes. */
+
 import { useMemo, useState, type ReactNode } from 'react';
 import { useAcousticMaterialStore } from '@/store';
 import { MaterialSelect, type MaterialOption } from '@/components/ui/MaterialSelect';

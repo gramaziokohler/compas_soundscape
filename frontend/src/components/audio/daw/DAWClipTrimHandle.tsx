@@ -1,5 +1,7 @@
 'use client';
 
+/** Grab zone on one edge of a DAW clip that starts a trim drag. */
+
 import { useState } from 'react';
 import { DAW_CLIP_TRIM } from '@/utils/constants';
 import type { TrimEdge } from './daw-trim';

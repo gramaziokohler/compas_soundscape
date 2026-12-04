@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that saves the listener's first-person view orientation as the camera turns. */
+
 import { useEffect } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { isShareViewActive } from '@/store/shareViewStore';

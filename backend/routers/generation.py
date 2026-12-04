@@ -1,4 +1,4 @@
-﻿"""
+"""
 Text / LLM generation endpoints.
 
 Prompt streaming (generate-prompts-stream) still uses SSE.

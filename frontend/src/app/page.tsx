@@ -1,5 +1,7 @@
 "use client";
 
+/** Main client page that orchestrates the Speckle scene, sidebars, soundscape load and autosave, and job recovery. */
+
 import { isEngineSimulation, type AcousticSimulationMode as SimulationCardMode } from '@/types/acoustics';
 import { getSandboxResonanceBoundsFromScene } from '@/lib/three/placeholder-room-manager';
 import { useEffect, useState, useCallback, useRef, useMemo, Suspense } from "react";

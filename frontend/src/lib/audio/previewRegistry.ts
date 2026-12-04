@@ -1,3 +1,5 @@
+/** Registry of live WaveSurfer instances behind mounted preview players, used to seek, pause and read their level. */
+
 import type WaveSurfer from 'wavesurfer.js';
 
 /**

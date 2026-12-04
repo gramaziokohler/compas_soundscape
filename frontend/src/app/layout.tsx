@@ -1,3 +1,5 @@
+/** Next.js root layout: fonts, page metadata and the color-theme bootstrap script. */
+
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import Script from "next/script";

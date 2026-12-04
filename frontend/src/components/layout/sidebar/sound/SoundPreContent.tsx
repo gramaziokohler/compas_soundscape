@@ -1,5 +1,7 @@
 'use client';
 
+/** Pre-generation sound card content wrapping the mode configuration UI with the shared body, volume and position controls. */
+
 import { DEFAULT_DBFS } from '@/utils/constants';
 import { SoundConfigContent, type SoundConfigContentProps } from './SoundConfigContent';
 import { SoundCardBody } from './SoundCardBody';

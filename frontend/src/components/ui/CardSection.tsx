@@ -1,5 +1,7 @@
 'use client';
 
+/** Generic sidebar section that lists cards with single expansion, an add-type dropdown and drag-to-reorder. */
+
 import { useState, useRef, useEffect, useCallback, type ReactNode, Fragment } from 'react';
 import { useCanEdit } from '@/hooks/useCanEdit';
 import type { CardType, CardBaseConfig, CardColor } from '@/types/card';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Sound card configuration UI for text-to-speech generation with the speech prompt, voice and delivery style. */
+
 import type { SoundGenerationConfig } from '@/types';
 import { pauseStore, commitStore, globalUndo, globalRedo, useAudioControlsStore, useUIStore } from '@/store';
 import { TTS_VOICES, TTS_DEFAULT_VOICE } from '@/utils/constants';

@@ -1,3 +1,5 @@
+/** Hook that mirrors selected Speckle object ids into the selected entity shown in the right sidebar. */
+
 import { useEffect, useRef } from 'react';
 import { getExplorerNodeId } from '@/hooks/useSpeckleTree';
 

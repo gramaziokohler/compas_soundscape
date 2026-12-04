@@ -1,3 +1,5 @@
+/** Helpers that find objects in the Speckle world tree and build sound entities from object ids. */
+
 import * as THREE from 'three';
 import type { SoundEntity } from '@/types';
 

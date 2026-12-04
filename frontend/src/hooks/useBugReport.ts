@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that drives the bug report form: saved draft, screenshot and diagnostics capture, and sending to the backend. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiService } from '@/services/api';
 import { captureAppScreenshot } from '@/lib/diagnostics/captureScreenshot';

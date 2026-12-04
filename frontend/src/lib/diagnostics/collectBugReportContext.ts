@@ -1,3 +1,5 @@
+/** Builds the diagnostics snapshot (URL, UI state, jobs, logs, failed requests) attached to a bug report. */
+
 import packageJson from '../../../package.json';
 import { useErrorsStore, useUIStore } from '@/store';
 import { getStoredJobs } from '@/lib/job-tracker';

@@ -1,5 +1,7 @@
 "use client";
 
+/** Trash icon button that opens a viewport-placed confirmation popover before running a delete. */
+
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { Trash2 } from "lucide-react";

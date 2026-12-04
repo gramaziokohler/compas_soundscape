@@ -1,6 +1,8 @@
 # backend/services/audio_service.py
 # Audio Generation Service
 
+"""Service that generates sound effects with TangoFlux and post-processes them (loudness, denoising, trimming)."""
+
 import os
 import torch
 import torchaudio

@@ -1,5 +1,7 @@
 "use client";
 
+/** Small bordered metadata chip with neutral and semantic variants, optionally clickable. */
+
 import type { ReactNode } from "react";
 
 /**

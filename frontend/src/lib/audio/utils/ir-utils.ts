@@ -1,3 +1,5 @@
+/** Impulse response helpers: ambisonic content-channel detection, preview buffer and channel labels. */
+
 import { AMBISONIC } from '@/utils/constants';
 
 /**

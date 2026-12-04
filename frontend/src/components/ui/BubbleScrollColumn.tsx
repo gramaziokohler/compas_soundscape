@@ -1,5 +1,7 @@
 'use client';
 
+/** Vertical column of Simple-mode bubbles that windows overflowing items, scrolls and supports drag reorder. */
+
 import { isValidElement, useEffect, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from 'react';
 import { BubbleScrollButton, type BubbleTone } from '@/components/ui/Bubble';
 import { clampScroll, scrollToInclude, windowLayout } from '@/utils/bubbleOverflow';

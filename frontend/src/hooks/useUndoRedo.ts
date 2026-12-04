@@ -1,3 +1,5 @@
+/** Hook that installs the global undo and redo keyboard shortcuts across all registered undoable stores. */
+
 import { useEffect } from 'react';
 import { globalUndo, globalRedo, installUndoInteractionTracking } from '@/store';
 import { hasModKey, isTypingTarget } from '@/lib/shortcuts/keyboard-utils';

@@ -1,3 +1,5 @@
+/** Hook that creates and updates the sound sphere markers in the scene, including surface sources linked to large objects. */
+
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

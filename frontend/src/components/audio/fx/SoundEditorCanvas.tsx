@@ -1,5 +1,7 @@
 'use client';
 
+/** WaveSurfer waveform and spectrogram canvas of the sound editor with draggable keep or inpaint regions, zoom and output meter. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import WaveSurfer from 'wavesurfer.js';
 import RegionsPlugin from 'wavesurfer.js/dist/plugins/regions.esm.js';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Small "beta" tag on the bottom-bar wordmark with a hover note about unannounced reloads. */
+
 import { BETA_BADGE } from '@/utils/constants';
 
 /**

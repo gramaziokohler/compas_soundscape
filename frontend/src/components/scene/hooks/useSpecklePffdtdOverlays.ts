@@ -1,3 +1,5 @@
+/** Hook that draws the wave-based (PFFDTD) voxel preview and animated field plane in the scene. */
+
 import { useEffect, useRef } from 'react';
 import { useAcousticMaterialStore, usePffdtdVisualsStore, useSimulationPreflightStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

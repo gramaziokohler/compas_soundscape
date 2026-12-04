@@ -1,5 +1,7 @@
 "use client";
 
+/** Small spinning ring used as a loading indicator. */
+
 interface SpinnerProps {
   size?: number | string;
   className?: string;

@@ -1,5 +1,7 @@
 'use client';
 
+/** Sound card configuration UI for uploading an audio file by drag and drop or picker, with a waveform preview. */
+
 import { useState } from 'react';
 import type { SoundGenerationConfig } from '@/types';
 import { DEFAULT_DBFS } from '@/utils/constants';

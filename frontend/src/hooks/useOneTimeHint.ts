@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook for a one-time UI hint whose seen state is stored per user in the preferences. */
+
 import { useCallback } from 'react';
 import { useUIStore } from '@/store';
 

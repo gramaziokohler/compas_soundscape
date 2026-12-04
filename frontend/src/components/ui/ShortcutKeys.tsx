@@ -1,5 +1,7 @@
 'use client';
 
+/** Renders a key combo as keycap chips, with Ctrl shown as the command key on macOS. */
+
 import { useIsMac } from '@/hooks/useIsMac';
 import { shortcutKeyChips } from '@/utils/platform';
 

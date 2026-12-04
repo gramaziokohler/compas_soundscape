@@ -1,5 +1,7 @@
 'use client';
 
+/** Notice on a completed simulation card warning that its acoustic region changed since the model version it ran on. */
+
 import { useAcousticMaterialStore, useModelVersionStore, findModelVersion, versionLabel } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useSimulationVersionImpact } from '@/hooks/useVersionImpact';

@@ -1,3 +1,5 @@
+/** Hook that applies the user's chosen viewport render style to the Speckle viewer. */
+
 import { useEffect } from 'react';
 import { useUIStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

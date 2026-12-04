@@ -1,5 +1,7 @@
 'use client';
 
+/** Body of a single listener card with its position and orientation widgets. */
+
 import type { ReceiverData } from '@/types/receiver';
 import { PositionWidget } from '@/components/ui/PositionWidget';
 import { FpsLockedNotice } from './FpsLockedNotice';

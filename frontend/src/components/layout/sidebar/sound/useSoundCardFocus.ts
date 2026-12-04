@@ -1,3 +1,5 @@
+/** Hook that syncs the shared sound focus with the sidebar sound cards: expands and scrolls the focused card, publishes expansions. */
+
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useUIStore } from '@/store';
 

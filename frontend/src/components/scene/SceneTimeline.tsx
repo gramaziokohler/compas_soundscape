@@ -1,5 +1,7 @@
 'use client';
 
+/** Wrapper that docks the DAW timeline between the measured left and right sidebars. */
+
 import { useState, useLayoutEffect, useEffect } from 'react';
 import { DAWDock } from '@/components/audio/daw/DAWDock';
 import { SCENE_BOTTOM_BAR } from '@/utils/constants';

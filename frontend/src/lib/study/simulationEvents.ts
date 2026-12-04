@@ -1,3 +1,5 @@
+/** Logs research-study events for simulation launches and results, tied to the design snapshot hash. */
+
 import { logStudyEvent } from '@/lib/study/studyLogger';
 import { captureStudySnapshot } from '@/lib/study/snapshot';
 import { speckleCardFields } from '@/utils/simulationRequest';

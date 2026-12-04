@@ -1,5 +1,7 @@
 'use client';
 
+/** Pre-generation UI of the text card where the user describes the soundscape and picks random, drawn-area or model-linked placement. */
+
 import { useEffect } from 'react';
 import type { TextAnalysisConfig, AnalyzeModelConfig } from '@/types/analysis';
 import { NUM_SOUNDS_MAX, NUM_SOUNDS_MIN, DEFAULT_NUM_SOUNDS } from '@/utils/constants';

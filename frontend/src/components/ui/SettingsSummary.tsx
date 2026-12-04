@@ -1,5 +1,7 @@
 'use client';
 
+/** Collapsible settings section of a generated card, showing a read-only summary or the editable settings with a footer. */
+
 import type { HybridSimulationConfig } from '@/types/acoustics';
 import { engineSummaryRows, outputChoice } from '@/lib/acoustics/geometric-engine';
 import { IMAGE_PREVIEW, likelinessToSurprise, PYROOMACOUSTICS_SIMULATION_MODE_NAMES, SCENARIO_SURPRISE, SIMPLE_MODE } from '@/utils/constants';

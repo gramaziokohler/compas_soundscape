@@ -1,5 +1,7 @@
 'use client';
 
+/** Step-by-step progress detail of a scene's generation workflow with per-step state icons, previews and run actions. */
+
 import { useMemo, type ReactNode } from 'react';
 import { useAnalysisStore, useSceneWorkflowStore, useSoundscapeStore } from '@/store';
 import type { SceneProgress, SceneWorkflowStep, SoundScene } from '@/types/sceneWorkflow';

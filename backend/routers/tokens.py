@@ -1,6 +1,8 @@
 # backend/routers/tokens.py
 # Runtime API token management
 
+"""Router that reports and updates the runtime API tokens (Speckle, Google, OpenAI, Anthropic) and resets their clients."""
+
 import os
 import asyncio
 import logging

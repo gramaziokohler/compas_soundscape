@@ -1,5 +1,7 @@
 "use client";
 
+/** Advanced settings panel for LLM and audio models, API keys, colour theme, output device, collaboration and sharing. */
+
 import { useState, useEffect, useRef, useMemo, useCallback, type ReactNode } from "react";
 import {
   ChevronDown,

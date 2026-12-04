@@ -1,5 +1,7 @@
 "use client";
 
+/** Confirmation bar for picking objects in the 3D viewer, shared by grid listeners and sound entity linking. */
+
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 
 export interface ObjectPickerBarProps {

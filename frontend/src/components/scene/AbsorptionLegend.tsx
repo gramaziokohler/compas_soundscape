@@ -1,5 +1,7 @@
 'use client';
 
+/** Colour key for the Acoustics view mode, a gradient from reflective to absorbent surfaces. */
+
 import { ABSORPTION_LEGEND } from '@/utils/constants';
 
 /**

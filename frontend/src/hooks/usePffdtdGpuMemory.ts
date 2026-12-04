@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that polls the backend for the GPU memory a wave solve can use, with one poll shared by all callers. */
+
 import { useEffect, useState } from 'react';
 import { apiService } from '@/services/api';
 import { PFFDTD } from '@/utils/constants';

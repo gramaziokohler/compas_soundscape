@@ -1,5 +1,7 @@
 "use client";
 
+/** Standardized SVG wrapper that applies the shared viewBox and stroke attributes to icon paths. */
+
 import { ReactNode } from "react";
 import { SVG_ICON_PROPS, UI_SCENE_BUTTON } from "@/utils/constants";
 

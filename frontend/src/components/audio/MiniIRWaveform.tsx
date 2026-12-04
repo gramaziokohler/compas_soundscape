@@ -1,5 +1,7 @@
 'use client';
 
+/** Compact canvas thumbnail of an impulse response for sidebar IR rows, with loading, low-energy and pinned states. */
+
 import { useEffect, useRef } from 'react';
 import { extractWaveformData } from '@/lib/audio/utils/waveform-utils';
 import { useResolvedColorTheme } from '@/hooks/useResolvedColorTheme';

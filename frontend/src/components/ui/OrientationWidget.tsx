@@ -1,5 +1,7 @@
 'use client';
 
+/** Editor for a listener's yaw, pitch and roll angles with a reset button. */
+
 import { useCallback } from 'react';
 import { RefreshIcon } from '@/components/ui/Icon';
 import { PositionWidget } from '@/components/ui/PositionWidget';

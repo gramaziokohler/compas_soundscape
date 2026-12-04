@@ -1,3 +1,5 @@
+/** Hook that selects the object under the cursor on right-click and opens the scene context menu, ignoring orbit drags. */
+
 import { useCallback, useEffect, useState, type RefObject } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import type { ContextMenuHit } from '@/lib/three/speckle-event-bridge';

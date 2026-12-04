@@ -1,5 +1,7 @@
 'use client';
 
+/** Scenario card UI with people, surprise and timeline settings, the generated scenario view and object-reference text rendering. */
+
 import { useEffect, useMemo, useState } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import type { ScenarioConfig } from '@/types/analysis';

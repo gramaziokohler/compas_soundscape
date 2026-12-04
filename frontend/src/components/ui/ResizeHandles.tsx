@@ -1,5 +1,7 @@
 'use client';
 
+/** Invisible edge and corner grips that let a floating window be resized. */
+
 import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import type { ResizeEdges } from '@/hooks/useFloatingWindow';
 import { FLOATING_WINDOW } from '@/utils/constants';

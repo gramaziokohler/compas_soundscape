@@ -1,5 +1,7 @@
 'use client';
 
+/** Simple-mode floating bubble column showing the listener cards, with add, context menu and FPS help. */
+
 import { useState, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from 'react';
 import type { CardType, CustomMenuItem } from '@/types/card';
 import type { CardTypeOption } from '@/components/ui/CardSection';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Group of toggle chips inside a card, in multi-select or single-select mode, with a blue-card variant. */
+
 export interface CardChipGroupProps {
   /** Chip labels (also used as values). */
   options: readonly string[];

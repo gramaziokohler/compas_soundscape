@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that controls the shared "select objects in the 3D viewer" phase with Enter to commit and Escape to cancel. */
+
 import { useCallback, useEffect, useRef } from 'react';
 import { useSpeckleStore } from '@/store';
 

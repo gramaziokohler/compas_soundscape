@@ -1,5 +1,7 @@
 'use client';
 
+/** Draggable, resizable floating window that hosts the advanced settings section. */
+
 import { AdvancedSettingsSection } from '@/components/layout/sidebar/AdvancedSettingsSection';
 import type { AdvancedSettingsSectionProps } from '@/components/layout/sidebar/AdvancedSettingsSection';
 import { ResizeHandles } from '@/components/ui/ResizeHandles';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Parametric EQ editor drawing the frequency-response curve on a canvas with per-band sliders. */
+
 import { useEffect, useRef } from 'react';
 import { getCssColorString } from '@/utils/utils';
 import { eqMagnitudeDb } from '@/lib/audio/fx/fx-eq-response';

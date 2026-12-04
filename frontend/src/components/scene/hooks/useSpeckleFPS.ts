@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that manages entering, leaving and driving the first-person listener view in the viewer. */
+
 import { useState, useEffect, useRef, useCallback } from 'react';
 import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

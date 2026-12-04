@@ -1,3 +1,5 @@
+/** Hook that registers the scene's timeline transport and camera framing as keyboard shortcut targets. */
+
 import { useEffect, useRef, type MutableRefObject } from 'react';
 import type { CameraController } from '@speckle/viewer';
 import { registerShortcutTarget } from '@/lib/shortcuts/shortcut-targets';

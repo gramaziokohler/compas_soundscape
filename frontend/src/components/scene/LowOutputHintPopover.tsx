@@ -1,5 +1,7 @@
 'use client';
 
+/** Popover above the play button that explains why the scene sounds too quiet and offers a one-click fix. */
+
 import { Icon } from '@/components/ui/Icon';
 import { useLowOutputHints } from '@/hooks/useLowOutputHints';
 import type { AudioOrchestrator } from '@/lib/audio/AudioOrchestrator';

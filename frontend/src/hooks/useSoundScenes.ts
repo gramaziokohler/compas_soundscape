@@ -1,3 +1,5 @@
+/** Hook returning the sound scenes (usage cards with scenario or sound children) shown as bubbles in Simple mode. */
+
 import { useMemo } from 'react';
 import { useAnalysisStore, useSoundscapeStore, useSceneWorkflowStore } from '@/store';
 import type { SoundScene } from '@/types/sceneWorkflow';

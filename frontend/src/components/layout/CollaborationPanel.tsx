@@ -1,5 +1,7 @@
 "use client";
 
+/** Workspace collaboration panel listing members and presence, with invite links, sharing mode, ownership transfer and leave. */
+
 import { useEffect, useState } from "react";
 import { Users, Link2, Check, Trash2, Crown, LogOut, X } from "lucide-react";
 import { useWorkspaceStore, useUIStore, notifyError } from "@/store";

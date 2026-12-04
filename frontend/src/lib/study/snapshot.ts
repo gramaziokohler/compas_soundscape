@@ -1,3 +1,5 @@
+/** Captures content-addressed design-state snapshots for the research study and uploads them deduplicated. */
+
 import { apiService } from '@/services/api';
 import { STUDY_LOG } from '@/utils/constants';
 import { isStudyFeatureEnabled, logStudyEvent } from '@/lib/study/studyLogger';

@@ -1,3 +1,5 @@
+/** Hook that draws the scenario preview stops and parcours with labels and absorption colours in the scene. */
+
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

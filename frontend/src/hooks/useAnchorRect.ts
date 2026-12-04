@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that tracks the on-screen rectangle of an anchor element so floating UI can be positioned next to it. */
+
 import { useEffect, useState } from 'react';
 
 export interface AnchorRect {

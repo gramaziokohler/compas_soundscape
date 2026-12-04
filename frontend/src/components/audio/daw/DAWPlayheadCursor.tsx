@@ -1,5 +1,7 @@
 'use client';
 
+/** Vertical playback cursor line of the DAW timeline, the only element that follows the live playhead each frame. */
+
 import { useTransportTimeStore } from '@/store';
 import { DAW } from '@/utils/constants';
 

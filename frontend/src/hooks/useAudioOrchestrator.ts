@@ -1,4 +1,6 @@
-﻿/**
+/** Hook that creates and owns the AudioOrchestrator and its AudioContext, with mode switching and IR loading. */
+
+/**
  * useAudioOrchestrator Hook
  *
  * React hook for managing the AudioOrchestrator lifecycle and state.

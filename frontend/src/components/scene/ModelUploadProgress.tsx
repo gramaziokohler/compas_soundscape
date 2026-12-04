@@ -1,5 +1,7 @@
 "use client";
 
+/** Live status of an in-flight model upload (stage, Speckle message, percent bar) for the loading overlay. */
+
 import { useUIStore } from '@/store';
 import { ProgressBar } from '@/components/ui/ProgressBar';
 import { SPECKLE_INGESTION_PHASE_LABELS, SPECKLE_UPLOAD_STAGE_LABELS } from '@/utils/constants';

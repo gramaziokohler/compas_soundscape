@@ -1,3 +1,5 @@
+/** Loads and caches the headphones OBJ geometry used to draw listeners in the 3D scene. */
+
 import * as THREE from 'three';
 import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
 import { RECEIVER_CONFIG } from '@/utils/constants';

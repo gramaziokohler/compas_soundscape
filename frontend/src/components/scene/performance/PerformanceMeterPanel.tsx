@@ -1,5 +1,7 @@
 'use client';
 
+/** Expanded performance meter popover with a bar, peak, sparkline and value per metric plus a details section. */
+
 import { useState } from 'react';
 import { Minus, X } from 'lucide-react';
 import { MeterBar } from '@/components/ui/MeterBar';

@@ -1,5 +1,7 @@
 'use client';
 
+/** One clip block on a DAW lane, drawing its cached waveform peaks with trim handles and variation or excluded states. */
+
 import { useRef, useState, useCallback, useEffect, memo } from 'react';
 import { API_BASE_URL, CLIP_VARIATION, DAW_CLIP_TRIM } from '@/utils/constants';
 import { DAWClipTrimHandle } from './DAWClipTrimHandle';

@@ -1,3 +1,5 @@
+/** Hook that saves the open model and sends selected sound scenes to another model or workspace via the backend. */
+
 import { useCallback, useState } from 'react';
 import { apiService } from '@/services/api';
 import { useWorkspaceStore, selectIsReadOnlyWorkspace, notifyError } from '@/store';

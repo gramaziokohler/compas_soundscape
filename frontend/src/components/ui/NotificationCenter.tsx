@@ -1,5 +1,7 @@
 "use client";
 
+/** Bottom-bar notifications button with a dropdown listing the entries of the errors store. */
+
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { useErrorsStore } from "@/store";

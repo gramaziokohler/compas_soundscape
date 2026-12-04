@@ -1,5 +1,7 @@
 'use client';
 
+/** Modal that copies chosen sound scenes of the open model into another Speckle model or Home project. */
+
 import React, { useEffect, useMemo, useState } from 'react';
 import { useSceneWorkflowStore, useUIStore, useWorkspaceStore, selectIsReadOnlyWorkspace, notifyError } from '@/store';
 import { useSoundScenes } from '@/hooks/useSoundScenes';

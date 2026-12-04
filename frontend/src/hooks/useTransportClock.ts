@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that reads the audio transport's position and state for the DAW playhead and passes play, pause, stop and seek through. */
+
 import { useState, useCallback, useRef, useEffect } from 'react';
 import type { TimelinePlaybackState } from '@/types/audio';
 import type { PlaybackSchedulerService } from '@/lib/audio/playback-scheduler-service';

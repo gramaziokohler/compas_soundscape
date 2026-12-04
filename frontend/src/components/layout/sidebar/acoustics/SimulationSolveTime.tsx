@@ -1,5 +1,7 @@
 'use client';
 
+/** Footer line of a generated simulation card showing how long the run took to solve. */
+
 import { runResultsEngine, useRunSolveTime } from '@/hooks/useRunResults';
 import { formatElapsed } from '@/utils/formatElapsed';
 import type { SimulationConfig } from '@/types/acoustics';

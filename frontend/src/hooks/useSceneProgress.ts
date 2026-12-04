@@ -1,3 +1,5 @@
+/** Hook that derives each sound scene's workflow step and weighted progress from analysis, generation and run state. */
+
 import { useMemo } from 'react';
 import { useAnalysisStore, useSoundscapeStore, useSceneWorkflowStore } from '@/store';
 import type { SceneProgress, SceneWorkflowStep, SoundScene } from '@/types/sceneWorkflow';

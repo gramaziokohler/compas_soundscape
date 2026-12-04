@@ -1,5 +1,7 @@
 'use client';
 
+/** Context provider, hook and mark that flag settings fields changed since a card was generated. */
+
 import { createContext, useCallback, useContext, type ReactNode } from 'react';
 
 /**

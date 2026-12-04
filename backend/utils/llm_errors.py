@@ -2,6 +2,8 @@
 # Stateless helpers for converting raw LLM provider errors into clean
 # user-facing messages before they reach the frontend.
 
+"""Converts raw LLM provider errors (quota, overload) into clean user-facing messages."""
+
 _QUOTA_MARKERS = (
     "429",
     "quota",

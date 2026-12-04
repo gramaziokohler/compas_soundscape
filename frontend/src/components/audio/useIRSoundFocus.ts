@@ -1,3 +1,5 @@
+/** Hook that highlights and scrolls to the IR rows and receiver group matching the sound or listener focused in the scene. */
+
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { useSoundscapeStore, useUIStore } from '@/store';
 import { FOCUS_SCROLL } from '@/utils/constants';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that loads the user's saved Advanced Settings preferences once on mount and syncs changes back to the server. */
+
 import { useEffect, useRef } from 'react';
 import { loadUserPreferences } from '@/lib/user-preferences-sync';
 import { isShareViewActive } from '@/store/shareViewStore';

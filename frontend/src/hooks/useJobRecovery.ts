@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that resumes in-flight sound, LLM, scene-edit and simulation jobs after a page refresh. */
+
 import { useEffect, useRef, useState } from 'react';
 import { apiService } from '@/services/api';
 import { getStoredJobs, removeInflightJob, claimSimulationResult, releaseSimulationResult } from '@/lib/job-tracker';

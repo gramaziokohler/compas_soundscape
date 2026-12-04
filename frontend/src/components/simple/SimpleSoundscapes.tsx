@@ -1,5 +1,7 @@
 'use client';
 
+/** Simple-mode soundscapes column of scene bubbles with their detail panels, prompt composer, footnote and sound cards. */
+
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Bubble, BubbleAddButton, BubbleHeading } from '@/components/ui/Bubble';
 import { WaveformRing } from '@/components/ui/BubbleIcons';

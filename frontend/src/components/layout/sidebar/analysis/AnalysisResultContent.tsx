@@ -1,5 +1,7 @@
 'use client';
 
+/** After-generation list of generated text prompts with selection toggles and 3D hover highlighting. */
+
 import type { AnalysisResult } from '@/types/analysis';
 import { ToggleField } from '@/components/ui/ToggleField';
 import { useSpeckleStore, useAnalysisPreviewStore } from '@/store';

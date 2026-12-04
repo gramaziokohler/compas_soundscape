@@ -1,5 +1,7 @@
 'use client';
 
+/** Collapsible recap of a scenario scene's settings (prompt, duration, speech, people, models). */
+
 import { useMemo } from 'react';
 import { useAnalysisStore, useAudioControlsStore, useSceneWorkflowStore } from '@/store';
 import { SettingsSummary } from '@/components/ui/SettingsSummary';

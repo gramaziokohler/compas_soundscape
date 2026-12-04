@@ -1,5 +1,7 @@
 'use client';
 
+/** Bottom bar of the scene with playback transport, time readout, volume, render style and utility buttons. */
+
 import { BarButton } from '@/components/ui/BarButton';
 import { ShortcutTooltip } from '@/components/ui/ShortcutTooltip';
 import { Icon, RefreshIcon } from '@/components/ui/Icon';

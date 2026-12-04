@@ -1,3 +1,5 @@
+/** Helpers that add, update and remove draggable meshes while keeping object references stable for DragControls. */
+
 import * as THREE from "three";
 import { disposeMesh } from "@/lib/three/mesh-cleanup";
 

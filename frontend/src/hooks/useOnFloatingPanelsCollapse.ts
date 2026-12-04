@@ -1,3 +1,5 @@
+/** Hook that runs a callback whenever a global request to collapse all floating pop-ups is made. */
+
 import { useEffect, useRef } from 'react';
 import { useUIStore } from '@/store';
 

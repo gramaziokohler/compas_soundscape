@@ -1,5 +1,7 @@
 'use client';
 
+/** Kebab trigger, dropdown and menu items shared by the Load-model list cards. */
+
 import React, { useEffect, useRef } from 'react';
 
 /**

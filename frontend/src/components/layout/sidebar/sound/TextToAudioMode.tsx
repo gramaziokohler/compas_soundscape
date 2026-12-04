@@ -1,5 +1,7 @@
 'use client';
 
+/** Sound card configuration UI for text-to-audio generation with the prompt, duration, guidance and seed settings. */
+
 import { useState } from 'react';
 import type { SoundGenerationConfig } from '@/types';
 import { RangeSlider } from '@/components/ui/RangeSlider';

@@ -1,6 +1,8 @@
 # backend/utils/request_parsing.py
 # Shared parsing of JSON form fields sent by the simulation endpoints.
 
+"""Parses and validates JSON form fields (excluded edges, mesh settings, source-receiver pairs) from simulation endpoints."""
+
 from __future__ import annotations
 
 import json

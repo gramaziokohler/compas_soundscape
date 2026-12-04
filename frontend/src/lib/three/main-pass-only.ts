@@ -1,3 +1,5 @@
+/** Makes a Three.js material draw only in the main render pass, skipping Speckle's multi-target passes. */
+
 import type * as THREE from 'three';
 
 /**

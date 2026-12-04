@@ -1,3 +1,5 @@
+/** Hook that diagnoses and hints at why playback is too quiet after Play is pressed. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import type { AudioOrchestrator } from '@/lib/audio/AudioOrchestrator';

@@ -1,3 +1,5 @@
+/** Hook that tracks the content-box width and height of an element with a ResizeObserver. */
+
 import { useEffect, useState, type RefObject } from 'react';
 
 /** Tracks the content-box size (CSS px) of an element; {0,0} until measured. */

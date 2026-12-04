@@ -1,3 +1,5 @@
+/** Hook that windows a fixed-row-height scroll container so only the visible rows plus overscan are rendered. */
+
 import { useEffect, useState } from 'react';
 
 interface FixedRowWindow {

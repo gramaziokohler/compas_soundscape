@@ -1,3 +1,5 @@
+/** Hook that feeds the currently playing sounds and their levels to the sound spheres for realtime pulse and light visuals. */
+
 import { useEffect, useRef } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useAudioControlsStore } from '@/store';

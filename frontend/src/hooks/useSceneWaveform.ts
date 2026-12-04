@@ -1,3 +1,5 @@
+/** Hook that computes the loudness envelope of a scene's generated sounds for its waveform-ring bubble icon. */
+
 import { useEffect, useMemo, useState } from 'react';
 import { useAnalysisStore, useAudioControlsStore, useSoundscapeStore } from '@/store';
 import type { SoundScene } from '@/types/sceneWorkflow';

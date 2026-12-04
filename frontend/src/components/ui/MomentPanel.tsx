@@ -1,5 +1,7 @@
 'use client';
 
+/** Body of the Moment tab in the study feedback popover, with a note, quick tags and a Save button. */
+
 import { useEffect, useMemo, useRef, type KeyboardEvent } from 'react';
 import { Check } from 'lucide-react';
 import { ChipToggleGroup } from '@/components/ui/ChipToggleGroup';

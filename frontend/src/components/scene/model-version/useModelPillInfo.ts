@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that derives the display identity (file name, model name, project id, pinned flag) of the open model. */
+
 import { useUIStore, useSpeckleStore, useModelVersionStore, findModelVersion } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 

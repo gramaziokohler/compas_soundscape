@@ -1,5 +1,7 @@
 'use client';
 
+/** One-line invitation on the empty Home stage whose link opens the load-model dialog. */
+
 import type { CSSProperties } from 'react';
 import { useUIStore } from '@/store';
 

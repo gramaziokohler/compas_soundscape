@@ -1,5 +1,7 @@
 'use client';
 
+/** Portal menu of effect-type badges for adding an effect to a sound's FX chain. */
+
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Sparkles } from 'lucide-react';

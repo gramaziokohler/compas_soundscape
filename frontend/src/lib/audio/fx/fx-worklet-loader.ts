@@ -1,3 +1,5 @@
+/** Loads the FX AudioWorklet modules (dynamics and pitch) once per audio context and names their processors. */
+
 import { SOUND_FX } from '@/utils/constants';
 import { ensureWorkletModules } from '../utils/worklet-loader';
 

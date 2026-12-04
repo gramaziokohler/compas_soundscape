@@ -1,3 +1,5 @@
+/** Hook returning whether scene cards may be reordered right now, false while scene pipelines or card analysis run. */
+
 import { useAnalysisStore, useSceneWorkflowStore } from '@/store';
 
 /**

@@ -1,5 +1,7 @@
 'use client';
 
+/** Portaled context menu of selectable rows with an optional title, opened at a viewport point. */
+
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { clampToViewport } from '@/utils/scale';

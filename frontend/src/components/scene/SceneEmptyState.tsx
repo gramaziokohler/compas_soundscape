@@ -1,5 +1,7 @@
 'use client';
 
+/** Load-model screen shown when no model is open, combining the Speckle model browser and file upload. */
+
 import React from 'react';
 import { FileUploadArea } from '@/components/controls/FileUploadArea';
 import { SpeckleModelBrowser } from '@/components/scene/SpeckleModelBrowser';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Edit-mode bottom-bar performance meter: a gauge button that becomes a micro-bar strip opening the details panel. */
+
 import { Gauge } from 'lucide-react';
 import { BarButton } from '@/components/ui/BarButton';
 import { MeterBar } from '@/components/ui/MeterBar';

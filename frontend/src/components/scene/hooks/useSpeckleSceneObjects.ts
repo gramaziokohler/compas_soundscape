@@ -1,3 +1,5 @@
+/** Hook that syncs receivers, grid listener points and sound objects from the stores into the scene coordinator. */
+
 import { useEffect } from 'react';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';
 import { useGridListenersStore, useShareViewStore } from '@/store';

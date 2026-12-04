@@ -1,5 +1,7 @@
 'use client';
 
+/** Editable yaw, pitch and roll widget of a single listener, live while powered and saved otherwise. */
+
 import { useCallback } from 'react';
 import type { ReceiverData } from '@/types/receiver';
 import { useReceiversStore } from '@/store/receiversStore';

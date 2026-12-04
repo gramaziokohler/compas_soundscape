@@ -1,3 +1,5 @@
+/** Hook that draws stored sound paths (direct, reflected, diffracted) of the hovered, selected or listener IR in the scene. */
+
 import { useEffect, useMemo, useRef } from 'react';
 import { shownPathsFocus, useAcousticPathsStore, useAcousticsSimulationStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

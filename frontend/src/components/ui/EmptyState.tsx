@@ -1,5 +1,7 @@
 "use client";
 
+/** Muted placeholder with optional icon and action for sections or lists that have no content. */
+
 import type { ReactNode } from "react";
 
 interface EmptyStateProps {

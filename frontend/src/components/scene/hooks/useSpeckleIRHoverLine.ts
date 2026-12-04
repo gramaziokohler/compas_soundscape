@@ -1,3 +1,5 @@
+/** Hook that draws a line in the scene between the source and receiver of the impulse response being hovered. */
+
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Floating sound editor window combining the waveform canvas and FX stack, and rendering the effect chain to audio. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {

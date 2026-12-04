@@ -1,6 +1,8 @@
 # backend/models/schemas.py
 # Pydantic Models for Request Bodies
 
+"""Pydantic request and response schemas shared by the backend routers and services."""
+
 from enum import Enum
 from typing import Any, Literal
 from typing import Optional

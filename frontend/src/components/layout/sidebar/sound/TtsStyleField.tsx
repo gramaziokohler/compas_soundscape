@@ -1,5 +1,7 @@
 'use client';
 
+/** Delivery style field of a speech card with free text and one-click preset chips. */
+
 import { pauseStore, commitStore } from '@/store';
 import { CardChipGroup } from '@/components/ui/CardChipGroup';
 import { ModifiedMark } from '@/components/ui/ModifiedMark';

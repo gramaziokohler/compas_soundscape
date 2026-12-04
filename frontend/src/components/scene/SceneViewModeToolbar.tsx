@@ -1,5 +1,7 @@
 'use client';
 
+/** Top-center pill that switches the viewer between Sounds, Default and Acoustics view modes. */
+
 import { useState } from 'react';
 import { useSpeckleStore, useAcousticLayerStore, useUIStore } from '@/store';
 import { useCanEdit } from '@/hooks/useCanEdit';

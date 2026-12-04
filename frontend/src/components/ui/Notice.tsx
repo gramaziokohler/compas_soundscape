@@ -1,5 +1,7 @@
 "use client";
 
+/** Inline error, warning, info or success message, as a full-width bar or a compact tag. */
+
 import type { CSSProperties, ReactNode } from "react";
 import { CardButton, CloseIcon } from "./Card";
 

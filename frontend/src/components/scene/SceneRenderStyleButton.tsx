@@ -1,5 +1,7 @@
 'use client';
 
+/** Bottom-bar dropdown that picks the model render style (Rendered, Ghosted, Arctic or Wireframe). */
+
 import { useCallback, useRef, useState } from 'react';
 import { BarButton } from '@/components/ui/BarButton';
 import { Icon } from '@/components/ui/Icon';

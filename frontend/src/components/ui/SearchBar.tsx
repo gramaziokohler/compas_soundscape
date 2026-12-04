@@ -1,4 +1,6 @@
-﻿"use client";
+"use client";
+
+/** Debounced search input with a clear button and a loading spinner. */
 
 import { useState, useCallback, useRef, useEffect } from "react";
 import { Search, X } from "lucide-react";

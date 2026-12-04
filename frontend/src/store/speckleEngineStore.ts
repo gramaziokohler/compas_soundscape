@@ -1,3 +1,5 @@
+/** Store holding the live Speckle viewer, its extensions and the 3D managers, plus camera and mode flags. */
+
 import { create } from 'zustand';
 import { Viewer, CameraController, SelectionExtension, FilteringExtension } from '@speckle/viewer';
 import { SpeckleAudioCoordinator } from '@/lib/three/speckle-audio-coordinator';

@@ -1,3 +1,5 @@
+/** Single source of truth for frontend constants: API base URL, UI tokens, and settings for audio, scene and simulation. */
+
 import type { RenderStyle } from '@/types/speckle-scene';
 import type { FoleySoundDetail, SceneLiveliness } from '@/types/analysis';
 import type { ClipVariationMode } from '@/types/audio';

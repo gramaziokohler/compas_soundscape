@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that computes the pixel space available to the Soundscapes, Acoustics and Listeners bubble columns. */
+
 import { useEffect, useState } from 'react';
 import { useShareViewStore, useUIStore } from '@/store';
 import { BUG_REPORT, SCENE_BOTTOM_BAR, SIMPLE_MODE } from '@/utils/constants';

@@ -1,3 +1,5 @@
+/** Hook that highlights linked objects and shows planned sound preview spheres while a text card result is expanded. */
+
 import { useEffect, useRef } from 'react';
 import { useAnalysisPreviewStore, useSpeckleStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

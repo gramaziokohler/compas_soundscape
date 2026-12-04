@@ -1,3 +1,5 @@
+/** Hook that drags a bubble in a column to a new position within allowed bounds and reports the reorder on drop. */
+
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { SIMPLE_MODE } from '@/utils/constants';
 

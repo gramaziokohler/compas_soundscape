@@ -1,5 +1,7 @@
 'use client';
 
+/** Body of a grid listener card with the shared surface grid editor and saved-view controls. */
+
 import { useCallback } from 'react';
 import { FpsLockedNotice } from './FpsLockedNotice';
 import { SurfaceGridEditor } from './SurfaceGridEditor';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Research-study card in the model loading overlay that asks the student about their design intent. */
+
 import { useEffect, useMemo, useState, type KeyboardEvent } from 'react';
 import { useStudyStore } from '@/store';
 import { ChipToggleGroup } from '@/components/ui/ChipToggleGroup';

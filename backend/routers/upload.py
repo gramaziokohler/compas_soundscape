@@ -1,6 +1,8 @@
 # backend/routers/upload.py
 # File Upload and Geometry Processing Endpoints
 
+"""Router for 3D model uploads to Speckle: prepare, finalize and one-shot upload with file-type checks."""
+
 import os
 import shutil
 import logging

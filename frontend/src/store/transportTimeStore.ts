@@ -1,3 +1,5 @@
+/** Store for the live timeline playhead time and the IR-swap progress, kept out of React state. */
+
 import { create } from 'zustand';
 
 /**

@@ -1,3 +1,5 @@
+/** Estimates the recommended ray count for the pyroomacoustics hybrid simulator from the room bounds. */
+
 /**
  * Recommended ray count for the pyroomacoustics hybrid (ISM + ray tracing) simulator.
  *

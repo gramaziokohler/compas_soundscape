@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that drives the one-time guided tutorial tips shown to visitors of the share view. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAcousticsSimulationStore, useAudioControlsStore, useShareViewStore, useSpeckleStore, useUIStore } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

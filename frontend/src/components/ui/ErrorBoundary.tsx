@@ -1,5 +1,7 @@
 "use client";
 
+/** React error boundary class that renders a recovery fallback when a subtree throws during render. */
+
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
 export interface ErrorBoundaryProps {

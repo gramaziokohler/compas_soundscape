@@ -1,5 +1,7 @@
 'use client';
 
+/** Tree view of the Speckle model's objects with selection, visibility, isolation, filtering and acoustic-region checkboxes. */
+
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { VirtualTreeItem } from '@/components/scene/VirtualTreeItem';
 import { useSpeckleTree, getRootNodesForModel, getExplorerNodeId, getHeaderAndSubheader, countTopLevelLayers } from '@/hooks/useSpeckleTree';

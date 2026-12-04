@@ -1,5 +1,7 @@
 'use client';
 
+/** Header that shows or hides a group of card controls, as a link row, a section header or no header. */
+
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { ModifiedMark } from '@/components/ui/ModifiedMark';

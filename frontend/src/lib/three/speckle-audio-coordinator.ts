@@ -1,3 +1,5 @@
+/** Coordinator that composes and wires the Speckle viewer adapters with the sound, receiver and audio managers. */
+
 import * as THREE from 'three';
 import type { Viewer, CameraController, SelectionExtension } from '@speckle/viewer';
 import { FilteringExtension } from '@speckle/viewer';

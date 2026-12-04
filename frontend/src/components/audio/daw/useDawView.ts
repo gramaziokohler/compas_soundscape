@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook owning the DAW dock view state: zoom, track height, dock height and viewport-based sizing. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUIStore } from '@/store/uiStore';
 import { DAW } from '@/utils/constants';

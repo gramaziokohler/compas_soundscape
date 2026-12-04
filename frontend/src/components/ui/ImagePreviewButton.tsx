@@ -1,5 +1,7 @@
 'use client';
 
+/** Clickable image thumbnail that opens the full image in a modal window. */
+
 import { useState, type ReactNode } from 'react';
 import { ModalShell } from '@/components/ui/ModalShell';
 import { IMAGE_PREVIEW, UI_BORDER_RADIUS } from '@/utils/constants';

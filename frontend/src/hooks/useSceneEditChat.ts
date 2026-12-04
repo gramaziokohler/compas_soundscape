@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook exposing one scene's edit chat messages, running turn and send action. */
+
 import { useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 import { useAnalysisStore, useSceneEditStore, useSceneWorkflowStore, useSoundscapeStore } from '@/store';

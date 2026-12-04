@@ -1,5 +1,7 @@
 'use client';
 
+/** Waveform player for an uploaded audio file that marks the detected sound-event segments. */
+
 import { useRef, useEffect, useState, useCallback } from 'react';
 import type WaveSurfer from 'wavesurfer.js';
 import { WaveSurferPlayer } from './WaveSurferPlayer';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that loads a simulation run's results JSON (pair results, solve time, sound paths, grid heatmaps). */
+
 import { useEffect, useState } from 'react';
 import { simulationResultsJsonUrl } from '@/services/api';
 import type { RunPairResult } from '@/lib/acoustics/band-metrics';

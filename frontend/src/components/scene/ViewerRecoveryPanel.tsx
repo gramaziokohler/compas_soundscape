@@ -1,5 +1,7 @@
 'use client';
 
+/** Centered panel over the 3D area that offers to re-create the viewer after a WebGL loss or render error. */
+
 import { RefreshCw } from 'lucide-react';
 import { VIEWER_RECOVERY } from '@/utils/constants';
 

@@ -1,5 +1,7 @@
 'use client';
 
+/** Bottom-bar master volume control: click to mute, hover for a vertical slider. */
+
 import { useEffect, useState } from 'react';
 import { BarButton } from '@/components/ui/BarButton';
 import { VerticalVolumeSlider } from '@/components/ui/VerticalVolumeSlider';

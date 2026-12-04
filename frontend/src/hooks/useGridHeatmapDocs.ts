@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that fetches and caches the grid listener heatmap documents of a simulation run. */
+
 import { useEffect, useState } from 'react';
 import { apiService } from '@/services/api';
 import type { GridHeatmapDocument, GridHeatmapEntry } from '@/types/gridHeatmap';

@@ -1,5 +1,7 @@
 'use client';
 
+/** DAW dock toolbar with zoom, snap mode and soundscape export format controls. */
+
 import { useCanEdit } from '@/hooks/useCanEdit';
 import { useState, useCallback, useEffect, useRef, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';

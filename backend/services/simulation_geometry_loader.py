@@ -3,6 +3,8 @@
 # per-face maps. Shared by the pyroomacoustics worker, the PFFDTD job and the
 # geometry preflight so all three see exactly the same inputs.
 
+"""Loads Speckle geometry for a simulation and expands per-object materials and scattering to per-face maps."""
+
 from __future__ import annotations
 
 from dataclasses import dataclass

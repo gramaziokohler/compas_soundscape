@@ -1,5 +1,7 @@
 'use client';
 
+/** Bottom-bar pill showing the open model or project name, which opens the model version menu. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useUIStore, useModelVersionStore, findModelVersion } from '@/store';
 import { useSpeckleEngineStore } from '@/store/speckleEngineStore';

@@ -1,5 +1,7 @@
 'use client';
 
+/** Shared layout of pre- and post-generation sound cards with mode content, position widget and volume slider. */
+
 import { useState, useEffect, type ReactNode } from 'react';
 import { VerticalVolumeSlider } from '@/components/ui/VerticalVolumeSlider';
 import { PositionWidget } from '@/components/ui/PositionWidget';

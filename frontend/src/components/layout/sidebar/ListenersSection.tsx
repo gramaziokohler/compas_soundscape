@@ -1,5 +1,7 @@
 'use client';
 
+/** Sidebar section listing single and grid listener cards with add, delete, power and floating-bubble presentation. */
+
 import { useState, useCallback, useMemo, useEffect, useRef } from 'react';
 import type { ReceiverData, GridListenerData, ListenerExpandRequest } from '@/types/receiver';
 import type { CardType, CustomMenuItem } from '@/types/card';

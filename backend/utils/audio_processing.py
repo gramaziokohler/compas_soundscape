@@ -1,6 +1,8 @@
 # backend/utils/audio_processing.py
 # Audio Processing Utilities
 
+"""Audio helpers: mono conversion, loudness calibration, denoising, noise and loop region detection, IR trimming."""
+
 import torch
 import numpy as np
 import librosa

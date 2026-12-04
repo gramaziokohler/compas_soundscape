@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that stacks the floating bubble cards and the docked DAW so the last clicked one is on top. */
+
 import { useCallback, useEffect } from 'react';
 import { useSceneWorkflowStore } from '@/store/sceneWorkflowStore';
 import { SIMPLE_MODE } from '@/utils/constants';

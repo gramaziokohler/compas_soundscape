@@ -1,3 +1,5 @@
+/** Builds versioned model URLs and waits until a model's latest Speckle version can be loaded by the viewer. */
+
 import { apiService } from '@/services/api';
 import { MODEL_VERSION_WATCH } from '@/utils/constants';
 

@@ -1,5 +1,7 @@
 "use client";
 
+/** Resizable left sidebar hosting the context, usage and sound generation card sections of the wizard flow. */
+
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import type { MouseEvent as ReactMouseEvent } from "react";
 import { ContextSection } from "./sidebar/ContextSection";

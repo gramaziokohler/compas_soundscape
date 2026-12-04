@@ -1,3 +1,5 @@
+/** Creates, updates and disposes text label sprites and computes their camera-distance-based world height. */
+
 import * as THREE from 'three';
 import { OBJECT_LABEL } from '@/utils/constants';
 

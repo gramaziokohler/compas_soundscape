@@ -1,3 +1,5 @@
+/** Logs main-thread long tasks as research-study performance events. */
+
 import { STUDY_LOG } from '@/utils/constants';
 import { logStudyEvent } from '@/lib/study/studyLogger';
 

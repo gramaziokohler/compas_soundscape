@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that requests and returns the impact of a new model version on simulations, materials, receivers and sounds. */
+
 import { useEffect, useMemo } from 'react';
 import {
   useAcousticLayerStore,

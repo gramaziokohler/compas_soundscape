@@ -1,5 +1,7 @@
 'use client';
 
+/** Generic collapsible card shell for sound and analysis cards, with editable name, actions, status and generate button. */
+
 import { useCallback, useRef, useState, useEffect, type ReactNode } from 'react';
 import type { CardProps, CardBaseConfig } from '@/types/card';
 import { CARD_TYPE_LABELS, CARD_TYPE_DESCRIPTIONS } from '@/types/card';

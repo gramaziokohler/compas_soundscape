@@ -1,5 +1,7 @@
 'use client';
 
+/** Study feedback popover with a Moment tab and a Report a problem tab. */
+
 import { type CSSProperties } from 'react';
 import { X } from 'lucide-react';
 import { BugReportPanel } from '@/components/ui/BugReportPanel';

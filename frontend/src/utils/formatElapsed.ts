@@ -1,3 +1,5 @@
+/** Formats a duration in seconds for display, such as 4.2s, 2min 14s or 1h 5min. */
+
 const SECONDS_PER_MINUTE = 60;
 const SECONDS_PER_HOUR = 3600;
 /** Below this, seconds keep one decimal ("4.2s"). */

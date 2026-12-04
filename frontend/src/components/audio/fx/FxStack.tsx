@@ -1,5 +1,7 @@
 'use client';
 
+/** Ordered list of a sound's FX rows with drag reordering, parameter editing and the add-effect menu. */
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSoundFxStore } from '@/store';
 import type { FxChain, FxParams } from '@/lib/audio/fx/fx-types';

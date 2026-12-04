@@ -1,3 +1,5 @@
+/** Builds the label and value rows that summarize a simulation's engine settings for display. */
+
 import type { SettingsRow } from '@/components/ui/SettingsSummary';
 import type { EngineSimulationConfig, GeometricEngineSettings } from '@/types/acoustics';
 import { engineSummaryRows } from '@/lib/acoustics/geometric-engine';

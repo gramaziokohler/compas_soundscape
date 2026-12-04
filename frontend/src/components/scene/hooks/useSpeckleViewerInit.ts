@@ -1,5 +1,7 @@
 'use client';
 
+/** Hook that creates the Speckle viewer, loads the model with progress and builds the audio coordinator and managers. */
+
 import { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import {

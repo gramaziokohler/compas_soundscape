@@ -1,5 +1,7 @@
 'use client';
 
+/** Sidebar section of sound cards with configuration, generation, variants and mute or solo controls. */
+
 import { useCanEdit } from '@/hooks/useCanEdit';
 import { useMuteSolo } from '@/hooks/useMuteSolo';
 import { useMemo, useCallback, useEffect, useState, useRef } from "react";

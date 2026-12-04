@@ -1,5 +1,7 @@
 'use client';
 
+/** Editor for a listener surface grid: boundary by picked objects or drawn area, spacing and offset sliders. */
+
 import { useCallback, useEffect, useRef } from 'react';
 import { RangeSlider } from '@/components/ui/RangeSlider';
 import { ObjectPickerBar } from '@/components/ui/ObjectPickerBar';

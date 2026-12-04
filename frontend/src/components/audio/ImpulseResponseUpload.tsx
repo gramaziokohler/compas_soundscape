@@ -1,5 +1,7 @@
 "use client";
 
+/** Sidebar list of impulse responses grouped by receiver, with upload, per-pair assignment, hover and pinned preview. */
+
 import { useState, useEffect, useRef, useMemo, useCallback, useId } from "react";
 import { ChevronRight, Trash2 } from "lucide-react";
 import { IRPreviewContent, IRPreviewPanel } from "@/components/audio/IRPreviewPanel";

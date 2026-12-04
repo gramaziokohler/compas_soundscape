@@ -1,5 +1,7 @@
 'use client';
 
+/** Sidebar section listing the context cards (model analysis and audio analysis) with their config and result content. */
+
 import React, { useMemo, useCallback, useEffect, useRef, useState } from 'react';
 import type {
   AnalysisConfig,

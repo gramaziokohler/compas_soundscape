@@ -1,5 +1,7 @@
 'use client';
 
+/** Per-lane progress detail under a GenerateButton, with label, step text, elapsed time and a thin bar for each part. */
+
 import type { ProgressLane } from '@/types';
 import { formatElapsed } from '@/utils/progressLanes';
 
