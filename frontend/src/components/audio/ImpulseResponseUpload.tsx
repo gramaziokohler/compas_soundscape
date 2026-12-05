@@ -21,6 +21,7 @@ import { EmptyState } from '@/components/ui/EmptyState';
 import type { ImpulseResponseMetadata, IRMetricBlocks, SourceReceiverIRMapping } from "@/types/audio";
 import { acousticParametersOfIR, pairMetricsKey } from "@/utils/acousticMetrics";
 import { API_BASE_URL, AUDIO_SAMPLE_RATE, IR_HOVER_LINE, IR_PREVIEW_PANEL, AUDIO_VISUALIZATION, IMPULSE_RESPONSE, SIMULATION_POSITION_MATCH_THRESHOLD } from "@/utils/constants";
+import { fetchRetryingNetworkErrors } from "@/utils/fetchRetry";
 import { isLowEnergyPeak } from "@/utils/irEnergy";
 import { clampToViewport } from "@/utils/scale";
 import { trimDisplayName } from "@/utils/utils";
@@ -261,7 +262,7 @@ export function ImpulseResponseUpload({
     const p = (async () => {
       try {
         const fullUrl = `${API_BASE_URL}${ir.url}`;
-        const response = await fetch(fullUrl);
+        const response = await fetchRetryingNetworkErrors(fullUrl);
         if (!response.ok) throw new Error(`Failed to download IR: ${response.statusText}`);
         const audioBlob = await response.blob();
         const arrayBuffer = await audioBlob.arrayBuffer();

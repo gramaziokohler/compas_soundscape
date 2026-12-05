@@ -34,6 +34,7 @@ import { ResonanceMode } from './modes/ResonanceMode';
 import { AmbisonicIRMode, type SourceIRCommit } from './modes/AmbisonicIRMode';
 import { IRCache, defaultIRCacheBudgetBytes } from './utils/ir-cache';
 import { mapWithConcurrency } from '@/utils/concurrency';
+import { fetchRetryingNetworkErrors } from '@/utils/fetchRetry';
 import type { IBinauralDecoder } from './core/interfaces/IBinauralDecoder';
 import { OmnitoneDecoder } from './decoders/OmnitoneDecoder';
 
@@ -1009,7 +1010,7 @@ export class AudioOrchestrator implements IAudioOrchestrator {
       throw new Error('[AudioOrchestrator] Not initialized');
     }
     // metadata.url is relative like "/static/impulse_responses/file.wav"
-    const response = await fetch(`${API_BASE_URL}${irMetadata.url}`);
+    const response = await fetchRetryingNetworkErrors(`${API_BASE_URL}${irMetadata.url}`);
     if (!response.ok) {
       throw new Error(`Failed to download IR ${irMetadata.name}: ${response.statusText}`);
     }
