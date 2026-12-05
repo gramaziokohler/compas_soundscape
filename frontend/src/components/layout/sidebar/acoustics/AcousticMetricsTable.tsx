@@ -115,6 +115,9 @@ export function AcousticMetricsTable({
   const cell = 'border px-1 text-center';
   const rowLabel = `${cell} text-[9px] font-normal whitespace-nowrap`;
   const unreliableT30 = !!bands && bands.unreliableT30.some(Boolean);
+  // A wave run below fmax 1.4 kHz has no 1 kHz band (and none at 500 Hz below 707 Hz).
+  const noSingleNumbers = !!bands && columns.some((m) => m.overall === ISO_MEAN)
+    && columns.every((m) => m.overall !== ISO_MEAN || params?.[m.key] == null);
   const footnote = [
     showPairCount && bands ? `Mean of ${bands.pairs} source–listener pair${bands.pairs === 1 ? '' : 's'}` : null,
     unreliableT30 ? '* decay too short for a reliable T30' : null,
@@ -214,6 +217,12 @@ export function AcousticMetricsTable({
           ))}
         </tbody>
       </table>
+      {noSingleNumbers && (
+        <p className="text-[10px]" style={{ color: muted }}>
+          No single numbers: they average the 500 Hz and 1 kHz bands, which this band-limited response does not
+          reach. Expand for the bands it has.
+        </p>
+      )}
       {expanded && footnote && (
         <p className="text-[10px]" style={{ color: muted }}>{footnote}</p>
       )}

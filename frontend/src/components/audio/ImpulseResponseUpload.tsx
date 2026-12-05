@@ -22,7 +22,8 @@ import type { ImpulseResponseMetadata, IRMetricBlocks, SourceReceiverIRMapping }
 import { acousticParametersOfIR, pairMetricsKey } from "@/utils/acousticMetrics";
 import { API_BASE_URL, AUDIO_SAMPLE_RATE, IR_HOVER_LINE, IR_PREVIEW_PANEL, AUDIO_VISUALIZATION, IMPULSE_RESPONSE, SIMULATION_POSITION_MATCH_THRESHOLD } from "@/utils/constants";
 import { fetchRetryingNetworkErrors } from "@/utils/fetchRetry";
-import { isLowEnergyPeak } from "@/utils/irEnergy";
+import { bandLimitPeakDropDb, isLowEnergyPeak } from "@/utils/irEnergy";
+import { formatHz } from "@/lib/acoustics/crossover-band";
 import { clampToViewport } from "@/utils/scale";
 import { trimDisplayName } from "@/utils/utils";
 import { parsePositionKey } from "@/utils/positionKey";
@@ -215,7 +216,7 @@ export function ImpulseResponseUpload({
   useEffect(() => {
     for (const ir of impulseResponses) {
       const peak = (ir as any).peak_amplitude ?? ir.peakAmplitude;
-      if (isLowEnergyPeak(peak)) {
+      if (isLowEnergyPeak(peak, ir.band_limit_hz, ir.sampleRate)) {
         setLowEnergyIRIds(prev => prev.has(ir.id) ? prev : new Set(prev).add(ir.id));
       }
     }
@@ -286,7 +287,7 @@ export function ImpulseResponseUpload({
           if (chPeak > maxPeak) maxPeak = chPeak;
         }
         setBufferPeaks(prev => { const m = new Map(prev); m.set(ir.id, maxPeak); return m; });
-        if (isLowEnergyPeak(peakSum / audioBuffer.numberOfChannels)) {
+        if (isLowEnergyPeak(peakSum / audioBuffer.numberOfChannels, ir.band_limit_hz, audioBuffer.sampleRate)) {
           setLowEnergyIRIds(prev => new Set(prev).add(ir.id));
         }
         // Previews show the channels the IR carries (an SOA IR padded to 16 shows 9 rows)
@@ -570,7 +571,7 @@ export function ImpulseResponseUpload({
         if (!ir) continue;
         // Metadata-based check first (instant, no download)
         const peak = (ir as any).peak_amplitude ?? ir.peakAmplitude;
-        if (isLowEnergyPeak(peak)) {
+        if (isLowEnergyPeak(peak, ir.band_limit_hz, ir.sampleRate)) {
           setLowEnergyIRIds(prev => prev.has(ir.id) ? prev : new Set(prev).add(ir.id));
         }
         // Buffer load for hover preview / legacy fallback
@@ -771,7 +772,22 @@ export function ImpulseResponseUpload({
     const label = typeof channels === 'number' ? formatChannelLabel(channels) : ir.format ?? null;
     if (!label) return null;
     return (
-      <Badge variant="neutral" size="xs" onBlueBackground={onBlueBackground}>{label}</Badge>
+      <>
+        <Badge variant="neutral" size="xs" onBlueBackground={onBlueBackground}>{label}</Badge>
+        {bandLimitBadge(ir, 'xs')}
+      </>
+    );
+  };
+
+  /** "≤ 1 kHz" on a band-limited (wave-based) IR: says why its peak reads low. */
+  const bandLimitBadge = (ir: ImpulseResponseMetadata, size?: 'xs') => {
+    const limit = ir.band_limit_hz;
+    if (!limit) return null;
+    const drop = bandLimitPeakDropDb(limit, ir.sampleRate);
+    return (
+      <span title={`Band-limited response: nothing above about ${formatHz(limit)}. Its peak reads about ${Math.round(drop)} dB lower than a full-band response with the same level in every band it has.`}>
+        <Badge variant="neutral" size={size} onBlueBackground={onBlueBackground}>≤ {formatHz(limit)}</Badge>
+      </span>
     );
   };
 
@@ -1256,6 +1272,7 @@ export function ImpulseResponseUpload({
                         </div>
                         <div className="flex items-center gap-2 mt-1 whitespace-nowrap">
                           {isLowEnergy && <Badge variant="warning" onBlueBackground={onBlueBackground}>Low energy</Badge>}
+                          {bandLimitBadge(ir)}
                           <span className={`text-xs flex-shrink-0 ${onBlueBackground ? '' : 'text-secondary-hover'}`}
                             style={onBlueBackground ? { color: 'var(--color-on-blue-muted)' } : undefined}
                           >
