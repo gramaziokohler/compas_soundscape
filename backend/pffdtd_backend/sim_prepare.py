@@ -153,6 +153,29 @@ def _consts(spec: SimSpec) -> SimConsts:
     return SimConsts(fmax=spec.fmax, PPW=spec.ppw, **kw)
 
 
+def source_is_differentiated(spec: SimSpec) -> bool:
+    """Single precision runs a differentiated source by default (upstream's DC-drift safeguard)."""
+    return spec.diff_source if spec.diff_source is not None else spec.precision == "single"
+
+
+def undifferentiating_sos(sos: np.ndarray, Ts: float) -> np.ndarray:
+    """``sos`` followed by the exact inverse of ``SimComms.diff_source`` (trapezoidal integrator).
+
+    With a differentiated source the engine's field is d/dt of the pressure, so anything it
+    accumulates on the grid (strength G) must integrate first, like the receivers' ``_undiff``.
+    The integrator's pole at z = 1 is cancelled against a high-pass section's double zero there
+    ((1 - z^-1)^2 (1 + z^-1) / (1 - z^-1) = 1 - z^-2), so no drifting state is left; without such
+    a section the plain integrator is appended.
+    """
+    out = np.array(sos, dtype=np.float64, copy=True)
+    for row in out:
+        b0 = row[0]
+        if b0 != 0.0 and np.allclose(row[:3] / b0, [1.0, -2.0, 1.0], atol=1e-9):
+            row[:3] = b0 * Ts / 2 * np.array([1.0, 0.0, -1.0])
+            return out
+    return np.vstack([out, [Ts / 2, Ts / 2, 0.0, 1.0, -1.0, 0.0]])
+
+
 def _write_extra(prep: PreparedSim) -> None:
     spec = prep.spec
     path = prep.gpu_dir / EXTRA_FILE
@@ -187,13 +210,15 @@ def _write_extra(prep: PreparedSim) -> None:
         if spec.acc_sos is not None:
             sos = np.asarray(spec.acc_sos, dtype=np.float64)
             assert sos.ndim == 2 and sos.shape[1] == 6
+            if source_is_differentiated(spec):
+                sos = undifferentiating_sos(sos, prep.Ts)
             h5f.create_dataset("acc_sos", data=sos)
     h5f.close()
 
 
 def _build_comms(spec: SimSpec, setup_dir: Path, Sxyz: np.ndarray, Rxyz: np.ndarray) -> SimComms:
     """Source/receiver points and source signal for one run (saved to setup_dir/comms_out.h5)."""
-    diff = spec.diff_source if spec.diff_source is not None else spec.precision == "single"
+    diff = source_is_differentiated(spec)
     sim_comms = SimComms(save_folder=setup_dir)
     if spec.source_points:
         weights = [sim_comms.get_linear_interp_weights(np.asarray(xyz, np.float64)) for xyz, _ in spec.source_points]
