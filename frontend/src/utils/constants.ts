@@ -3287,6 +3287,14 @@ export const IR_SWAP = {
   SPINNER_DELAY_MS: 150,
 } as const;
 
+// IR file downloads retry a network-level failure ("Failed to fetch": connection reset,
+// backend briefly unreachable). HTTP error responses are never retried.
+export const IR_FETCH_RETRY = {
+  RETRIES: 2,
+  /** Wait before the first retry (ms); doubles for each later one. */
+  BASE_DELAY_MS: 500,
+} as const;
+
 // Decoded simulation-IR cache budget (lib/audio/utils/ir-cache.ts). It keeps compared
 // simulations instant to switch back to; IRs were not what crashed the tab, so "Auto" is
 // generous and sized from the browser's coarse device RAM (navigator.deviceMemory,

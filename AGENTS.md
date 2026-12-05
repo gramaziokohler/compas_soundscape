@@ -80,6 +80,8 @@ Pitfalls seen in past runs (each cost a failed command):
   runs tests: rerun that file alone, serially, before suspecting the code.
 - `mamba run -n <env> python -c "<multi-line>"` breaks under Windows quoting: write a scratch script and run
   it with the env's `python.exe`.
+- `scripts/gen_code_map.py` lists files from `git ls-files`: a new, untracked file is invisible to `--check`, which
+  then passes locally and fails in CI. `git add` new files before running it (verified 2026-12-05, PR #42).
 
 **Test data:** a real scene for checks that need one (not by default): Speckle model `d6aae1de14`
 (project `b1dcc731a1`), opened as `http://localhost:3000/?model_id=d6aae1de14`, with its saved soundscape,
@@ -129,7 +131,9 @@ into `master`, which **deploys to production**; "hotfix" is the only direct comm
 `Area: statement`. Pull with rebase. The devflow hook asks before any push/commit/merge on `master` and denies
 force-pushes and `--no-verify`. After pushing a fix, the agent turns on Auto-fix for its PR, fixes red checks
 itself and never polls CI; `.github/workflows/ready-to-merge.yml` marks the PR ready and comments once every
-check is green, which is the user's cue to merge. (user's rule, 2026-12-04)
+check is green, which is the user's cue to merge. (user's rule, 2026-12-04) A fix the user asked for is
+committed, pushed and opened as a draft PR without asking once its gates pass; only "publish" (merge) waits for
+the user's word. (user's rule, 2026-12-05)
 
 **Plans and decisions:** multi-session work keeps a plan in `docs/plans/<date>-<slug>.md` (`status: active`,
 listed at session start); decisions with alternatives get an ADR in `docs/decisions/`; reports go to
